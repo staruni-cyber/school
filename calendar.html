@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Календарь диагностических работ</title>
+<style>
+  :root{
+    --school:#DCEBFA;   --school-ink:#1F3A5C;
+    --vac:#E2574B;      --off:#FDE9E7;   --off-ink:#E2574B;
+    --off-border:#F6CDC7; --head1:#478FD0; --head2:#3672B4;
+    --ink:#17324D;      --muted:#6B7280; --dot:#E11D48;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:#F4F7FB;color:var(--ink);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 16px 40px}
+
+  /* Легенда */
+  .legend{background:#fff;border-radius:14px;padding:18px 20px;
+    box-shadow:0 6px 18px rgba(31,56,90,.08)}
+  .legend-items{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px}
+  .legend-item{display:flex;align-items:center;gap:9px;font-size:15px}
+  .chip{width:22px;height:22px;border-radius:6px;flex:none}
+  .chip--bordered{border:1px solid var(--off-border)}
+  .chip--white{border:1px solid #D7DEE8}
+  .legend-note{margin-top:14px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+
+  /* Заголовок */
+  h1.cal-title{font-size:22px;font-weight:600;margin:28px 0 18px;
+    padding-bottom:10px;border-bottom:2px solid #3D85C6}
+
+  /* Сетка месяцев */
+  .months{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
+  .month{background:#fff;border-radius:14px;padding:18px;
+    box-shadow:0 6px 18px rgba(31,56,90,.08)}
+  .month-head{background:linear-gradient(180deg,var(--head1),var(--head2));
+    color:#fff;font-weight:700;font-size:18px;text-align:center;
+    padding:12px 10px;border-radius:10px;margin-bottom:14px}
+  .wd-row,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .wd-row{margin-bottom:8px}
+  .wd{background:#F3F5F7;color:var(--muted);font-size:12px;font-weight:600;
+    text-align:center;padding:7px 0;border-radius:8px}
+  .blank{aspect-ratio:1/1}
+
+  /* Ячейка дня */
+  .d{position:relative;aspect-ratio:1/1;border-radius:8px;display:flex;
+    align-items:center;justify-content:center;font-weight:600;font-size:14px;
+    cursor:pointer;transition:transform .12s,box-shadow .12s;outline:none}
+  .d:hover,.d:focus-visible{transform:translateY(-2px);
+    box-shadow:0 6px 14px rgba(31,56,90,.22)}
+  .d--school{background:var(--school);color:var(--school-ink)}
+  .d--weekend,.d--holiday{background:var(--off);color:var(--off-ink)}
+  .d--vacation{background:var(--vac);color:#fff}
+  .d--ink{color:var(--ink)}                 /* текст поверх заливки классов */
+  .d--diag{background:#fff;border:1px solid var(--vac);color:var(--ink)}
+  .d--event::after{content:"";position:absolute;right:4px;bottom:4px;
+    width:7px;height:7px;border-radius:50%;background:var(--dot);
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+
+  /* Всплывающая подсказка */
+  #tip{position:fixed;z-index:9999;max-width:290px;background:#fff;
+    border:1px solid #E3E9F1;border-radius:10px;padding:10px 12px;
+    box-shadow:0 10px 30px rgba(20,40,70,.18);font-size:13px;line-height:1.45;
+    pointer-events:none;opacity:0;transition:opacity .12s;left:0;top:0}
+  #tip.show{opacity:1}
+  .tt-date{font-weight:700}
+  .tt-status{color:var(--muted);margin-top:2px}
+  .tt-list{list-style:none;margin-top:6px}
+  .tt-list li{display:flex;gap:8px;margin-top:4px}
+  .tt-chip{width:11px;height:11px;border-radius:3px;flex:none;margin-top:3px;
+    border:1px solid rgba(0,0,0,.08)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="legend">
+    <div class="legend-items" id="legend"></div>
+    <p class="legend-note">Комбинированная заливка дня означает, что в этот день проходят
+      мероприятия для нескольких параллелей. Наведите курсор на дату, чтобы увидеть
+      подробности. На сенсорных экранах нажмите на дату.</p>
+  </div>
+  <h1 class="cal-title" id="calTitle"></h1>
+  <div class="months" id="months"></div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ======================= ДАННЫЕ — РЕДАКТИРУЙТЕ ЗДЕСЬ ======================= */
+
+const TITLE  = "Календарь диагностических работ: сентябрь — декабрь 2026";
+const MONTHS = ["2026-09","2026-10","2026-11","2026-12"];   // показываемые месяцы
+
+/* Параллели и их цвета (как в легенде на образце) */
+const GRADES = {
+  4:{name:"4 класс", color:"#E9A97F"},  5:{name:"5 класс", color:"#C9A43C"},
+  6:{name:"6 класс", color:"#A5D296"},  7:{name:"7 класс", color:"#B9A5E3"},
+  8:{name:"8 класс", color:"#E0E6A2"},  9:{name:"9 класс", color:"#D093D8"},
+  10:{name:"10 класс",color:"#9CCFC9"}, 11:{name:"11 класс",color:"#B3BAC1"}
+};
+
+/* Каникулы: диапазоны дат включительно */
+const VACATIONS = [
+  {from:"2026-10-24", to:"2026-11-01", name:"Осенние каникулы"},
+  {from:"2026-12-26", to:"2026-12-31", name:"Зимние каникулы"}   // продолжаются в январе
+];
+
+/* Праздничные дни (дата: название) */
+const HOLIDAYS = {
+  "2026-11-04":"День народного единства"
+};
+
+/* Учебные субботы/переносы (дата: пояснение). Пример: "2026-11-07":"Учебная суббота (перенос)" */
+const WORKING_WEEKENDS = {};
+
+/* Диагностические работы. Формат: "ГГГГ-ММ-ДД": [ {g: класс, t: "текст"}, ... ]
+   g — номер параллели из GRADES (можно несколько записей на день — будет
+   комбинированная заливка). Если g не указан — белая ячейка «день
+   диагностической работы». Даты ниже — ПРИМЕР по образцу, замените своими. */
+const EVENTS = {
+  "2026-09-22":[{g:10,t:"Математика"},{g:4,t:"Русский язык"}],
+  "2026-09-24":[{g:6,t:"Математика"},{g:8,t:"Русский язык"},{g:7,t:"Английский язык"}],
+  "2026-09-29":[{g:8,t:"Математика"},{g:9,t:"Русский язык"}],
+  "2026-10-20":[{g:11,t:"Математика"},{g:8,t:"Обществознание"},{g:10,t:"Физика"},{g:9,t:"Химия"}],
+  "2026-10-21":[{g:11,t:"Русский язык"},{g:8,t:"Биология"},{g:10,t:"Химия"},{g:9,t:"Физика"}],
+  "2026-10-22":[{g:11,t:"Английский язык"},{g:8,t:"География"},{g:10,t:"Биология"},{g:9,t:"Информатика"}],
+  "2026-11-10":[{g:7,t:"Русский язык"}],
+  "2026-11-11":[{g:7,t:"Математика"}],
+  "2026-11-12":[{g:7,t:"Английский язык"}],
+  "2026-11-19":[{g:5,t:"Математика"}],
+  "2026-12-08":[{g:9,t:"Пробный ОГЭ: русский язык"}],
+  "2026-12-10":[{g:9,t:"Пробный ОГЭ: математика"}],
+  "2026-12-15":[{g:11,t:"Пробный ЕГЭ: математика (профиль)"}],
+  "2026-12-17":[{g:11,t:"Пробный ЕГЭ: русский язык"}]
+};
+
+/* ==================== НИЖЕ — ЛОГИКА, МЕНЯТЬ НЕ ОБЯЗАТЕЛЬНО ==================== */
+
+const M_NOM=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const M_GEN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const WD_S=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const WD_F=["понедельник","вторник","среда","четверг","пятница","суббота","воскресенье"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=(y,m,d)=>y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+
+function dayInfo(y,m,d){
+  const key=iso(y,m,d), dow=new Date(y,m-1,d).getDay();
+  let type="school", status="Учебный день";
+  const vac=VACATIONS.find(v=>key>=v.from&&key<=v.to);
+  const work=WORKING_WEEKENDS[key];
+  if(work){status=work;}
+  else if(vac){type="vacation";status=vac.name||"Каникулы";}
+  else if(HOLIDAYS[key]){type="holiday";status="Праздничный день — "+HOLIDAYS[key];}
+  else if(dow===0||dow===6){type="weekend";status="Выходной день";}
+  return {key,type,status,events:EVENTS[key]||null,d,m,y,dow};
+}
+
+function eventBackground(events){
+  const colors=[...new Set(events.filter(e=>e.g!=null&&GRADES[e.g]).map(e=>GRADES[e.g].color))];
+  if(!colors.length) return null;
+  if(colors.length===1) return colors[0];
+  const n=colors.length, stops=[];
+  colors.forEach((c,i)=>stops.push(c+" "+(i*100/n)+"%", c+" "+((i+1)*100/n)+"%"));
+  return "linear-gradient(135deg,"+stops.join(",")+")";
+}
+
+/* Легенда */
+const legend=document.getElementById("legend");
+[{label:"Учебные дни",bg:"var(--school)"},
+ {label:"Каникулы",bg:"var(--vac)"},
+ {label:"Выходные и праздничные дни",bg:"var(--off)",cls:"chip--bordered"},
+ {label:"День диагностической работы",bg:"#fff",cls:"chip--white"}
+].concat(Object.values(GRADES).map(g=>({label:g.name,bg:g.color})))
+ .forEach(it=>{
+  const el=document.createElement("div");el.className="legend-item";
+  const ch=document.createElement("span");ch.className="chip "+(it.cls||"");ch.style.background=it.bg;
+  const tx=document.createElement("span");tx.textContent=it.label;
+  el.append(ch,tx);legend.append(el);
+});
+document.getElementById("calTitle").textContent=TITLE;
+
+/* Месяцы */
+const monthsEl=document.getElementById("months");
+MONTHS.forEach(ym=>{
+  const [y,m]=ym.split("-").map(Number);
+  const offset=(new Date(y,m-1,1).getDay()+6)%7;      // неделя с понедельника
+  const total=new Date(y,m,0).getDate();
+  const card=document.createElement("div");card.className="month";
+  const head=document.createElement("div");head.className="month-head";
+  head.textContent=M_NOM[m-1]+" "+y;card.append(head);
+  const wdRow=document.createElement("div");wdRow.className="wd-row";
+  WD_S.forEach(w=>{const e=document.createElement("div");e.className="wd";e.textContent=w;wdRow.append(e);});
+  card.append(wdRow);
+  const grid=document.createElement("div");grid.className="days";
+  for(let i=0;i<offset;i++){const b=document.createElement("div");b.className="blank";grid.append(b);}
+  for(let d=1;d<=total;d++){
+    const info=dayInfo(y,m,d);
+    const cell=document.createElement("div");
+    cell.className="d d--"+info.type;cell.tabIndex=0;
+    if(info.events){
+      const bg=eventBackground(info.events);
+      cell.classList.add("d--event");
+      if(bg){cell.style.background=bg;cell.classList.add("d--ink");}
+      else cell.classList.add("d--diag");
+    }
+    cell.textContent=d;
+    let aria=d+" "+M_GEN[m-1]+" "+y+", "+info.status;
+    if(info.events)aria+=". Диагностические работы: "+info.events.map(e=>
+      (e.g!=null&&GRADES[e.g]?GRADES[e.g].name+" — ":"")+(e.t||"диагностическая работа")).join("; ");
+    cell.setAttribute("aria-label",aria);
+    cell._info=info;
+    grid.append(cell);
+  }
+  card.append(grid);monthsEl.append(card);
+});
+
+/* Подсказка */
+const tip=document.getElementById("tip");
+let pinned=null;
+function tipHTML(i){
+  let h='<div class="tt-date">'+i.d+" "+M_GEN[i.m-1]+" "+i.y+", "+WD_F[(i.dow+6)%7]+"</div>";
+  h+='<div class="tt-status">'+esc(i.status)+"</div>";
+  if(i.events){
+    h+='<ul class="tt-list">'+i.events.map(e=>{
+      const g=e.g!=null?GRADES[e.g]:null;
+      const c=g?g.color:"#fff";
+      const label=(g?g.name+" — ":"")+esc(e.t||"Диагностическая работа");
+      return '<li><span class="tt-chip" style="background:'+c+'"></span><span>'+label+"</span></li>";
+    }).join("")+"</ul>";
+  }
+  return h;
+}
+function place(x,y){
+  const r=tip.getBoundingClientRect();
+  let left=x+14, top=y+16;
+  if(left+r.width>innerWidth-8)  left=x-r.width-14;
+  if(top+r.height>innerHeight-8) top=y-r.height-16;
+  tip.style.left=Math.max(8,left)+"px";
+  tip.style.top =Math.max(8,top)+"px";
+}
+function show(cell,x,y){tip.innerHTML=tipHTML(cell._info);tip.classList.add("show");place(x,y);}
+function hide(){tip.classList.remove("show");pinned=null;}
+
+monthsEl.addEventListener("mouseover",e=>{
+  const c=e.target.closest(".d"); if(c&&c._info) show(c,e.clientX,e.clientY);
+});
+monthsEl.addEventListener("mousemove",e=>{
+  if(tip.classList.contains("show")&&e.target.closest(".d")) place(e.clientX,e.clientY);
+});
+monthsEl.addEventListener("mouseout",e=>{
+  const c=e.target.closest(".d"), to=e.relatedTarget;
+  if(c&&(!to||!to.closest||to.closest(".d")!==c)&&pinned!==c) hide();
+});
+monthsEl.addEventListener("click",e=>{           // сенсорные экраны
+  const c=e.target.closest(".d"); if(!c||!c._info) return;
+  if(pinned===c){hide();return;}
+  pinned=c; const r=c.getBoundingClientRect();
+  show(c,r.left+r.width/2,r.bottom);
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".d"))hide();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hide();});
+monthsEl.addEventListener("focusin",e=>{
+  const c=e.target.closest(".d"); if(!c||!c._info) return;
+  const r=c.getBoundingClientRect(); show(c,r.left+r.width/2,r.bottom);
+});
+monthsEl.addEventListener("focusout",hide);
+})();
+</script>
+</body>
+</html>
