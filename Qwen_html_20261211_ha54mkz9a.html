@@ -1,0 +1,271 @@
+/* ============================================================
+   school-sync.js — облачная синхронизация для дашбордов школы
+   Подключение: одна строка <script src="school-sync.js"></script>
+   перед </body> в diagnostics.html и events.html.
+   Заполните SYNC_CONFIG и SYNC_ROOM один раз (инструкция ниже).
+   ============================================================ */
+(function(){
+"use strict";
+
+/* ====== ЗАПОЛНИТЕ ОДИН РАЗ (из консоли Firebase) ====== */
+var SYNC_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  appId: ""
+};
+var SYNC_ROOM = "school-2026";          // общий код команды (одинаковый у всех)
+/* ===================================================== */
+
+var LS_CFG = "school-sync-config";
+var device = "d" + Math.random().toString(36).slice(2, 10);
+var db = null, dataRef = null, presRef = null, presListRef = null;
+var connected = false, applyingRemote = false, pendingRemote = null;
+var meta = { rev: 0, dirty: false };
+var lastEditTs = 0, pushTimer = null, heartbeat = null;
+var name = "", room = "", docKey = "events";
+var cfg = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function now(){ return Date.now(); }
+function isEditing(){ var a=document.activeElement; return a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); }
+function hasState(){ return typeof state !== "undefined" && state && state.events; }
+function storeKey(){ return (typeof KEY!=="undefined")?KEY:(typeof KEY_LS!=="undefined"?KEY_LS:"school"); }
+function metaKey(){ return "school-sync-meta-" + docKey; }
+function loadMeta(){ try{ var m=JSON.parse(localStorage.getItem(metaKey())); if(m){ meta=m; } }catch(e){} }
+function saveMeta(){ try{ localStorage.setItem(metaKey(), JSON.stringify(meta)); }catch(e){} }
+function loadCfg(){
+  try{ var s=JSON.parse(localStorage.getItem(LS_CFG)); if(s && s.apiKey) return s; }catch(e){}
+  if(SYNC_CONFIG && SYNC_CONFIG.apiKey) return SYNC_CONFIG;
+  return null;
+}
+function detectDocKey(){
+  if(typeof fillInputs === "function") return "events";
+  if(typeof fillSettings === "function") return "diagnostics";
+  return "events";
+}
+function fillAll(){
+  if(typeof fillInputs === "function"){ fillInputs(); return; }
+  if(typeof fillSettings === "function") fillSettings();
+  if(typeof fillThemeInputs === "function") fillThemeInputs();
+}
+function rerender(){
+  if(typeof refresh === "function") refresh();
+  if(typeof renderDrawer === "function" && $("drawer") && $("drawer").classList.contains("open")) renderDrawer();
+}
+function say(msg){ if(typeof toast === "function") toast(msg); }
+
+/* ---------- статус и присутствие ---------- */
+function setStatus(kind, text){
+  var pill=$("syStatus"), chip=$("syChipDot"), chipTxt=$("syChipTxt");
+  var map={ off:["#8a94a0","Не подключено"], wait:["#e0a53a","Подключение…"], ok:["#3fa66b","В сети · сохранено"],
+            save:["#e0a53a","Сохранение…"], offline:["#8a94a0","Нет сети · локально"], err:["#d94f3d","Ошибка"] };
+  var m=map[kind]||map.off; var label=text||m[1];
+  if(pill){ pill.textContent=label; pill.style.background=m[0]; }
+  if(chip){ chip.style.background=m[0]; }
+  if(chipTxt){ chipTxt.textContent=label; }
+}
+function initials(n){ return (n||"?").trim().split(/\s+/).map(function(w){return w[0];}).join("").slice(0,2).toUpperCase(); }
+function hue(n){ var h=0; for(var i=0;i<(n||"").length;i++) h=(h*31+n.charCodeAt(i))%360; return h; }
+function renderPresence(val){
+  var box=$("syPresence"); if(!box) return;
+  var cutoff=now()-45000, list=[];
+  if(val) for(var k in val){ if(val[k] && val[k].ts>cutoff) list.push(val[k]); }
+  list.sort(function(a,b){return (a.name||"").localeCompare(b.name||"");});
+  box.innerHTML = list.length ? list.map(function(p){
+    var me = p.device===device;
+    return '<span class="sy-av" style="background:hsl('+hue(p.name)+',52%,42%)" title="'+esc(p.name)+(me?" (вы)":"")+'">'+esc(initials(p.name))+(me?'<i class="sy-me"></i>':"")+'</span>';
+  }).join("") : '<span class="sy-muted">никого в сети</span>';
+  var c=$("syChipCount"); if(c) c.textContent=list.length;
+}
+function setLastEditor(by, ts){
+  var el=$("syLast"); if(!el) return;
+  el.textContent = by ? ("Последняя правка: "+by+" · "+new Date(ts).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})) : "Правок пока не было";
+}
+
+/* ---------- применение удалённого состояния ---------- */
+function applyRemote(doc){
+  applyingRemote = true;
+  try{
+    state = clone(doc.state);
+    meta.rev = doc.rev||0; meta.dirty=false; lastEditTs = doc.updatedAt||now(); saveMeta();
+    fillAll(); rerender();
+    setLastEditor(doc.by, doc.updatedAt);
+    say("Обновлено: " + (doc.by||"коллега"));
+  } finally { applyingRemote = false; }
+  setStatus("ok");
+}
+function queueOrApply(doc){
+  if(isEditing()){ pendingRemote=doc; setStatus("wait","Обновление отложено (вы печатаете)"); var b=$("syApply"); if(b) b.hidden=false; }
+  else applyRemote(doc);
+}
+document.addEventListener("focusout", function(){
+  if(pendingRemote && !isEditing()){ var d=pendingRemote; pendingRemote=null; var b=$("syApply"); if(b) b.hidden=true; applyRemote(d); }
+});
+
+/* ---------- отправка локального состояния ---------- */
+function pushNow(){
+  if(!connected || !dataRef || !hasState()) return;
+  if(applyingRemote) return;
+  setStatus("save");
+  var payload = clone(state);
+  var ts = lastEditTs || now();
+  dataRef.transaction(function(cur){
+    var nextRev = Math.max(cur? (cur.rev||0):0, meta.rev||0) + 1;
+    return { state: payload, rev: nextRev, updatedAt: ts, by: name, device: device };
+  }, function(err, committed, snap){
+    if(err){ setStatus("err","Ошибка записи: "+err.message); return; }
+    if(committed && snap.val()){ meta.rev=snap.val().rev; meta.dirty=false; saveMeta(); setLastEditor(name+" (вы)", ts); setStatus("ok"); }
+  });
+}
+function schedulePush(){
+  if(applyingRemote) return;
+  meta.dirty=true; lastEditTs=now(); saveMeta();
+  setStatus("save");
+  clearTimeout(pushTimer); pushTimer=setTimeout(pushNow, 600);
+}
+function onRemote(doc){
+  if(!doc){ if(hasState() && (state.events||[]).length) pushNow(); return; }
+  if(doc.device===device){ meta.rev=doc.rev||meta.rev; meta.dirty=false; saveMeta(); setLastEditor(name+" (вы)", doc.updatedAt); setStatus("ok"); return; }
+  if((doc.updatedAt||0) > lastEditTs){ queueOrApply(doc); }
+  else { pushNow(); }
+}
+
+/* ---------- загрузка Firebase ---------- */
+function loadScript(src){ return new Promise(function(res,rej){ var s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=function(){rej(new Error("Не загрузился "+src));}; document.head.appendChild(s); }); }
+function loadFirebase(){
+  if(window.firebase && firebase.database) return Promise.resolve();
+  var v="10.12.2", base="https://www.gstatic.com/firebasejs/"+v+"/";
+  return loadScript(base+"firebase-app-compat.js")
+    .then(function(){return loadScript(base+"firebase-auth-compat.js");})
+    .then(function(){return loadScript(base+"firebase-database-compat.js");});
+}
+function parseConfig(text){
+  var keys=["apiKey","authDomain","databaseURL","projectId","storageBucket","messagingSenderId","appId"], out={};
+  keys.forEach(function(k){ var m=text.match(new RegExp(k+'\\s*:\\s*["\']([^"\']+)["\']')); if(m) out[k]=m[1]; });
+  if(!out.databaseURL && out.projectId) out.databaseURL="https://"+out.projectId+"-default-rtdb.firebaseio.com";
+  return out.apiKey? out : null;
+}
+
+/* ---------- подключение ---------- */
+function connect(){
+  cfg = loadCfg();
+  if(!cfg || !cfg.apiKey){ setStatus("off","Нужна настройка Firebase"); return; }
+  if(!cfg.databaseURL && cfg.projectId) cfg.databaseURL="https://"+cfg.projectId+"-default-rtdb.firebaseio.com";
+  room = ($("syRoom") && $("syRoom").value.trim()) || localStorage.getItem("school-sync-room") || SYNC_ROOM;
+  name = ($("syName") && $("syName").value.trim()) || localStorage.getItem("school-sync-name") || "Коллега";
+  localStorage.setItem("school-sync-room", room); localStorage.setItem("school-sync-name", name);
+  docKey = detectDocKey(); loadMeta();
+  setStatus("wait");
+  loadFirebase().then(function(){
+    if(!firebase.apps.length) firebase.initializeApp(cfg);
+    return firebase.auth().signInAnonymously();
+  }).then(function(){
+    db = firebase.database();
+    var roomRef = db.ref("rooms/"+room);
+    dataRef = roomRef.child(docKey);
+    presListRef = roomRef.child("presence");
+    presRef = presListRef.child(device);
+    connected = true;
+    presRef.onDisconnect().remove();
+    presRef.set({ name:name, device:device, ts:now() });
+    clearInterval(heartbeat); heartbeat=setInterval(function(){ if(connected) presRef.set({name:name,device:device,ts:now()}); },20000);
+    presListRef.on("value", function(s){ renderPresence(s.val()); });
+    dataRef.on("value", function(s){ onRemote(s.val()); });
+    db.ref(".info/connected").on("value", function(s){ if(!s.val()) setStatus("offline"); else if(connected) setStatus(meta.dirty?"save":"ok"); });
+    var rk=$("syRoomKey"); if(rk) rk.textContent=room+" / "+docKey;
+    var cb=$("syConnect"); if(cb) cb.textContent="Отключить";
+  }).catch(function(e){ connected=false; setStatus("err", e.message||String(e)); });
+}
+function disconnect(){
+  connected=false; clearInterval(heartbeat); clearTimeout(pushTimer);
+  try{ if(presRef) presRef.remove(); if(dataRef) dataRef.off(); if(presListRef) presListRef.off(); }catch(e){}
+  dataRef=null; presRef=null; presListRef=null;
+  setStatus("off"); var cb=$("syConnect"); if(cb) cb.textContent="Подключить";
+  renderPresence(null);
+}
+
+/* ---------- перехват локальных сохранений ---------- */
+function wrapSaves(){
+  ["save","persist"].forEach(function(fn){
+    if(typeof window[fn]==="function"){
+      var orig=window[fn];
+      window[fn]=function(){ var r=orig.apply(this,arguments); if(!applyingRemote) schedulePush(); return r; };
+    }
+  });
+}
+
+/* ---------- интерфейс ---------- */
+function injectUI(){
+  var css = document.createElement("style");
+  css.textContent =
+  ".sy-card{border:1px solid var(--line,#dfe6ec);border-radius:14px;background:var(--card,#fff);padding:14px 16px;box-shadow:0 6px 20px rgba(25,45,65,.08)}"+
+  ".sy-card h2{margin:0 0 8px;font-size:15px;color:var(--acc2,#1f6391)}"+
+  ".sy-pill{display:inline-block;color:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:700;background:#8a94a0}"+
+  ".sy-muted{color:var(--sub,#68788a);font-size:12px}"+
+  ".sy-row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}"+
+  ".sy-card input,.sy-card textarea{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line,#dfe6ec);border-radius:8px;background:#fff;color:var(--ink,#22313f)}"+
+  ".sy-card textarea{font-family:Consolas,monospace;font-size:11.5px;min-height:64px;resize:vertical}"+
+  ".sy-btn{font:inherit;font-size:12.5px;border-radius:8px;padding:6px 12px;cursor:pointer;border:1px solid var(--line,#dfe6ec);background:#fff;color:var(--ink,#22313f)}"+
+  ".sy-btn.primary{background:var(--acc,#2980b9);border-color:var(--acc,#2980b9);color:#fff;font-weight:600}"+
+  ".sy-av{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;margin-right:4px;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}"+
+  ".sy-me{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#3fa66b;border:2px solid #fff}"+
+  ".sy-chip{position:fixed;left:14px;bottom:14px;z-index:130;display:flex;gap:8px;align-items:center;background:var(--tip,#20303f);color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;box-shadow:0 10px 30px rgba(8,22,34,.35);cursor:pointer}"+
+  ".sy-chip i{width:9px;height:9px;border-radius:50%;background:#8a94a0;display:inline-block}"+
+  ".sy-chip b{font-weight:700}"+
+  ".sy-help{font-size:12px;color:var(--sub,#68788a);margin-top:6px;line-height:1.5}"+
+  ".sy-card details summary{cursor:pointer;font-size:12.5px;color:var(--acc2,#1f6391);font-weight:600;margin:6px 0}";
+  document.head.appendChild(css);
+
+  var card=document.createElement("div"); card.className="sy-card"; card.id="syCard";
+  card.innerHTML =
+    '<h2>Облачная синхронизация</h2>'+
+    '<div class="sy-row"><span class="sy-pill" id="syStatus">Не подключено</span><span class="sy-muted" id="syRoomKey"></span></div>'+
+    '<div class="sy-row" id="syPresence"></div>'+
+    '<div class="sy-muted" id="syLast">Правок пока не было</div>'+
+    '<div class="sy-row"><button class="sy-btn" id="syApply" hidden>Применить обновление коллеги</button></div>'+
+    '<label class="sy-muted">Ваше имя (видят коллеги)</label><input id="syName" placeholder="Например: Мария Ивановна">'+
+    '<label class="sy-muted">Код команды (одинаковый у всех)</label><input id="syRoom" placeholder="school-2026">'+
+    '<div class="sy-row"><button class="sy-btn primary" id="syConnect">Подключить</button><button class="sy-btn" id="syPush">Отправить сейчас</button></div>'+
+    '<details><summary>Настройка Firebase (один раз)</summary>'+
+    '<textarea id="syCfg" placeholder=\'Вставьте сюда firebaseConfig = {...} из консоли Firebase\'></textarea>'+
+    '<div class="sy-row"><button class="sy-btn" id="syCfgSave">Сохранить конфиг в этом браузере</button></div>'+
+    '<div class="sy-help">1) console.firebase.google.com → проект → Realtime Database → создать. 2) Authentication → Anonymous → включить. 3) Rules: rooms/$room read/write = auth != null. 4) Project settings → Web app → скопировать config сюда. 5) Authentication → Settings → Authorized domains → добавить домен сайта. Затем заполните SYNC_CONFIG в school-sync.js, чтобы все подключались автоматически.</div>'+
+    '</details>';
+
+  var side=document.querySelector(".col-side") || document.querySelector("aside");
+  if(side) side.insertBefore(card, side.firstChild);
+  else { card.style.cssText="position:fixed;right:14px;top:80px;width:300px;z-index:130;max-height:70vh;overflow:auto"; document.body.appendChild(card); }
+
+  var chip=document.createElement("div"); chip.className="sy-chip"; chip.id="syChip";
+  chip.innerHTML='<i id="syChipDot"></i><span id="syChipTxt">Не подключено</span><b id="syChipCount">0</b>';
+  chip.title="Открыть панель синхронизации";
+  chip.onclick=function(){ card.scrollIntoView({behavior:"smooth",block:"center"}); };
+  document.body.appendChild(chip);
+
+  $("syName").value = localStorage.getItem("school-sync-name") || "";
+  $("syRoom").value = localStorage.getItem("school-sync-room") || SYNC_ROOM;
+  $("syConnect").onclick=function(){ connected? disconnect() : connect(); };
+  $("syPush").onclick=function(){ lastEditTs=now(); pushNow(); };
+  $("syApply").onclick=function(){ if(pendingRemote){ var d=pendingRemote; pendingRemote=null; $("syApply").hidden=true; applyRemote(d); } };
+  $("syCfgSave").onclick=function(){
+    var c=parseConfig($("syCfg").value);
+    if(!c){ say("Не удалось распознать конфиг"); return; }
+    localStorage.setItem(LS_CFG, JSON.stringify(c)); say("Конфиг сохранён. Нажмите «Подключить».");
+  };
+  window.addEventListener("beforeunload", function(){ if(meta.dirty && connected) pushNow(); });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden && meta.dirty && connected) pushNow(); });
+}
+
+/* ---------- старт ---------- */
+function init(){
+  docKey = detectDocKey(); loadMeta();
+  injectUI(); wrapSaves();
+  cfg = loadCfg();
+  if(cfg && cfg.apiKey){ connect(); } else { setStatus("off","Нужна настройка Firebase"); }
+}
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
