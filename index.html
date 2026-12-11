@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рабочие инструменты школы</title>
+<style>
+body{margin:0;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;background:#f4f6f8;color:#22313f;line-height:1.5}
+header{background:linear-gradient(120deg,#1f6391,#2980b9);color:#fff;padding:22px 20px}
+header h1{margin:0;font-family:Georgia,serif;font-size:24px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+main{max-width:900px;margin:0 auto;padding:20px 16px 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+a.card{display:block;background:#fff;border:1px solid #dfe6ec;border-radius:14px;padding:16px 18px;text-decoration:none;color:#22313f;box-shadow:0 4px 14px rgba(25,45,65,.08);transition:transform .15s,box-shadow .15s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(25,45,65,.16)}
+a.card h2{margin:0 0 6px;font-size:17px;color:#1f6391}
+a.card p{margin:0;font-size:13px;color:#68788a}
+a.card .tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;color:#fff;background:#2980b9;border-radius:999px;padding:3px 10px}
+.note{background:#fff;border-left:5px solid #2980b9;border-radius:10px;padding:14px 16px;margin-top:18px;font-size:13.5px}
+.note b{display:block;margin-bottom:6px}
+footer{margin-top:18px;font-size:12px;color:#68788a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Рабочие инструменты школы</h1>
+  <p>2026/2027 учебный год · конструкторы календарей для сотрудников</p>
+</header>
+<main>
+  <div class="grid">
+    <a class="card" href="events.html">
+      <h2>Мероприятия школы</h2>
+      <p>Календарь мероприятий: август 2026 — май 2027. Дни открытых дверей, недели МО, аттестации, планёрки.</p>
+      <span class="tag">Открыть конструктор</span>
+    </a>
+    <a class="card" href="diagnostics.html">
+      <h2>Диагностические работы</h2>
+      <p>Календарь диагностик и сводная таблица. Если файл ещё не загружен — ссылка откроется после загрузки.</p>
+      <span class="tag">Открыть конструктор</span>
+    </a>
+  </div>
+  <div class="note">
+    <b>Общая работа</b>
+    Данные синхронизируются через облако автоматически. Впишите своё имя в карточке «Облачная синхронизация» — коллеги увидят вас в сети и ваши правки сразу. Код команды одинаковый у всех: <b>school-2026</b>.
+  </div>
+  <footer>Инструменты работают в браузере, установка не нужна. Опубликованные календари на сайте школы обновляются кнопкой «Код для статьи».</footer>
+</main>
+</body>
+</html>
