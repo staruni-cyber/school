@@ -314,7 +314,7 @@ function defaults(){
  const ev=(id,from,to,cat,title,note,exc)=>({id,from,to,cat,title,note:note||"",excluded:exc||[]});
  return{seq:100,theme:Object.assign({},PRESETS.classic,{preset:"classic"}),view:Object.assign({},DEF_VIEW),
   title:"Календарь мероприятий: август 2026 — май 2027",
-  info:"Мероприятие может занимать один день или целый период. Августовские дни подготовки к учебному года показаны в первом месяце. Наведите курсор на дату (на телефоне — нажмите), чтобы увидеть состав дня.",
+  info:"Мероприятие может занимать один день или целый период. Августовские дни подготовки к учебному году показаны в первом месяце. Наведите курсор на дату (на телефоне — нажмите), чтобы увидеть состав дня.",
   cats:C.map(c=>({id:c[0],name:c[1],color:c[2]})),
   views:[],
   ranges:[{from:"2026-08-01",to:"2026-08-23",type:"vac",name:"Летние каникулы"},
@@ -546,7 +546,6 @@ function refresh(){applyVars();$("calCss").textContent=buildCSS(state.theme,stat
  $("preview").innerHTML=buildInner(true);renderJournal();save();
  if($("codeOut").value)$("codeStale").classList.add("on");}
 
-/* ---------- drawer ---------- */
 function openDay(k){dayMode=true;focusKey=k;
  const p=k.split("-").map(Number);
  $("dDate").textContent=p[2]+" "+MGEN[p[1]-1]+" "+p[0]+", "+WDF[(new Date(p[0],p[1]-1,p[2]).getDay()+6)%7];
@@ -628,7 +627,6 @@ $("dEvents").addEventListener("click",e=>{
   refresh();renderDrawer();toast("Удалено: "+(ev.from!==ev.to?"период "+rangeLabel(ev):ev.title),"Вернуть",undo);}});
 $("preview").addEventListener("click",e=>{const c=e.target.closest(".ev-d[data-key]");if(c)openDay(c.dataset.key);});
 
-/* ---------- journal ---------- */
 $("jSearch").addEventListener("input",()=>{jui.q=$("jSearch").value;renderJournal();});
 $("jCat").addEventListener("change",()=>{jui.cat=$("jCat").value;renderJournal();});
 $("jSort").addEventListener("change",()=>{jui.sort=$("jSort").value;renderJournal();});
@@ -653,7 +651,6 @@ $("viewsRow").addEventListener("click",e=>{
   $("jSearch").value=v.q;$("jSort").value=v.sort;renderJournal();return;}
  if(rm){snap("удаление вида");state.views.splice(+rm.dataset.vx,1);refresh();toast("Вид удалён","Вернуть",undo);}});
 
-/* ---------- categories & ranges ---------- */
 $("catList").addEventListener("input",e=>{const cc=e.target.dataset.cc,cn=e.target.dataset.cn;
  if(cc!==undefined)state.cats[+cc].color=e.target.value;
  if(cn!==undefined)state.cats[+cn].name=e.target.value;refresh();});
@@ -679,7 +676,6 @@ $("rAdd").onclick=()=>{const f=$("rFrom").value,t=$("rTo").value||f;if(!f||t<f){
 $("rangeList").addEventListener("click",e=>{const ri=e.target.closest("[data-ri]");if(!ri)return;
  snap("удаление диапазона");state.ranges.splice(+ri.dataset.ri,1);refresh();renderRanges();toast("Диапазон удалён","Вернуть",undo);});
 
-/* ---------- theme & texts ---------- */
 [["setTitle","title"],["setInfo","info"]].forEach(p=>$(p[0]).addEventListener("input",()=>{state[p[1]]=$(p[0]).value;refresh();}));
 $("themePreset").addEventListener("change",()=>{const p=PRESETS[$("themePreset").value];if(!p)return;
  snap("смена палитры");state.theme=Object.assign({},p,{preset:$("themePreset").value});
@@ -701,7 +697,6 @@ $("btnRandom").onclick=()=>{snap("случайная палитра");
  state.cats.forEach((c,i)=>{c.color=hsl((off+i*33+(Math.random()*10-5)+360)%360,44+Math.random()*16,66+Math.random()*10);});
  fillInputs();refresh();toast("Палитра перемешана","Вернуть",undo);};
 
-/* ---------- code & files ---------- */
 function doGen(){const c=genCode();$("codeOut").value=c;$("codeStale").classList.remove("on");
  toast("Код готов: "+(c.length/1024).toFixed(1)+" КБ");}
 $("btnGen").onclick=doGen;
@@ -733,5 +728,6 @@ document.addEventListener("keydown",e=>{
 
 fillInputs();syncMode();refresh();
 </script>
-<script src="school-sync.js"></script></body>
+<script src="school-sync.js"></script>
+</body>
 </html>
