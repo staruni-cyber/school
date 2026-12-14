@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор календаря диагностических работ · 2026/2027</title>
+<style>
+:root{
+  --acc:#0F766E; --acc2:#0D5C55; --acc-ink:#ffffff; --berry:#AB3A5C;
+  --paper:#F4F1EA; --ink:#26333A; --sub:#6F7A76; --line:#E3E0D8;
+  --study:#E9F1EF; --dot:#C81E4E; --tip:#16302B; --card:#ffffff;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--acc) var(--paper)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:8px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:var(--acc2)}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(640px 420px at 6% -6%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 70%),
+  radial-gradient(720px 460px at 102% -2%, color-mix(in srgb, var(--berry) 12%, transparent), transparent 70%),
+  radial-gradient(900px 620px at 50% 112%, color-mix(in srgb, var(--acc) 9%, transparent), transparent 72%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.top{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  padding:12px 22px;background:linear-gradient(120deg,var(--acc2),var(--acc));color:var(--acc-ink);
+  box-shadow:0 6px 24px color-mix(in srgb, var(--acc2) 35%, transparent)}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{flex:none}
+.brand h1{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:20px;font-weight:700;letter-spacing:.2px}
+.brand span{display:block;font-size:12px;opacity:.85}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-size:13.5px;border-radius:9px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);transition:transform .12s, box-shadow .12s, background .12s;text-decoration:none;display:inline-block}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(20,40,35,.14)}
+.btn:active{transform:translateY(0)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.btn.primary:hover{background:var(--acc2)}
+.btn.danger{color:var(--berry);border-color:color-mix(in srgb, var(--berry) 40%, var(--line))}
+.btn.ghost{background:transparent;border-color:color-mix(in srgb, var(--acc-ink) 40%, transparent);color:var(--acc-ink)}
+.btn.ghost:hover{background:color-mix(in srgb, var(--acc-ink) 12%, transparent)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.layout{max-width:1400px;margin:0 auto;padding:20px 16px 70px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+.col-main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.col-side{position:sticky;top:76px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 92px);overflow:auto;padding-right:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+  box-shadow:0 6px 20px rgba(31,58,52,.08);animation:rise .5s both}
+.col-main>.card:nth-child(2){animation-delay:.06s}.col-main>.card:nth-child(3){animation-delay:.12s}
+.col-main>.card:nth-child(4){animation-delay:.18s}.col-main>.card:nth-child(5){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card>summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--acc2)}
+.card h2{margin:0;font-size:16px;color:var(--acc2)}
+.card h3{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--sub)}
+.card-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+label.f{display:block;font-size:12.5px;color:var(--sub);margin:10px 0 4px}
+input[type=text],input:not([type]),textarea,input[type=date],select{width:100%;font:inherit;font-size:14px;padding:7px 10px;
+  border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+.hint{font-size:12.5px;color:var(--sub);margin-top:8px}
+.range-form{display:grid;grid-template-columns:145px 145px 1fr 1fr auto;gap:8px;margin:12px 0;align-items:center}
+.range{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-top:6px;font-size:13.5px}
+.badge{font-size:11px;border-radius:6px;padding:2px 8px;color:#fff;font-weight:600}
+.badge.vac{background:var(--berry)}.badge.off{background:var(--sub)}.badge.study{background:var(--acc)}
+.jcontrols{display:grid;grid-template-columns:1.4fr .7fr 1.2fr .9fr;gap:8px;margin:10px 0}
+.views{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.view-chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;font-size:12.5px;background:var(--paper)}
+.view-chip button{border:none;background:none;cursor:pointer;color:var(--sub);font-size:13px;padding:2px 5px;border-radius:50%}
+.view-chip button:hover{color:var(--berry)}
+.view-chip .apply{cursor:pointer;font-weight:600;color:var(--acc2)}
+.bulkbar{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--sub);border-top:1px dashed var(--line);padding-top:8px;margin-top:6px}
+.jrow{display:flex;gap:10px;align-items:center;border-bottom:1px solid color-mix(in srgb, var(--line) 60%, #fff);padding:7px 2px;font-size:13.5px}
+.jrow:hover{background:color-mix(in srgb, var(--study) 55%, #fff)}
+.jdate{font-weight:700;white-space:nowrap;color:var(--acc2)}
+.jdots{display:flex;gap:3px;flex:none}
+.jdots i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.08);font-size:0;line-height:0}
+.jtitle{flex:1;min-width:0}
+.jtitle small{display:block;color:var(--sub);font-size:11.5px}
+.jbtns{display:flex;gap:5px}
+.jbtns button{font:inherit;font-size:12px;padding:4px 9px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.jbtns button:hover{border-color:var(--acc)}
+.jbtns button[data-del]:hover{border-color:var(--berry);color:var(--berry)}
+#codeOut{width:100%;min-height:280px;font-family:Consolas,Menlo,monospace;font-size:12px;white-space:pre;
+  border:1px solid var(--line);border-radius:10px;padding:10px;background:color-mix(in srgb, var(--paper) 55%, #fff);color:var(--ink)}
+.stale{display:none;font-size:11.5px;background:var(--berry);color:#fff;border-radius:999px;padding:3px 10px;font-weight:600}
+.stale.on{display:inline-block;animation:rise .3s both}
+.side-sub{font-size:12px;color:var(--sub);margin:4px 0 10px}
+.th-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.th-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink)}
+.th-row input[type=color]{width:34px;height:26px;padding:1px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;flex:none}
+.th-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl-row{display:grid;grid-template-columns:1fr 44px;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.sl-row input[type=range]{width:100%;accent-color:var(--acc)}
+.sl-row output{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+.tg-row{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0;cursor:pointer}
+.tg-row input{accent-color:var(--acc);width:16px;height:16px}
+.side-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sec-row{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-top:6px;font-size:12.5px;background:#fff}
+.sec-row.drag{opacity:.4;border-style:dashed}
+.sec-row .grip{cursor:grab;color:var(--sub);font-size:14px;user-select:none}
+.sec-row .nm{flex:1;min-width:0}
+.sec-row button{border:none;background:none;cursor:pointer;color:var(--sub);font-size:13px;padding:2px 5px;border-radius:6px}
+.sec-row button:hover{color:var(--acc2);background:var(--paper)}
+.sec-row button[data-sx]:hover{color:var(--berry)}
+.scrim{position:fixed;inset:0;background:rgba(18,38,33,.45);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;z-index:90;box-shadow:-16px 0 50px rgba(15,35,30,.28);
+  transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);
+  background:linear-gradient(120deg,var(--acc2),var(--acc));color:var(--acc-ink)}
+.drawer-head b{font-size:16px;display:block}
+.drawer-head span{font-size:12px;opacity:.85}
+.drawer-head button{border:none;background:color-mix(in srgb, var(--acc-ink) 16%, transparent);color:var(--acc-ink);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:13px}
+.drawer-body{padding:14px 18px 24px;overflow:auto;flex:1}
+.type-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;background:var(--paper);border-radius:9px;padding:8px 10px;margin-bottom:12px}
+.type-row label{display:flex;gap:4px;align-items:center;cursor:pointer}
+.type-row input{accent-color:var(--acc)}
+.ev{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:10px;background:color-mix(in srgb, var(--paper) 35%, #fff)}
+.grades{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.g{border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12.5px;cursor:pointer;background:#fff;font-weight:600;transition:transform .1s}
+.g:hover{transform:translateY(-1px)}
+.ev input{margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ev .edel{margin-top:8px;font-size:12px;color:var(--berry);border:1px solid color-mix(in srgb, var(--berry) 40%, var(--line));background:#fff;border-radius:7px;padding:4px 10px;cursor:pointer}
+.drawer-actions{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:120;background:var(--tip);color:#fff;
+  border-radius:12px;padding:11px 14px;display:flex;gap:12px;align-items:center;font-size:13.5px;box-shadow:0 14px 40px rgba(10,25,20,.4);
+  opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;max-width:min(560px,92vw)}
+.toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.toast button{border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700}
+#toastAct{background:var(--berry);color:#fff}
+#toastClose{background:transparent;color:#fff;opacity:.7}
+.diagcal .dc-d[data-key]{cursor:pointer}
+.diagcal .dc-d[data-key]:hover{outline:2px solid var(--acc);outline-offset:1px}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}.col-side{position:static;max-height:none;overflow:visible}}
+@media(max-width:760px){.range-form{grid-template-columns:1fr 1fr}.jcontrols{grid-template-columns:1fr 1fr}.top{padding:10px 14px}.brand h1{font-size:17px}}
+</style>
+<style id="calCss"></style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true">
+      <rect x="1" y="1" width="36" height="36" rx="10" fill="rgba(255,255,255,.14)" stroke="rgba(255,255,255,.5)"/>
+      <path d="M6 24c4-6 7-6 11 0s7 6 11 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M6 17c4-6 7-6 11 0s7 6 11 0" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="29" cy="10" r="3" fill="#E3A8B0"/>
+    </svg>
+    <div><h1>Конструктор календаря</h1><span>диагностические работы · сентябрь 2026 — май 2027</span></div>
+  </div>
+  <nav class="top-actions">
+    <a class="btn ghost" href="#themePanel">Оформление</a>
+    <button class="btn ghost" id="btnExport">Экспорт JSON</button>
+    <button class="btn ghost" id="btnImport">Импорт</button>
+    <input type="file" id="fileImport" accept=".json,application/json" hidden>
+    <button class="btn ghost" id="btnReset">Сброс</button>
+    <button class="btn primary" id="btnCodeGen">Код для статьи</button>
+  </nav>
+</header>
+
+<main class="layout">
+  <div class="col-main">
+
+    <details class="card" open>
+      <summary>Тексты страницы</summary>
+      <label class="f">Заголовок</label><input id="setTitle">
+      <label class="f">Подзаголовок</label><input id="setSub">
+      <label class="f">Инфоблок «Важная информация», абзац 1</label><textarea id="setInfo1" rows="2"></textarea>
+      <label class="f">Инфоблок, абзац 2</label><textarea id="setInfo2" rows="2"></textarea>
+    </details>
+
+    <details class="card">
+      <summary>Каникулы, праздники и переносы</summary>
+      <div class="range-form">
+        <input type="date" id="rFrom" min="2026-09-01" max="2027-05-31">
+        <input type="date" id="rTo" min="2026-09-01" max="2027-05-31">
+        <select id="rType">
+          <option value="vac">Каникулы</option>
+          <option value="off">Праздник / выходной</option>
+          <option value="study">Учебные дни (перенос)</option>
+        </select>
+        <input id="rName" placeholder="Название, например: Зимние каникулы">
+        <button class="btn primary" id="rAdd">Добавить</button>
+      </div>
+      <div id="rangeList"></div>
+      <p class="hint">Переносы выходных сверьте с производственным календарём. Точечные изменения — клик по дню в календаре.</p>
+    </details>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Предпросмотр — клик по дню открывает редактор</h2>
+        <div style="display:flex;gap:6px;align-items:center">
+          <input type="date" id="jumpDate" min="2026-09-01" max="2027-05-31" style="width:160px">
+          <button class="btn" id="jumpBtn">Открыть дату</button>
+        </div>
+      </div>
+      <div class="diagcal" id="preview"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Журнал мероприятий</h2><span class="hint" id="jCount" style="margin:0"></span></div>
+      <div class="jcontrols">
+        <input id="jSearch" placeholder="Поиск: предмет, примечание…">
+        <select id="jGrade"><option value="">Все классы</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option></select>
+        <select id="jSection"></select>
+        <select id="jSort">
+          <option value="date-asc">Дата ↑</option>
+          <option value="date-desc">Дата ↓</option>
+          <option value="grade">По классам</option>
+          <option value="title">По названию</option>
+        </select>
+      </div>
+      <div class="views">
+        <input id="viewName" placeholder="Название вида" style="width:150px">
+        <button class="btn" id="btnSaveView">Сохранить вид</button>
+        <span id="viewsRow" style="display:contents"></span>
+      </div>
+      <div class="bulkbar">
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="jSelectAll"> выбрать все видимые</label>
+        <button class="btn danger" id="jDeleteSel" disabled>Удалить (0)</button>
+      </div>
+      <div id="journal"></div>
+    </section>
+
+    <section class="card" id="codeCard">
+      <div class="card-head">
+        <h2>Код для вставки в статью</h2>
+        <span class="stale" id="codeStale">код устарел — перегенерируйте</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" id="btnGen">Сгенерировать код</button>
+          <button class="btn" id="btnCopy">Копировать</button>
+          <button class="btn" id="btnDownload">Скачать файл</button>
+        </div>
+      </div>
+      <textarea id="codeOut" readonly placeholder="Нажмите «Сгенерировать код» — здесь появится готовый фрагмент для режима «Источник»..."></textarea>
+      <div class="hint" id="codeInfo">Вставьте код в редакторе статьи в режиме «Источник» и сразу сохраните, не переключаясь в визуальный режим.</div>
+    </section>
+
+  </div>
+
+  <aside class="col-side" id="themePanel">
+    <div class="card">
+      <h2>Оформление</h2>
+      <p class="side-sub">Применяется сразу к предпросмотру и к генерируемому коду. Контраст текста подбирается автоматически.</p>
+      <h3>Цвета календаря</h3>
+      <div class="th-grid">
+        <label class="th-row"><input type="color" data-th="accent"><span>Акцент</span></label>
+        <label class="th-row"><input type="color" data-th="vac"><span>Каникулы</span></label>
+        <label class="th-row"><input type="color" data-th="head1"><span>Шапка, светлый</span></label>
+        <label class="th-row"><input type="color" data-th="head2"><span>Шапка, тёмный</span></label>
+        <label class="th-row"><input type="color" data-th="study"><span>Учебные дни</span></label>
+        <label class="th-row"><input type="color" data-th="weekend"><span>Выходные</span></label>
+        <label class="th-row"><input type="color" data-th="weekendInk"><span>Текст выходных</span></label>
+        <label class="th-row"><input type="color" data-th="dot"><span>Точка-маркер</span></label>
+        <label class="th-row"><input type="color" data-th="tip"><span>Подсказка</span></label>
+        <label class="th-row"><input type="color" data-th="paper"><span>Бумага / легенда</span></label>
+        <label class="th-row"><input type="color" data-th="ink"><span>Чернила</span></label>
+        <label class="th-row"><input type="color" data-th="sub"><span>Вторичный текст</span></label>
+      </div>
+      <h3>Параллели</h3>
+      <div class="th-grid">
+        <label class="th-row"><input type="color" data-th="grades.4"><span>4 класс</span></label>
+        <label class="th-row"><input type="color" data-th="grades.5"><span>5 класс</span></label>
+        <label class="th-row"><input type="color" data-th="grades.6"><span>6 класс</span></label>
+        <label class="th-row"><input type="color" data-th="grades.7"><span>7 класс</span></label>
+        <label class="th-row"><input type="color" data-th="grades.8"><span>8 класс</span></label>
+        <label class="th-row"><input type="color" data-th="grades.9"><span>9 класс</span></label>
+        <label class="th-row"><input type="color" data-th="grades.10"><span>10 класс</span></label>
+        <label class="th-row"><input type="color" data-th="grades.11"><span>11 класс</span></label>
+      </div>
+      <h3>Геометрия</h3>
+      <div class="sl-row"><span>Высота ячейки</span><input type="range" min="28" max="52" data-thn="cell"><output></output></div>
+      <div class="sl-row"><span>Скругление</span><input type="range" min="0" max="14" data-thn="radius"><output></output></div>
+      <div class="sl-row"><span>Зазор</span><input type="range" min="2" max="10" data-thn="gap"><output></output></div>
+      <div class="sl-row"><span>Ширина подсказки</span><input type="range" min="160" max="320" step="10" data-thn="tipWidth"><output></output></div>
+      <h3>Блоки</h3>
+      <label class="tg-row"><input type="checkbox" data-thb="showLegend"> Легенда</label>
+      <label class="tg-row"><input type="checkbox" data-thb="showInfo"> Инфоблок</label>
+      <label class="tg-row"><input type="checkbox" data-thb="showTable"> Сводная таблица</label>
+      <label class="tg-row"><input type="checkbox" data-thb="boldEvents"> Жирные цифры событий</label>
+      <div class="side-btns">
+        <button class="btn" id="btnRandom">Случайная палитра</button>
+        <button class="btn" id="btnThemeReset">Вернуть «Фьорд»</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Разделы таблицы</h2>
+      <p class="side-sub">Порядок разделов = порядок в сводной таблице. Перетаскивайте за ≡ или используйте стрелки.</p>
+      <div id="sectionsList"></div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <input id="secName" placeholder="Новый раздел">
+        <button class="btn" id="btnAddSec">＋</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Редактор дня">
+  <div class="drawer-head">
+    <div><b id="mDate"></b><span id="mTypeLabel"></span></div>
+    <button id="mClose">✕ Закрыть</button>
+  </div>
+  <div class="drawer-body">
+    <div class="type-row"><span>Тип дня:</span>
+      <label><input type="radio" name="dtype" value="auto"> авто</label>
+      <label><input type="radio" name="dtype" value="study"> учебный</label>
+      <label><input type="radio" name="dtype" value="weekend"> выходной</label>
+      <label><input type="radio" name="dtype" value="vac"> каникулы</label>
+    </div>
+    <div id="mEvents"></div>
+    <div class="drawer-actions">
+      <button class="btn primary" id="mAdd">＋ Мероприятие</button>
+      <button class="btn danger" id="mClear">Очистить день</button>
+    </div>
+    <label class="f">Текст подсказки (необязательно — иначе соберётся автоматически)</label>
+    <textarea id="mTip" rows="3"></textarea>
+  </div>
+</aside>
+
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAct" hidden></button><button id="toastClose">✕</button></div>
+<datalist id="formsList">
+  <option value="Компьютерная"></option><option value="Бланковая"></option><option value="Письменная"></option>
+  <option value="Письменная форма, на базе образовательной организации"></option>
+  <option value="Компьютерная форма, на базе ППЭ"></option>
+</datalist>
+<datalist id="sectionsDatalist"></datalist>
+
+<script>
+"use strict";
+/* ---------- справочники ---------- */
+const MONTHS=["2026-09","2026-10","2026-11","2026-12","2027-01","2027-02","2027-03","2027-04","2027-05"];
+const MN=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const MGEN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const MLOW=["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+const WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+const WDF=["понедельник","вторник","среда","четверг","пятница","суббота","воскресенье"];
+const KEY_LS="diagcal-dashboard-v4";
+const S1="Дополнительный этап мероприятий по оценке качества образования для обучающихся с неудовлетворительными результатами (апрель — май 2026 года)";
+const S2="Мероприятия по оценке качества подготовки обучающихся (проводятся по заявкам согласно планам образовательной организации)";
+const S3="Региональные сопоставительные исследования качества общего образования";
+const S4="Единые городские контрольные работы для обучающихся 11-х классов (ЕГКР)";
+const S5="Тренировочные мероприятия в форме ОГЭ(ГВЭ)";
+const S6="МОКО";
+const S7="Независимая оценка качества образования городских образовательных проектов и проектов предпрофессионального образования";
+const STAB="Штаб по проведению мониторинга объективности мероприятий по оценке качества образования, онлайн-видеонаблюдение (ЕЦХД), наблюдатель";
+const VSOKO="В рамках внутренней системы оценки качества образования образовательной организации, по графику образовательной организации";
+const PIS="Письменная форма, на базе образовательной организации";
+const OBS="Наблюдатель из числа сотрудников иной образовательной организации";
+const GEK="Член ГЭК, видеоконтроль";
+const FJORD={accent:"#0F766E",head1:"#158078",head2:"#0D5C55",study:"#E9F1EF",weekend:"#F2EFE9",weekendInk:"#6E675C",
+  vac:"#AB3A5C",dot:"#C81E4E",tip:"#16302B",paper:"#F4F1EA",ink:"#26333A",sub:"#6F7A76",
+  grades:{4:"#B4A7D6",5:"#9CC5A1",6:"#93C5E3",7:"#E3C98F",8:"#E3A8B0",9:"#6FBFB5",10:"#D98E5F",11:"#97A3AE"},
+  cell:36,radius:6,gap:4,tipWidth:230,showLegend:true,showInfo:true,showTable:true,boldEvents:true};
+const NB="&#160;";
+
+/* ---------- утилиты ---------- */
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=(y,m,d)=>y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+function rgb(h){h=h.replace("#","");if(h.length===3)h=h.split("").map(c=>c+c).join("");
+  return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
+function lum(h){const f=c=>{c/=255;return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4)};
+  const c=rgb(h);return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);}
+function cr(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}
+function readable(bg,pref){if(cr(bg,pref)>=4.5)return pref;return cr(bg,"#FFFFFF")>=cr(bg,"#1B2429")?"#FFFFFF":"#1B2429";}
+function meanHex(list){const n=list.length||1,s=[0,0,0];
+  list.forEach(h=>{const c=rgb(h);s[0]+=c[0];s[1]+=c[1];s[2]+=c[2];});
+  return "#"+s.map(v=>Math.round(v/n).toString(16).padStart(2,"0")).join("");}
+function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),
+  f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+  const to=x=>Math.round(255*x).toString(16).padStart(2,"0");
+  return "#"+to(f(0))+to(f(8))+to(f(4));}
+function setPath(o,p,v){const k=p.split(".");let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v;}
+function getPath(o,p){return p.split(".").reduce((t,k)=>t[k],o);}
+
+/* ---------- данные графика 2026/2027 ---------- */
+function E(g,t,f,n,s){return{grades:g,title:t,form:f,note:n,section:s};}
+function defaults(){const IB="Информационная безопасность",CG="Цифровая грамотность",K="Компьютерная",B="Бланковая",P="Письменная";
+  const M1="математика базовая или математика с углубленным изучением предмета часть 1";
+  const M2="математика базовая или математика с углубленным изучением предмета часть 2";
+  const U1="математика с углубленным изучением предмета часть 1";
+  const U2="математика с углубленным изучением предмета часть 2";
+  const DVA="два из предметов с углубленным изучением: обществознание, история, физика, химия, литература, иностранный язык, биология, информатика";
+  return{
+  title:"График диагностических работ на 2026/2027 учебный год",
+  sub:"Период проведения: сентябрь 2026 — май 2027 года",
+  info1:"Решение об участии отдельных обучающихся в мероприятиях по оценке качества образования принимается образовательной организацией самостоятельно в соответствии с локальными нормативными актами.",
+  info2:"Дополнительный этап в сентябре проводится по русскому языку и математике для обучающихся, получивших неудовлетворительные результаты в апреле — мае 2026 года.",
+  sections:[S1,S2,S3,S4,S5,S6,S7],views:[],theme:clone(FJORD),
+  ranges:[
+    {from:"2026-10-24",to:"2026-11-01",type:"vac",name:"Осенние каникулы"},
+    {from:"2026-12-31",to:"2027-01-10",type:"vac",name:"Зимние каникулы"},
+    {from:"2026-11-04",to:"2026-11-04",type:"off",name:"День народного единства"},
+    {from:"2027-02-23",to:"2027-02-23",type:"off",name:"День защитника Отечества"},
+    {from:"2027-03-08",to:"2027-03-08",type:"off",name:"Международный женский день"},
+    {from:"2027-05-01",to:"2027-05-01",type:"off",name:"Праздник Весны и Труда"},
+    {from:"2027-05-03",to:"2027-05-03",type:"off",name:"Выходной (перенос за 1 мая)"},
+    {from:"2027-05-09",to:"2027-05-09",type:"off",name:"День Победы"},
+    {from:"2027-05-10",to:"2027-05-10",type:"off",name:"Выходной (перенос за 9 мая)"}],
+  dayTypes:{},
+  tips:{
+    "2026-09-22":"Дополнительный этап: математика, 4 класс (бланковая форма); математика, 5 класс; математика, 7, 8, 10 классы, часть 1; математика углубленного изучения, 7, 8, 10 классы",
+    "2026-09-24":"Дополнительный этап: русский язык, 4 класс (бланковая форма); русский язык, 5, 6, 7, 8, 10 классы (компьютерная форма)",
+    "2026-09-29":"Дополнительный этап: математика, 6 класс; математика, 7, 8, 10 классы, часть 2; математика углубленного изучения, 7, 8, 10 классы",
+    "2026-10-20":"Информационная безопасность, 8-11 классы (по графику образовательной организации, компьютерная форма)",
+    "2026-10-21":"Информационная безопасность, 8-11 классы (по графику образовательной организации, компьютерная форма)",
+    "2026-10-22":"Информационная безопасность, 8-11 классы (по графику образовательной организации, компьютерная форма)",
+    "2026-11-10":"Цифровая грамотность, 7 класс (по графику образовательной организации, компьютерная форма)",
+    "2026-11-11":"Цифровая грамотность, 7 класс (по графику образовательной организации, компьютерная форма)",
+    "2026-11-12":"Цифровая грамотность, 7 класс (по графику образовательной организации, компьютерная форма)",
+    "2026-11-19":"Исследование метапредметной грамотности, 5 класс (компьютерная форма)",
+    "2026-12-03":"Исследование метапредметной грамотности, 5 класс. Резервный день (компьютерная форма)",
+    "2026-12-08":"ЕГКР, 11 класс: русский язык (письменная форма, на базе образовательной организации)",
+    "2026-12-10":"ЕГКР, 11 класс: английский язык (письменная часть), биология, история (письменная форма, на базе образовательной организации)",
+    "2026-12-12":"ЕГКР, 11 класс: английский язык (устная часть), информатика (компьютерная форма, на базе ППЭ)",
+    "2026-12-15":"ЕГКР, 11 класс: математика базового уровня; математика профильного уровня (письменная форма, на базе образовательной организации)",
+    "2026-12-17":"ЕГКР, 11 класс: обществознание, физика (письменная форма, на базе образовательной организации)",
+    "2026-12-22":"ЕГКР, 11 класс: география, литература, химия (письменная форма, на базе образовательной организации)"},
+  events:{
+    "2026-09-22":[E([4],"Математика (по рабочей программе 4 класса)",B,OBS,S1),E([5],"Математика (по рабочей программе 5 класса)",K,STAB,S1),E([7,8,10],"Математика, часть 1 (по рабочим программам 7, 8, 10 классов)",K,STAB,S1),E([7,8,10],"Математика, часть 1 (углубленное изучение, по рабочим программам 7, 8, 10 классов)",K,STAB,S1)],
+    "2026-09-24":[E([4],"Русский язык (по рабочей программе 4 класса)",B,OBS,S1),E([5,6,7,8,10],"Русский язык (по рабочим программам 5, 6, 7, 8, 10 классов)",K,STAB,S1)],
+    "2026-09-29":[E([6],"Математика (по рабочей программе 6 класса)",K,STAB,S1),E([7,8,10],"Математика, часть 2 (по рабочим программам 7, 8, 10 классов)",K,STAB,S1),E([7,8,10],"Математика, часть 2 (углубленное изучение, по рабочим программам 7, 8, 10 классов)",K,STAB,S1)],
+    "2026-10-20":[E([8,9,10,11],IB,K,VSOKO,S2)],
+    "2026-10-21":[E([8,9,10,11],IB,K,VSOKO,S2)],
+    "2026-10-22":[E([8,9,10,11],IB,K,VSOKO,S2)],
+    "2026-11-10":[E([7],CG,K,VSOKO,S2)],
+    "2026-11-11":[E([7],CG,K,VSOKO,S2)],
+    "2026-11-12":[E([7],CG,K,VSOKO,S2)],
+    "2026-11-19":[E([5],"Исследование метапредметной грамотности",K,STAB,S3)],
+    "2026-12-03":[E([5],"Исследование метапредметной грамотности (резервный день)",K,STAB,S3)],
+    "2026-12-08":[E([11],"Русский язык",PIS,GEK,S4)],
+    "2026-12-10":[E([11],"Английский язык (письменная часть), биология, история",PIS,GEK,S4)],
+    "2026-12-12":[E([11],"Английский язык (устная часть), информатика","Компьютерная форма, на базе ППЭ",GEK,S4)],
+    "2026-12-15":[E([11],"Математика базового уровня; математика профильного уровня",PIS,GEK,S4)],
+    "2026-12-17":[E([11],"Обществознание, физика",PIS,GEK,S4)],
+    "2026-12-22":[E([11],"География, литература, химия",PIS,GEK,S4)],
+    "2027-02-13":[E([9],"ОГЭ(ГВЭ) математика",P,"на базе ППЭ",S5)],
+    "2027-03-02":[E([6],"функциональная грамотность",K,STAB,S3)],
+    "2027-03-04":[E([9,11],"вероятность и статистика",K,"",S7)],
+    "2027-03-25":[E([9,11],"вероятность и статистика (резерв)",K,"",S7)],
+    "2027-03-27":[E([9],"ОГЭ (химия, обществознание, литература)",K,"на базе ППЭ",S5)],
+    "2027-03-30":[E([11],"Русский язык - ЕГКР",P,"на базе ОО",S4)],
+    "2027-04-01":[E([11],"обществознание, физика - ЕГКР",P,"на базе ОО",S4)],
+    "2027-04-03":[E([9],"ОГЭ (химия, обществознание, литература)",K,"на базе ППЭ",S5)],
+    "2027-04-13":[E([11],"математика базового уровня/профильного уровня (ЕГЭ/ГВЭ) - ЕГКР",P,"на базе ОО",S4)],
+    "2027-04-15":[E([11],"английский язык (письменная часть), биология, история - ЕГКР",P,"на базе ОО",S4)],
+    "2027-04-17":[E([11],"английский язык (устная часть), информатика - ЕГКР",K,"на базе ППЭ",S4)],
+    "2027-04-19":[E([7],M1,K,"",S6),E([5],"математика",K,"",S6)],
+    "2027-04-20":[E([8],M1,K,"",S6),E([4],"математика",B,"",S6),E([11],"география, литература, химия - ЕГКР",P,"на базе ОО",S4)],
+    "2027-04-21":[E([10],"математика часть 1",K,"",S6),E([7],M2,K,"",S6),E([10],U1,K,"",S7)],
+    "2027-04-22":[E([8],M2,K,"",S6),E([6],"математика",K,"",S6)],
+    "2027-04-23":[E([10],"математика часть 2",K,"",S6),E([10],U2,K,"",S7)],
+    "2027-04-26":[E([8],"русский язык",K,"",S6)],
+    "2027-04-27":[E([5],"русский язык",K,"",S6)],
+    "2027-04-28":[E([6],"русский язык",K,"",S6),E([4],"русский язык",B,"",S6)],
+    "2027-04-29":[E([10],"русский язык",K,"",S6)],
+    "2027-04-30":[E([7],"русский язык",K,"",S6)],
+    "2027-05-11":[E([7,8,10],"математика часть 1 / математика часть 2 (резерв)",K,"",S6),E([5,6],"математика",K,"",S6),E([10],U1+" (резерв)",K,"",S7),E([10],U2+" (резерв)",K,"",S7)],
+    "2027-05-12":[E([5,6,7,8,10],"русский язык (резерв)",K,"",S6),E([4],"русский язык (резерв)",B,"",S6)],
+    "2027-05-13":[E([5,7],"один из предметов: история, литература, иностранный язык",K,"",S6),E([7],"один из предметов с углубленным изучением: информатика, биология",K,"",S7)],
+    "2027-05-14":[E([8],"один из предметов: литература, история, иностранный язык",K,"",S6),E([6],"один из предметов: история, литература, иностранный язык",K,"",S6),E([8],"один из предметов с углубленным изучением: информатика, биология",K,"",S7)],
+    "2027-05-17":[E([10],"один из предметов: история, обществознание, литература, иностранный язык",K,"",S6),E([10],DVA,K,"",S7)],
+    "2027-05-18":[E([7],"один из предметов: география, биология, информатика, физика базовая, физика с углубленным изучением предмета",K,"",S6),E([5],"один из предметов: география, биология",K,"",S6)],
+    "2027-05-19":[E([8],"один из предметов: география, химия, биология, физика базовая, физика с углубленным изучением предмета, информатика",K,"",S6),E([4],"предмет выбирается жеребьевкой: окружающий мир, литературное чтение, иностранный язык",K,"",S6)],
+    "2027-05-20":[E([10],"один из предметов: география, физика, химия, биология",K,"",S6),E([6],"один из предметов: география, биология",K,"",S6),E([10],DVA,K,"",S7)]}};}
+
+/* ---------- состояние ---------- */
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY_LS))||defaults();}catch(e){state=defaults();}
+state=Object.assign(defaults(),state);
+state.theme=Object.assign(clone(FJORD),state.theme||{});
+state.theme.grades=Object.assign(clone(FJORD.grades),(state.theme&&state.theme.grades)||{});
+if(!state.views)state.views=[];
+const ui={q:"",grade:"",section:"",sort:"date-asc"};
+const sel=new Set();
+let editingKey=null,undoStack=[],toastTimer=null,dragSec=null;
+
+function persist(){try{localStorage.setItem(KEY_LS,JSON.stringify(state));}catch(e){}}
+function snapshot(label){undoStack.push({label,json:JSON.stringify(state)});if(undoStack.length>25)undoStack.shift();}
+function undo(){const u=undoStack.pop();if(!u){toast("Отменять нечего");return;}
+  state=JSON.parse(u.json);sel.clear();fillSettings();fillThemeInputs();refresh();toast("Отменено: "+u.label);}
+function toast(msg,actLabel,actFn){$("toastMsg").textContent=msg;const a=$("toastAct");
+  if(actLabel){a.hidden=false;a.textContent=actLabel;a.onclick=()=>{hideToast();actFn();};}else a.hidden=true;
+  $("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,6000);}
+function hideToast(){$("toast").classList.remove("show");}
+$("toastClose").onclick=hideToast;
+
+/* ---------- модель дня ---------- */
+function effType(key){const ov=state.dayTypes[key];if(ov)return ov;
+  for(let i=state.ranges.length-1;i>=0;i--){const r=state.ranges[i];
+    if(key>=r.from&&key<=r.to)return r.type==="vac"?"vac":(r.type==="study"?"study":"weekend");}
+  const p=key.split("-").map(Number),dow=new Date(p[0],p[1]-1,p[2]).getDay();
+  return(dow===0||dow===6)?"weekend":"study";}
+function gradesLabel(gs){const a=[...new Set(gs)].sort((x,y)=>x-y);if(!a.length)return"";
+  const runs=[];let s=a[0],p=a[0];
+  for(let i=1;i<=a.length;i++){const v=a[i];if(v===p+1){p=v;continue;}
+    runs.push(p-s>=2?s+"–"+p:(s===p?""+s:s+", "+p));s=v;p=v;}
+  return runs.join(", ");}
+function dayGrades(evs){const set=[];evs.forEach(e=>e.grades.forEach(g=>{if(state.theme.grades[g]&&!set.includes(g))set.push(g);}));return set.sort((a,b)=>a-b);}
+const comboKey=gs=>gs.length?gs.join("-"):"none";
+function usedCombos(){const m=new Map();
+  Object.keys(state.events).forEach(k=>{const evs=state.events[k]||[];
+    if(evs.length)m.set(comboKey(dayGrades(evs)),dayGrades(evs));});
+  return m;}
+function comboBG(gs){const G=state.theme.grades;
+  if(!gs.length)return{bg:"#fff",border:state.theme.vac};
+  if(gs.length===1)return{bg:G[gs[0]],border:null};
+  const n=gs.length,parts=[];
+  gs.forEach((g,i)=>parts.push(G[g]+" "+Math.round(i*360/n)+"deg "+Math.round((i+1)*360/n)+"deg"));
+  return{bg:"conic-gradient("+parts.join(", ")+")",border:null};}
+function comboInk(gs){const t=state.theme;
+  if(!gs.length)return readable("#fff",t.ink);
+  return readable(meanHex(gs.map(g=>t.grades[g])),t.ink);}
+function autoTip(key){return (state.events[key]||[]).map(e=>{
+  let t=e.title||"Диагностическая работа";
+  if(e.grades.length)t+=", "+gradesLabel(e.grades)+" "+(e.grades.length===1?"класс":"классы");
+  if(e.form)t+=" ("+e.form+")";return t;}).join("; ");}
+const effTip=key=>state.tips[key]||autoTip(key);
+function nextKey(k){const p=k.split("-").map(Number);const d=new Date(Date.UTC(p[0],p[1]-1,p[2]+1));
+  return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0");}
+function runs(dates){const out=[];let cur=[];dates.forEach(k=>{if(cur.length&&k!==nextKey(cur[cur.length-1])){out.push(cur);cur=[];}cur.push(k);});if(cur.length)out.push(cur);return out;}
+function dateLabel(run){const f=run[0].split("-").map(Number),l=run[run.length-1].split("-").map(Number),dd=n=>String(n).padStart(2,"0");
+  if(run.length===1)return dd(f[2])+"."+dd(f[1])+"."+f[0];
+  if(f[0]===l[0]&&f[1]===l[1])return dd(f[2])+"–"+dd(l[2])+"."+dd(l[1])+"."+l[0];
+  if(f[0]===l[0])return dd(f[2])+"."+dd(f[1])+"–"+dd(l[2])+"."+dd(l[1])+"."+l[0];
+  return dd(f[2])+"."+dd(f[1])+"."+f[0]+"–"+dd(l[2])+"."+dd(l[1])+"."+l[0];}
+
+/* ---------- генерация: всё в классах, без inline-стилей и пустых элементов ---------- */
+function buildCalCSS(t,combos){
+  const studyInk=readable(t.study,t.ink),wkInk=readable(t.weekend,t.weekendInk),vacInk=readable(t.vac,"#FFFFFF"),
+        headInk=readable(t.head1,"#FFFFFF"),tipInk=readable(t.tip,"#FFFFFF"),evW=t.boldEvents?700:600;
+  let comboCSS="";
+  combos.forEach((gs,key)=>{const c=comboBG(gs);
+    comboCSS+=".diagcal .dc-g-"+key+"{background:"+c.bg+(c.border?";border:1px solid "+c.border:"")+";color:"+comboInk(gs)+"}\n";});
+  return `.diagcal{max-width:1200px;margin:0 auto;padding:10px 2px;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color:${t.ink};line-height:1.55}
+.diagcal *{box-sizing:border-box;margin:0;padding:0}
+.diagcal p{margin:6px 0}
+.diagcal .dc-title{font-size:26px;font-weight:700;text-align:center;margin:8px 0 4px}
+.diagcal .dc-sub{text-align:center;color:${t.sub};font-size:15px;margin-bottom:14px}
+.diagcal .dc-info{background:${t.study};border-left:5px solid ${t.accent};border-radius:10px;padding:14px 18px;margin:16px 0;font-size:14px}
+.diagcal .dc-info b{display:block;margin-bottom:6px}
+.diagcal .dc-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 18px;background:${t.paper};border-radius:10px;padding:16px;margin:18px 0;box-shadow:0 3px 10px rgba(31,58,52,.07)}
+.diagcal .dc-li{display:flex;align-items:center;gap:8px;font-size:14px}
+.diagcal .dc-chip{width:22px;height:22px;border-radius:6px;flex:none;position:relative;box-shadow:0 2px 4px rgba(31,58,52,.10);font-size:0;line-height:0}
+.diagcal .dc-c-study{background:${t.study}}
+.diagcal .dc-c-vac{background:${t.vac}}
+.diagcal .dc-c-weekend{background:${t.weekend};border:1px solid ${t.sub}}
+.diagcal .dc-c-diag{background:#fff;border:1px solid ${t.sub}}
+.diagcal .dc-c-diag::after{content:'';position:absolute;right:2px;bottom:2px;width:6px;height:6px;border-radius:50%;background:${t.dot}}
+.diagcal .dc-c-g4{background:${t.grades[4]}}
+.diagcal .dc-c-g5{background:${t.grades[5]}}
+.diagcal .dc-c-g6{background:${t.grades[6]}}
+.diagcal .dc-c-g7{background:${t.grades[7]}}
+.diagcal .dc-c-g8{background:${t.grades[8]}}
+.diagcal .dc-c-g9{background:${t.grades[9]}}
+.diagcal .dc-c-g10{background:${t.grades[10]}}
+.diagcal .dc-c-g11{background:${t.grades[11]}}
+.diagcal .dc-note{width:100%;text-align:center;color:${t.sub};font-size:13px;margin-top:6px}
+.diagcal h2.dc-h2{font-size:20px;color:${t.ink};margin:26px 0 14px;padding-bottom:8px;border-bottom:2px solid ${t.accent}}
+.diagcal .dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;overflow:visible}
+.diagcal .dc-month{background:#fff;border-radius:10px;box-shadow:0 5px 15px rgba(31,58,52,.09);padding:14px;overflow:visible}
+.diagcal .dc-mt{text-align:center;background:linear-gradient(135deg,${t.head1},${t.head2});color:${headInk};padding:10px;border-radius:8px;margin-bottom:12px;font-size:17px;font-weight:700}
+.diagcal .dc-days{display:grid;grid-template-columns:repeat(7,1fr);gap:${t.gap}px;overflow:visible}
+.diagcal .dc-wh{text-align:center;font-weight:700;padding:7px 2px;color:${t.sub};font-size:12px;background:${t.paper};border-radius:4px}
+.diagcal .dc-b{font-size:0;line-height:0;min-height:0}
+.diagcal .dc-d{position:relative;min-height:${t.cell}px;display:flex;align-items:center;justify-content:center;border-radius:${t.radius}px;font-size:13px;font-weight:500;transition:box-shadow .15s,transform .15s}
+.diagcal .dc-study{background:${t.study};color:${studyInk}}
+.diagcal .dc-weekend{background:${t.weekend};color:${wkInk}}
+.diagcal .dc-vac{background:${t.vac};color:${vacInk}}
+${comboCSS}.diagcal .dc-ev{cursor:help;font-weight:${evW};box-shadow:inset 0 0 0 1px rgba(38,51,58,.10)}
+.diagcal .dc-ev::after{content:'';position:absolute;bottom:2px;right:2px;width:6px;height:6px;background:${t.dot};border-radius:50%}
+.diagcal .dc-weekend.dc-ev::after,.diagcal .dc-vac.dc-ev::after{background:#fff;border:1px solid ${t.vac}}
+.diagcal .dc-d[data-tip]:is(:hover,:focus){transform:translateY(-1px);box-shadow:0 4px 10px rgba(31,58,52,.18);z-index:30}
+.diagcal .dc-d[data-tip]:focus{outline:2px solid ${t.accent};outline-offset:1px}
+.diagcal .dc-d[data-tip]:is(:hover,:focus)::before{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:${t.tip};color:${tipInk};padding:9px 11px;border-radius:8px;font-size:12px;line-height:1.4;font-weight:400;width:${t.tipWidth}px;white-space:normal;text-align:left;z-index:100;box-shadow:0 6px 16px rgba(22,48,43,.30);pointer-events:none}
+.diagcal .dc-days [data-tip]:is(:hover,:focus):nth-child(7n+1)::before,.diagcal .dc-days [data-tip]:is(:hover,:focus):nth-child(7n+2)::before{left:0;transform:none}
+.diagcal .dc-days [data-tip]:is(:hover,:focus):nth-child(7n+6)::before,.diagcal .dc-days [data-tip]:is(:hover,:focus):nth-child(7n)::before{left:auto;right:0;transform:none}
+.diagcal .dc-tw{overflow-x:auto;margin:20px 0;border-radius:10px;box-shadow:0 3px 10px rgba(31,58,52,.08)}
+.diagcal .dc-tw table{width:100%;border-collapse:collapse;background:#fff;min-width:820px}
+.diagcal .dc-tw th,.diagcal .dc-tw td{padding:10px 12px;text-align:left;border-bottom:1px solid ${t.paper};vertical-align:top;font-size:14px}
+.diagcal .dc-tw th{background:linear-gradient(135deg,${t.head1},${t.head2});color:${headInk};font-weight:700}
+.diagcal .dc-tw tbody tr:nth-child(even){background:${t.paper}}
+.diagcal .dc-tw tbody tr:hover{background:${t.study}}
+.diagcal .dc-tw tr.dc-sec td{background:${t.study};font-weight:700}
+.diagcal .dc-tw td:first-child{white-space:nowrap;font-weight:600}
+@media (max-width:600px){.diagcal .dc-grid{grid-template-columns:1fr}.diagcal .dc-d[data-tip]:is(:hover,:focus)::before{width:${Math.min(t.tipWidth,190)}px}.diagcal .dc-title{font-size:22px}}`;}
+function buildLegend(){
+  const chip=cls=>'<div class="dc-chip '+cls+'">'+NB+"</div>";
+  let h='<div class="dc-legend"><div class="dc-li">'+chip("dc-c-study")+"Учебные дни</div>"
+    +'<div class="dc-li">'+chip("dc-c-vac")+"Каникулы</div>"
+    +'<div class="dc-li">'+chip("dc-c-weekend")+"Выходные и праздничные дни</div>"
+    +'<div class="dc-li">'+chip("dc-c-diag")+"День диагностической работы</div>";
+  for(let g=4;g<=11;g++)h+='<div class="dc-li">'+chip("dc-c-g"+g)+g+" класс</div>";
+  return h+'<div class="dc-note">Комбинированная заливка дня означает, что в этот день проходят мероприятия для нескольких параллелей. Наведите курсор на дату, чтобы увидеть подробности; на телефоне — нажмите на дату.</div></div>';}
+function calH2(){const a=MONTHS[0].split("-").map(Number),b=MONTHS[MONTHS.length-1].split("-").map(Number);
+  return"Календарь диагностических работ: "+MLOW[a[1]-1]+" "+a[0]+" — "+MLOW[b[1]-1]+" "+b[0];}
+function monthHTML(ym,interactive){const p=ym.split("-").map(Number),y=p[0],m=p[1];
+  const off=(new Date(y,m-1,1).getDay()+6)%7,total=new Date(y,m,0).getDate();
+  let h='<div class="dc-month"><div class="dc-mt">'+MN[m-1]+" "+y+'</div><div class="dc-days">';
+  h+=WD.map(w=>'<div class="dc-wh">'+w+"</div>").join("");
+  h+=('<div class="dc-b">'+NB+"</div>").repeat(off);
+  for(let d=1;d<=total;d++){const key=iso(y,m,d),t=effType(key),evs=state.events[key]||[];
+    let cls="dc-d dc-"+t,attrs="";
+    if(evs.length){cls+=" dc-ev dc-g-"+comboKey(dayGrades(evs));
+      attrs+=' data-tip="'+esc(effTip(key))+'" tabindex="0"';}
+    if(interactive)attrs+=' data-key="'+key+'"';
+    h+='<div class="'+cls+'"'+attrs+">"+d+"</div>";}
+  return h+"</div></div>";}
+function buildTable(){const keys=Object.keys(state.events).sort(),groups=new Map();let any=false;
+  keys.forEach(key=>(state.events[key]||[]).forEach(e=>{
+    if(!e.title&&!e.grades.length)return;any=true;
+    const sec=e.section||"Мероприятия",gk=sec+"|"+gradesLabel(e.grades)+"|"+e.title+"|"+(e.form||"")+"|"+(e.note||"");
+    if(!groups.has(gk))groups.set(gk,{sec,e,dates:[]});
+    groups.get(gk).dates.push(key);}));
+  if(!any)return"";
+  const secs=[...state.sections];groups.forEach(g=>{if(!secs.includes(g.sec))secs.push(g.sec);});
+  let rows="";
+  secs.forEach(sec=>{const gs=[...groups.values()].filter(g=>g.sec===sec).sort((a,b)=>a.dates[0]<b.dates[0]?-1:1);
+    if(!gs.length)return;
+    rows+='<tr class="dc-sec"><td colspan="5">'+esc(sec)+"</td></tr>";
+    gs.forEach(g=>runs([...new Set(g.dates)].sort()).forEach(run=>{
+      rows+="<tr><td>"+dateLabel(run)+"</td><td>"+esc(gradesLabel(g.e.grades))+"</td><td>"+esc(g.e.title)+"</td><td>"+esc(g.e.form||"")+"</td><td>"+esc(g.e.note||"")+"</td></tr>";}));});
+  return'<table><thead><tr><th>Дата</th><th>Классы</th><th>Мероприятие</th><th>Форма проведения</th><th>Условия и примечания</th></tr></thead><tbody>'+rows+"</tbody></table>";}
+function buildInner(interactive){const t=state.theme;
+  let h='<div class="dc-title">'+esc(state.title)+'</div><div class="dc-sub">'+esc(state.sub)+"</div>";
+  if(t.showInfo&&(state.info1||state.info2))h+='<div class="dc-info"><b>Важная информация</b>'+(state.info1?"<p>"+esc(state.info1)+"</p>":"")+(state.info2?"<p>"+esc(state.info2)+"</p>":"")+"</div>";
+  if(t.showLegend)h+=buildLegend();
+  h+='<h2 class="dc-h2">'+esc(calH2())+'</h2><div class="dc-grid">'+MONTHS.map(ym=>monthHTML(ym,interactive)).join("")+"</div>";
+  if(t.showTable){const tb=buildTable();if(tb)h+='<h2 class="dc-h2">Сводный график мероприятий</h2><div class="dc-tw">'+tb+"</div>";}
+  return h;}
+const generateCode=()=>'<style type="text/css">\n'+buildCalCSS(state.theme,usedCombos())+'\n</style>\n<div class="diagcal">\n'+buildInner(false)+"\n</div>";
+
+/* ---------- отрисовка ---------- */
+function applyVars(){const t=state.theme,r=document.documentElement.style;
+  r.setProperty("--acc",t.accent);r.setProperty("--acc2",t.head2);r.setProperty("--acc-ink",readable(t.accent,"#FFFFFF"));
+  r.setProperty("--berry",t.vac);r.setProperty("--paper",t.paper);r.setProperty("--ink",t.ink);
+  r.setProperty("--sub",t.sub);r.setProperty("--line",t.paper);r.setProperty("--study",t.study);
+  r.setProperty("--dot",t.dot);r.setProperty("--tip",t.tip);}
+function renderPreview(){$("preview").innerHTML=buildInner(true);}
+function renderRanges(){$("rangeList").innerHTML=state.ranges.map((r,i)=>{
+  const tn=r.type==="vac"?"Каникулы":(r.type==="study"?"Учебные":"Выходной");
+  return'<div class="range"><span><span class="badge '+r.type+'">'+tn+"</span> <b>"+esc(r.name||"Без названия")+"</b> · "
+    +r.from.split("-").reverse().join(".")+(r.to!==r.from?" — "+r.to.split("-").reverse().join("."):"")
+    +'</span><button class="btn" data-ri="'+i+'">Удалить</button></div>';}).join("")||'<p class="hint">Диапазонов пока нет.</p>';}
+function renderSections(){$("sectionsList").innerHTML=state.sections.map((s,i)=>
+  '<div class="sec-row" draggable="true" data-si="'+i+'"><span class="grip">≡</span><span class="nm">'+esc(s)
+  +'</span><button data-su="'+i+'" title="Выше">↑</button><button data-sd="'+i+'" title="Ниже">↓</button><button data-sx="'+i+'" title="Удалить">✕</button></div>').join("");
+  $("sectionsDatalist").innerHTML=state.sections.map(s=>'<option value="'+esc(s)+'"></option>').join("");}
+function allEntries(){const out=[];Object.keys(state.events).sort().forEach(k=>(state.events[k]||[]).forEach((ev,i)=>out.push({k,i,ev})));return out;}
+function filteredEntries(){let list=allEntries();
+  const q=ui.q.trim().toLowerCase();
+  if(q)list=list.filter(x=>(x.ev.title+" "+(x.ev.note||"")+" "+(x.ev.section||"")).toLowerCase().includes(q));
+  if(ui.grade)list=list.filter(x=>x.ev.grades.includes(+ui.grade));
+  if(ui.section)list=list.filter(x=>(x.ev.section||"")===ui.section);
+  if(ui.sort==="date-desc")list.reverse();
+  else if(ui.sort==="grade")list.sort((a,b)=>(Math.min(...a.ev.grades,99)||99)-(Math.min(...b.ev.grades,99)||99));
+  else if(ui.sort==="title")list.sort((a,b)=>(a.ev.title||"").localeCompare(b.ev.title||"","ru"));
+  return list;}
+function renderJournal(){const list=filteredEntries();
+  const secSel=$("jSection");secSel.innerHTML='<option value="">Все разделы</option>'+state.sections.map(s=>'<option value="'+esc(s)+'">'+esc(s)+"</option>").join("");
+  secSel.value=ui.section;
+  $("jCount").textContent=list.length+" записей · выбрано "+sel.size;
+  $("journal").innerHTML=list.map(x=>{const id=x.k+"|"+x.i;
+    const dots=dayGrades([x.ev]).map(g=>'<i style="background:'+state.theme.grades[g]+'">'+NB+"</i>").join("");
+    return'<div class="jrow"><input type="checkbox" data-sel="'+id+'"'+(sel.has(id)?" checked":"")+' aria-label="Выбрать">'
+      +'<span class="jdate">'+x.k.split("-").reverse().join(".")+'</span><span class="jdots">'+dots+'</span>'
+      +'<span class="jtitle">'+esc(x.ev.title||"Диагностическая работа")+"<small>"+(x.ev.grades.length?esc(gradesLabel(x.ev.grades))+" кл. · ":"")+esc(x.ev.section||"без раздела")+"</small></span>"
+      +'<span class="jbtns"><button data-edit="'+x.k+'">Править</button><button data-del="'+id+'">✕</button></span></div>';}).join("")
+    ||'<p class="hint">Ничего не найдено — измените фильтры или добавьте мероприятие кликом по дню.</p>';
+  $("jSelectAll").checked=list.length>0&&list.every(x=>sel.has(x.k+"|"+x.i));
+  $("jDeleteSel").disabled=sel.size===0;
+  $("jDeleteSel").textContent="Удалить ("+sel.size+")";
+  $("viewsRow").innerHTML=state.views.map((v,i)=>'<span class="view-chip"><span class="apply" data-va="'+i+'">'+esc(v.name)+'</span><button data-vx="'+i+'" title="Удалить вид">✕</button></span>').join("");}
+function fillSettings(){$("setTitle").value=state.title;$("setSub").value=state.sub;
+  $("setInfo1").value=state.info1||"";$("setInfo2").value=state.info2||"";}
+function fillThemeInputs(){document.querySelectorAll("[data-th]").forEach(inp=>{inp.value=getPath(state.theme,inp.dataset.th);});
+  document.querySelectorAll("[data-thn]").forEach(inp=>{inp.value=state.theme[inp.dataset.thn];inp.nextElementSibling.textContent=inp.value;});
+  document.querySelectorAll("[data-thb]").forEach(inp=>{inp.checked=!!state.theme[inp.dataset.thb];});}
+function markStale(){if($("codeOut").value)$("codeStale").classList.add("on");}
+function refresh(){applyVars();$("calCss").textContent=buildCalCSS(state.theme,usedCombos());
+  renderPreview();renderJournal();renderSections();renderRanges();persist();markStale();}
+
+/* ---------- редактор дня ---------- */
+function openDay(key){editingKey=key;
+  const p=key.split("-").map(Number),dow=new Date(p[0],p[1]-1,p[2]).getDay();
+  $("mDate").textContent=p[2]+" "+MGEN[p[1]-1]+" "+p[0]+", "+WDF[(dow+6)%7];
+  const tn={study:"учебный день",weekend:"выходной / праздник",vac:"каникулы"}[effType(key)];
+  $("mTypeLabel").textContent="Сейчас: "+tn+(state.dayTypes[key]?" (задано вручную)":" (авто)");
+  const cur=state.dayTypes[key]||"auto";
+  document.querySelectorAll('input[name=dtype]').forEach(r=>r.checked=r.value===cur);
+  $("mTip").value=state.tips[key]||"";$("mTip").placeholder=autoTip(key)||"Подсказка соберётся автоматически";
+  renderDrawerEvents();$("drawer").classList.add("open");$("scrim").classList.add("open");}
+function closeDrawer(){$("drawer").classList.remove("open");$("scrim").classList.remove("open");editingKey=null;}
+function renderDrawerEvents(){const evs=state.events[editingKey]||[],G=state.theme.grades;
+  $("mEvents").innerHTML=evs.map((e,i)=>{
+    const chips=Object.keys(G).map(g=>{const on=e.grades.includes(+g);
+      return'<button type="button" class="g" data-i="'+i+'" data-g="'+g+'"'+(on?' style="background:'+G[g]+";color:"+readable(G[g],state.theme.ink)+';border-color:transparent"':"")+">"+g+"</button>";}).join("");
+    return'<div class="ev"><div class="grades">'+chips+'</div>'
+      +'<input data-i="'+i+'" data-f="title" placeholder="Мероприятие / предмет" value="'+esc(e.title)+'">'
+      +'<div class="row2"><input data-i="'+i+'" data-f="form" list="formsList" placeholder="Форма проведения" value="'+esc(e.form||"")+'">'
+      +'<input data-i="'+i+'" data-f="section" list="sectionsDatalist" placeholder="Раздел таблицы" value="'+esc(e.section||"")+'"></div>'
+      +'<input data-i="'+i+'" data-f="note" placeholder="Условия и примечания (для таблицы)" value="'+esc(e.note||"")+'">'
+      +'<button type="button" class="edel" data-del="'+i+'">Удалить мероприятие</button></div>';}).join("")
+    ||'<p class="hint">В этот день мероприятий нет. Добавьте первое — кнопка ниже.</p>';}
+$("mClose").onclick=closeDrawer;
+$("scrim").onclick=closeDrawer;
+document.querySelectorAll('input[name=dtype]').forEach(r=>r.addEventListener("change",()=>{
+  if(!editingKey)return;
+  if(r.value==="auto")delete state.dayTypes[editingKey];else state.dayTypes[editingKey]=r.value;
+  refresh();openDay(editingKey);}));
+$("mAdd").onclick=()=>{if(!editingKey)return;
+  if(!state.events[editingKey])state.events[editingKey]=[];
+  state.events[editingKey].push({grades:[],title:"",form:"Компьютерная",note:"",section:state.sections[0]||""});
+  refresh();renderDrawerEvents();};
+$("mClear").onclick=()=>{if(!editingKey)return;
+  snapshot("очистка дня "+editingKey);
+  delete state.events[editingKey];delete state.tips[editingKey];delete state.dayTypes[editingKey];
+  refresh();renderDrawerEvents();toast("День очищен","Вернуть",undo);};
+$("mEvents").addEventListener("click",e=>{
+  const g=e.target.closest(".g"),del=e.target.closest(".edel");
+  if(g){const i=+g.dataset.i,gr=+g.dataset.g,arr=state.events[editingKey][i].grades;
+    const ix=arr.indexOf(gr);if(ix>=0)arr.splice(ix,1);else arr.push(gr);
+    refresh();renderDrawerEvents();$("mTip").placeholder=autoTip(editingKey);return;}
+  if(del){const i=+del.dataset.del;snapshot("удаление мероприятия");
+    state.events[editingKey].splice(i,1);
+    if(!state.events[editingKey].length)delete state.events[editingKey];
+    refresh();renderDrawerEvents();$("mTip").placeholder=autoTip(editingKey);toast("Мероприятие удалено","Вернуть",undo);}});
+$("mEvents").addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.i===undefined||!t.dataset.f||!editingKey)return;
+  state.events[editingKey][+t.dataset.i][t.dataset.f]=t.value;
+  if(t.dataset.f==="section"&&t.value&&!state.sections.includes(t.value))state.sections.push(t.value);
+  refresh();$("mTip").placeholder=autoTip(editingKey);});
+$("mTip").addEventListener("input",()=>{if(!editingKey)return;
+  if($("mTip").value.trim())state.tips[editingKey]=$("mTip").value;else delete state.tips[editingKey];
+  refresh();});
+$("preview").addEventListener("click",e=>{const c=e.target.closest(".dc-d[data-key]");if(c)openDay(c.dataset.key);});
+$("jumpBtn").onclick=()=>{const v=$("jumpDate").value;
+  if(!v||v<"2026-09-01"||v>"2027-05-31"){toast("Выберите дату между 01.09.2026 и 31.05.2027");return;}
+  openDay(v);};
+
+/* ---------- журнал: фильтры, выбор, виды ---------- */
+$("jSearch").addEventListener("input",()=>{ui.q=$("jSearch").value;renderJournal();});
+$("jGrade").addEventListener("change",()=>{ui.grade=$("jGrade").value;renderJournal();});
+$("jSection").addEventListener("change",()=>{ui.section=$("jSection").value;renderJournal();});
+$("jSort").addEventListener("change",()=>{ui.sort=$("jSort").value;renderJournal();});
+$("journal").addEventListener("click",e=>{
+  const ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]");
+  if(ed){openDay(ed.dataset.edit);return;}
+  if(del){const p=del.dataset.del.split("|"),k=p[0],i=+p[1];
+    snapshot("удаление мероприятия");state.events[k].splice(i,1);
+    if(!state.events[k].length)delete state.events[k];
+    sel.clear();refresh();toast("Мероприятие удалено","Вернуть",undo);}});
+$("journal").addEventListener("change",e=>{const c=e.target.closest("[data-sel]");if(!c)return;
+  if(c.checked)sel.add(c.dataset.sel);else sel.delete(c.dataset.sel);renderJournal();});
+$("jSelectAll").addEventListener("change",()=>{const list=filteredEntries();
+  if($("jSelectAll").checked)list.forEach(x=>sel.add(x.k+"|"+x.i));else sel.clear();renderJournal();});
+$("jDeleteSel").onclick=()=>{if(!sel.size)return;
+  snapshot("массовое удаление ("+sel.size+")");
+  Object.keys(state.events).forEach(k=>{state.events[k]=state.events[k].filter((ev,i)=>!sel.has(k+"|"+i));
+    if(!state.events[k].length)delete state.events[k];});
+  const n=sel.size;sel.clear();refresh();toast("Удалено записей: "+n,"Вернуть",undo);};
+$("btnSaveView").onclick=()=>{const name=$("viewName").value.trim();
+  if(!name){toast("Введите название вида");return;}
+  state.views.push({name,q:ui.q,grade:ui.grade,section:ui.section,sort:ui.sort});
+  $("viewName").value="";refresh();toast("Вид «"+name+"» сохранён");};
+$("viewsRow").addEventListener("click",e=>{
+  const ap=e.target.closest("[data-va]"),rm=e.target.closest("[data-vx]");
+  if(ap){const v=state.views[+ap.dataset.va];Object.assign(ui,{q:v.q,grade:v.grade,section:v.section,sort:v.sort});
+    $("jSearch").value=ui.q;$("jGrade").value=ui.grade;$("jSort").value=ui.sort;renderJournal();return;}
+  if(rm){snapshot("удаление вида");state.views.splice(+rm.dataset.vx,1);refresh();toast("Вид удалён","Вернуть",undo);}});
+
+/* ---------- разделы: порядок и состав ---------- */
+$("sectionsList").addEventListener("click",e=>{
+  const up=e.target.closest("[data-su]"),dn=e.target.closest("[data-sd]"),rm=e.target.closest("[data-sx]");
+  if(up){const i=+up.dataset.su;if(i>0){[state.sections[i-1],state.sections[i]]=[state.sections[i],state.sections[i-1]];refresh();}return;}
+  if(dn){const i=+dn.dataset.sd;if(i<state.sections.length-1){[state.sections[i+1],state.sections[i]]=[state.sections[i],state.sections[i+1]];refresh();}return;}
+  if(rm){snapshot("удаление раздела");state.sections.splice(+rm.dataset.sx,1);refresh();toast("Раздел удалён","Вернуть",undo);}});
+$("sectionsList").addEventListener("dragstart",e=>{const r=e.target.closest("[data-si]");if(!r)return;
+  dragSec=+r.dataset.si;r.classList.add("drag");e.dataTransfer.effectAllowed="move";});
+$("sectionsList").addEventListener("dragend",e=>{const r=e.target.closest("[data-si]");if(r)r.classList.remove("drag");dragSec=null;});
+$("sectionsList").addEventListener("dragover",e=>{e.preventDefault();});
+$("sectionsList").addEventListener("drop",e=>{e.preventDefault();
+  const r=e.target.closest("[data-si]");if(r===null||dragSec===null)return;
+  const to=+r.dataset.si,moved=state.sections.splice(dragSec,1)[0];
+  state.sections.splice(to,0,moved);dragSec=null;refresh();});
+$("btnAddSec").onclick=()=>{const v=$("secName").value.trim();if(!v)return;
+  if(!state.sections.includes(v))state.sections.push(v);
+  $("secName").value="";refresh();};
+
+/* ---------- диапазоны ---------- */
+$("rAdd").onclick=()=>{const f=$("rFrom").value,t=$("rTo").value||f;
+  if(!f||t<f){toast("Укажите корректный диапазон дат");return;}
+  state.ranges.push({from:f,to:t,type:$("rType").value,name:$("rName").value.trim()});
+  $("rName").value="";refresh();toast("Диапазон добавлен");};
+$("rangeList").addEventListener("click",e=>{const b=e.target.closest("[data-ri]");if(!b)return;
+  snapshot("удаление диапазона");state.ranges.splice(+b.dataset.ri,1);refresh();toast("Диапазон удалён","Вернуть",undo);});
+
+/* ---------- настройки и тема ---------- */
+[["setTitle","title"],["setSub","sub"],["setInfo1","info1"],["setInfo2","info2"]].forEach(p=>
+  $(p[0]).addEventListener("input",()=>{state[p[1]]=$(p[0]).value;refresh();}));
+$("themePanel").addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.th){setPath(state.theme,t.dataset.th,t.value);refresh();return;}
+  if(t.dataset.thn){state.theme[t.dataset.thn]=+t.value;t.nextElementSibling.textContent=t.value;refresh();return;}
+  if(t.dataset.thb){state.theme[t.dataset.thb]=t.checked;refresh();}});
+$("btnThemeReset").onclick=()=>{snapshot("смена палитры");state.theme=clone(FJORD);
+  fillThemeInputs();refresh();toast("Палитра «Фьорд» восстановлена","Вернуть",undo);};
+$("btnRandom").onclick=()=>{snapshot("смена палитры");
+  const t=state.theme,h=Math.floor(Math.random()*360);
+  t.accent=hsl(h,52,32);t.head1=hsl(h,55,30);t.head2=hsl(h,60,20);
+  t.study=hsl(h,30,94);t.paper=hsl((h+40)%360,25,94);
+  t.weekend=hsl((h+40)%360,20,93);t.weekendInk=hsl((h+40)%360,12,38);
+  t.vac=hsl((h+150)%360,55,38);t.dot=hsl((h+160)%360,70,45);
+  t.tip=hsl(h,45,14);t.ink=hsl(h,25,16);t.sub=hsl(h,10,42);
+  const off=Math.random()*360;
+  for(let i=0;i<8;i++)t.grades[4+i]=hsl((off+i*45+(Math.random()*14-7)+360)%360,42+Math.random()*18,66+Math.random()*10);
+  fillThemeInputs();refresh();toast("Палитра перемешана","Вернуть",undo);};
+
+/* ---------- код и файлы ---------- */
+function doGen(){const code=generateCode();$("codeOut").value=code;$("codeStale").classList.remove("on");
+  $("codeInfo").textContent="Готово: "+(code.length/1024).toFixed(1)+" КБ. Все заливки — в классах <style>, пустых элементов нет: редактор статьи ничего не вырежет. Вставьте в режиме «Источник» и сразу сохраните.";
+  if(/ style=/.test(code))$("codeInfo").textContent+=" Внимание: в коде остались inline-стили.";
+  if(/<span[^>]*><\/span>|<div[^>]*><\/div>/.test(code))$("codeInfo").textContent+=" Внимание: в коде остались пустые элементы.";}
+$("btnGen").onclick=doGen;
+$("btnCodeGen").onclick=()=>{doGen();$("codeCard").scrollIntoView({behavior:"smooth",block:"start"});};
+$("btnCopy").onclick=()=>{if(!$("codeOut").value)doGen();
+  const ta=$("codeOut"),done=()=>toast("Код скопирован — вставьте его в статью (режим «Источник»)");
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(done).catch(()=>{ta.select();document.execCommand("copy");done();});
+  else{ta.select();document.execCommand("copy");done();}};
+$("btnDownload").onclick=()=>{if(!$("codeOut").value)doGen();
+  const b=new Blob([$("codeOut").value],{type:"text/html;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="calendar-fragment.html";a.click();URL.revokeObjectURL(a.href);};
+$("btnExport").onclick=()=>{const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="calendar-data.json";a.click();URL.revokeObjectURL(a.href);
+  toast("JSON выгружен — это резервная копия данных и палитры");};
+$("btnImport").onclick=()=>$("fileImport").click();
+$("fileImport").addEventListener("change",()=>{const f=$("fileImport").files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const o=JSON.parse(r.result);
+    if(!o||!o.events||!o.ranges)throw 0;
+    snapshot("импорт данных");
+    state=Object.assign(defaults(),o);
+    state.theme=Object.assign(clone(FJORD),o.theme||{});
+    state.theme.grades=Object.assign(clone(FJORD.grades),(o.theme&&o.theme.grades)||{});
+    if(!state.views)state.views=[];
+    sel.clear();fillSettings();fillThemeInputs();refresh();toast("Данные загружены","Вернуть",undo);
+  }catch(e){toast("Не удалось прочитать файл: ожидается JSON этого конструктора");}};
+  r.readAsText(f);$("fileImport").value="";});
+$("btnReset").onclick=()=>{snapshot("полный сброс");
+  state=defaults();sel.clear();fillSettings();fillThemeInputs();refresh();
+  toast("Возвращён исходный график","Вернуть",undo);};
+
+/* ---------- клавиатура и старт ---------- */
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeDrawer();
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo();}});
+fillSettings();fillThemeInputs();refresh();
+</script>
+</body>
+</html>
