@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Раздел школы · проверка доступа</title>
+<script src="/school/school-sync.js"></script>
+<style>
+body{margin:0;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;background:#f4f6f8;color:#22313f;line-height:1.5}
+header{background:linear-gradient(120deg,#1f6391,#2980b9);color:#fff;padding:22px}
+header h1{margin:0;font-family:Georgia,serif;font-size:22px}
+header p{margin:5px 0 0;font-size:13px;opacity:.88}
+main{max-width:720px;margin:0 auto;padding:24px 16px 60px}
+.box{background:#fff;border:1px solid #dfe6ec;border-radius:14px;padding:18px 20px;box-shadow:0 6px 20px rgba(25,45,65,.09)}
+.box h2{margin:0 0 8px;font-size:17px;color:#1f6391}
+.path{background:#f4f6f8;border:1px solid #dfe6ec;border-radius:8px;padding:8px 11px;font-family:Consolas,monospace;font-size:12.5px;word-break:break-all;margin:10px 0}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+a.b{display:inline-block;background:#2980b9;color:#fff;text-decoration:none;border-radius:9px;padding:9px 15px;font-size:13.5px;font-weight:600}
+a.b.alt{background:#fff;color:#22313f;border:1px solid #dfe6ec}
+p.hint{font-size:12.5px;color:#68788a;margin-top:12px}
+</style>
+</head>
+<body>
+<header><h1>Рабочие инструменты школы</h1><p>Защищённый раздел · проверка доступа</p></header>
+<main>
+  <div class="box">
+    <h2 id="t">Страница не найдена</h2>
+    <div class="path" id="p"></div>
+    <p class="hint" id="h">Такого адреса в разделе нет. Откройте главную страницу и выберите нужный конструктор.</p>
+    <div class="links">
+      <a class="b" href="/school/">На главную</a>
+      <a class="b alt" href="/school/events.html">Мероприятия</a>
+      <a class="b alt" href="/school/diagnostics.html">Диагностики</a>
+    </div>
+  </div>
+</main>
+<script>
+(function(){
+  var path=location.pathname;
+  document.getElementById('p').textContent=path;
+  var m=path.replace(/^\/school\//,'').replace(/\/$/,'').toLowerCase();
+  var map={'events':'events.html','events.html':'events.html','diagnostics':'diagnostics.html','diagnostics.html':'diagnostics.html','index':'index.html','index.html':'index.html'};
+  document.addEventListener('sg:ready',function(){
+    if(map[m]){document.getElementById('t').textContent='Переходим…';document.getElementById('h').textContent='Адрес распознан, открываем страницу.';location.replace('/school/'+map[m]);}
+  });
+})();
+</script>
+</body>
+</html>
