@@ -1,8 +1,6 @@
 /* ============================================================
-   school-sync.js v3 — единый замок для ВСЕХ страниц /school/
-   + синхронизация данных и права на изменение.
-   Подключение в <head> любой страницы:
-   <script src="school-sync.js"></script>
+   school-sync.js v4 — замок + синхронизация + диагностика прав
+   Подключение в <head>: <script src="school-sync.js"></script>
    ============================================================ */
 (function(){
 "use strict";
@@ -23,6 +21,7 @@ document.documentElement.classList.add("sg-lock");
 var device="d"+Math.random().toString(36).slice(2,10);
 var db=null,dataRef=null,presRef=null,presListRef=null;
 var connected=false,applyingRemote=false,pendingRemote=null,canWrite=false;
+var probeErr="",readErr="";
 var meta={rev:0,dirty:false},lastEditTs=0,pushTimer=null,heartbeat=null,me=null;
 var docKey=(typeof fillInputs==="function")?"events":(typeof fillSettings==="function")?"diagnostics":"events";
 var isDash=false;
@@ -67,6 +66,7 @@ function css(){
   ".sg-card h2{margin:0 0 8px;font-size:15px;color:#1f6391}"+
   ".sg-pill{display:inline-block;color:#fff;border-radius:999px;padding:3px 11px;font-size:11.5px;font-weight:700;background:#8a94a0}"+
   ".sg-muted{color:#68788a;font-size:12px}"+
+  ".sg-why{color:#8a5a12;background:#fff6e8;border:1px solid #f0d9ae;border-radius:8px;padding:8px 10px;font-size:11.5px;line-height:1.5;margin-top:8px}"+
   ".sg-row{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}"+
   ".sg-btn{font:inherit;font-size:12.5px;border-radius:8px;padding:6px 12px;cursor:pointer;border:1px solid #dfe6ec;background:#fff;color:#22313f}"+
   ".sg-btn.p{background:#2980b9;border-color:#2980b9;color:#fff;font-weight:600}"+
@@ -79,7 +79,7 @@ function css(){
   document.head.appendChild(s);
 }
 var tT=null;
-function toast(m){var t=$("sgToast");if(!t){t=document.createElement("div");t.id="sgToast";document.body.appendChild(t);}t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(function(){t.classList.remove("on");},6000);}
+function toast(m){var t=$("sgToast");if(!t){t=document.createElement("div");t.id="sgToast";document.body.appendChild(t);}t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(function(){t.classList.remove("on");},8000);}
 
 function gate(){
   if($("sgGate"))return;
@@ -90,7 +90,7 @@ function gate(){
    '<label>Электронная почта</label><input id="sgEmail" type="email" autocomplete="username" placeholder="name@school.ru">'+
    '<label>Пароль</label><input id="sgPass" type="password" autocomplete="current-password">'+
    '<button id="sgGo">Войти</button><div id="sgErr"></div>'+
-   '<div class="sg-note">Учётные записи выдаёт администратор. Вход действует на все страницы раздела. Изменять данные могут только адреса, разрешённые в правилах базы.</div></div>';
+   '<div class="sg-note">Учётные записи выдаёт администратор. Вход действует на все страницы раздела. Изменять данные могут только адреса, разрешённые в опубликованных правилах базы.</div></div>';
   document.body.appendChild(g);
   $("sgGo").onclick=signIn;
   $("sgPass").addEventListener("keydown",function(e){if(e.key==="Enter")signIn();});
@@ -118,19 +118,31 @@ function chip(){
   document.body.appendChild(c);
   $("sgOut").onclick=function(){try{if(presRef)presRef.remove();}catch(e){}firebase.auth().signOut();};
 }
+function showWhy(){
+  var e=$("sgWhy");if(!e||!me)return;
+  if(canWrite){e.style.display="none";return;}
+  e.style.display="";
+  e.innerHTML="Сервер отклонил запись для <b>"+esc(me.email)+"</b>. Причина: "+esc(probeErr||readErr||"permission_denied")+".<br>"+
+   "Проверьте по порядку: 1) во вкладке Rules нажата кнопка <b>Publish</b> (Playground проверяет черновик, а не опубликованные правила); "+
+   "2) в опубликованной строке .write есть именно эта почта, теми же буквами и в одинарных кавычках; 3) вы вошли этой почтой, а не другой учётной записью.";
+}
 function panel(){
   if(!isDash||$("sgPanel"))return;
   var card=document.createElement("div");card.className="sg-card";card.id="sgPanel";
   card.innerHTML='<h2>Доступ и синхронизация</h2>'+
    '<div class="sg-row"><span class="sg-pill" id="sgStatus">…</span><span class="sg-muted" id="sgRoom"></span></div>'+
    '<div class="sg-row" id="sgPres"></div><div class="sg-muted" id="sgLast">Правок пока не было</div>'+
-   '<div class="sg-row"><button class="sg-btn" id="sgApply" hidden>Применить правку коллеги</button>'+
+   '<div class="sg-why" id="sgWhy" style="display:none"></div>'+
+   '<div class="sg-row"><button class="sg-btn" id="sgReprobe">Проверить права</button>'+
+   '<button class="sg-btn" id="sgApply" hidden>Применить правку коллеги</button>'+
    '<button class="sg-btn" id="sgPush">Отправить сейчас</button><button class="sg-btn p" id="sgImp">Импорт JSON</button>'+
    '<input type="file" id="sgFile" accept=".json" hidden></div>'+
    '<details><summary>Как разрешить сотруднику менять данные</summary><pre id="sgRules"></pre>'+
-   '<div class="sg-muted">Firebase → Authentication → Users → Add user. Затем Realtime Database → Rules: добавьте его почту в строку .write и нажмите Publish.</div></details>';
+   '<div class="sg-muted">Authentication → Users → Add user. Затем Rules: допишите его почту в строку .write через || и обязательно нажмите Publish.</div></details>';
   var side=document.querySelector(".col-side")||document.querySelector("aside");
   if(side)side.insertBefore(card,side.firstChild);else{card.style.cssText="position:fixed;right:14px;top:70px;width:300px;z-index:9000;max-height:70vh;overflow:auto";document.body.appendChild(card);}
+  $("sgReprobe").onclick=function(){status("wait");probe().then(function(){chip();showWhy();document.body.classList.toggle("sg-ro",!canWrite);status(canWrite?"ok":"ro");
+    toast(canWrite?"Права подтверждены: режим редактора":"Отказ сервера: "+(probeErr||"permission_denied")+". Подробности в карточке.");});};
   $("sgPush").onclick=function(){lastEditTs=now();pushNow();};
   $("sgApply").onclick=function(){if(pendingRemote){var d=pendingRemote;pendingRemote=null;$("sgApply").hidden=true;applyRemote(d);}};
   $("sgImp").onclick=function(){if(!canWrite){toast("Нет прав на изменение");return;}$("sgFile").click();};
@@ -164,7 +176,7 @@ function pushNow(){
     return {state:payload,rev:Math.max(cur?(cur.rev||0):0,meta.rev||0)+1,updatedAt:ts,by:me?me.email:"?",device:device};
   },function(err,committed,snap){
     if(err){
-      if(/permission/i.test(err.message||"")){canWrite=false;document.body.classList.add("sg-ro");chip();status("ro","Нет прав на изменение");toast("Сервер отклонил запись: адрес не в списке редакторов.");}
+      if(/permission/i.test(err.message||"")){canWrite=false;probeErr=err.message;document.body.classList.add("sg-ro");chip();showWhy();status("ro","Нет прав на изменение");toast("Сервер отклонил запись: адрес не в опубликованных правилах.");}
       else status("err","Ошибка записи");
       return;
     }
@@ -197,9 +209,12 @@ function loadScript(src){return new Promise(function(res,rej){var s=document.cre
 function loadFb(){if(window.firebase&&firebase.auth&&firebase.database)return Promise.resolve();
   var b="https://www.gstatic.com/firebasejs/10.12.2/";
   return loadScript(b+"firebase-app-compat.js").then(function(){return loadScript(b+"firebase-auth-compat.js");}).then(function(){return loadScript(b+"firebase-database-compat.js");});}
-function probe(){return db.ref("rooms/"+SYNC_ROOM+"/probe/"+me.uid).set(now())
-  .then(function(){canWrite=true;return db.ref("rooms/"+SYNC_ROOM+"/probe/"+me.uid).remove().catch(function(){});})
-  .catch(function(){canWrite=false;});}
+function probe(){
+  probeErr="";
+  return db.ref("rooms/"+SYNC_ROOM+"/probe/"+me.uid).set(now())
+    .then(function(){canWrite=true;return db.ref("rooms/"+SYNC_ROOM+"/probe/"+me.uid).remove().catch(function(){});})
+    .catch(function(err){canWrite=false;probeErr=((err&&err.code)?err.code+": ":"")+(err&&err.message||"отказ сервера");});
+}
 function connect(){
   var rr=db.ref("rooms/"+SYNC_ROOM);
   presListRef=rr.child("presence");presRef=presListRef.child(device);connected=true;
@@ -208,10 +223,11 @@ function connect(){
   presListRef.on("value",function(s){presence(s.val());});
   if(isDash){
     dataRef=rr.child(docKey);
-    dataRef.on("value",function(s){onRemote(s.val());},function(){status("err","Нет доступа к данным");});
+    dataRef.on("value",function(s){onRemote(s.val());},function(err){readErr=(err&&err.message)||"отказ чтения";status("err","Нет доступа к данным");showWhy();});
   }
   db.ref(".info/connected").on("value",function(s){if(!s.val())status("offline");else status(canWrite?(meta.dirty?"save":"ok"):"ro");});
   document.body.classList.toggle("sg-ro",!canWrite);
+  showWhy();
   status(canWrite?"ok":"ro");
 }
 function disconnect(){connected=false;clearInterval(heartbeat);clearTimeout(pushTimer);
@@ -228,7 +244,8 @@ function start(){
     firebase.auth().onAuthStateChanged(function(u){
       if(!u){me=null;canWrite=false;disconnect();document.body.classList.add("sg-ro");var c=$("sgChip");if(c)c.remove();gate();return;}
       me=u;unGate();chip();panel();status("wait");
-      probe().then(function(){chip();connect();wrapSaves();
+      probe().then(function(){chip();connect();wrapSaves();showWhy();
+        if(!canWrite)toast("Вход выполнен, но сервер не дал право изменения. Причина — в карточке «Доступ и синхронизация».");
         document.dispatchEvent(new CustomEvent("sg:ready",{detail:{email:me.email,canWrite:canWrite}}));});
     });
   }).catch(function(e){gateErr(e.message||String(e));});
