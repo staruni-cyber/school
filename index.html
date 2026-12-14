@@ -4,33 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Рабочие инструменты школы</title>
+<script src="school-sync.js"></script>
 <style>
-body{margin:0;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;background:#f4f6f8;color:#22313f;line-height:1.5}
-header{background:linear-gradient(120deg,#1f6391,#2980b9);color:#fff;padding:22px 20px}
-header h1{margin:0;font-family:Georgia,serif;font-size:24px}
-header p{margin:4px 0 0;opacity:.85;font-size:13px}
-main{max-width:900px;margin:0 auto;padding:20px 16px 50px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-a.card{display:block;background:#fff;border:1px solid #dfe6ec;border-radius:14px;padding:16px 18px;text-decoration:none;color:#22313f;box-shadow:0 4px 14px rgba(25,45,65,.08);transition:transform .15s,box-shadow .15s}
-a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(25,45,65,.16)}
-a.card h2{margin:0 0 6px;font-size:17px;color:#1f6391}
-a.card p{margin:0;font-size:13px;color:#68788a}
-a.card .tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;color:#fff;background:#2980b9;border-radius:999px;padding:3px 10px}
-.note{background:#fff;border-left:5px solid #2980b9;border-radius:10px;padding:14px 16px;margin-top:18px;font-size:13.5px}
-.note b{display:block;margin-bottom:6px}
-footer{margin-top:18px;font-size:12px;color:#68788a}
+:root{--acc:#2980b9;--acc2:#1f6391;--ink:#22313f;--sub:#68788a;--paper:#f4f6f8;--line:#dfe6ec}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--acc) var(--paper)}
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-track{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:var(--acc);border-radius:8px;border:2px solid var(--paper)}
+body{margin:0;font-family:'Segoe UI',Tahoma,Verdana,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 460px at 6% -8%,rgba(41,128,185,.14),transparent 70%),radial-gradient(760px 500px at 102% -4%,rgba(231,76,60,.10),transparent 70%)}
+header{background:linear-gradient(120deg,var(--acc2),var(--acc));color:#fff;padding:24px 22px;box-shadow:0 6px 22px rgba(31,99,145,.3)}
+header h1{margin:0;font-family:Georgia,serif;font-size:26px}
+header p{margin:5px 0 0;opacity:.88;font-size:13px}
+main{max-width:960px;margin:0 auto;padding:22px 16px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+a.card{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;text-decoration:none;color:var(--ink);box-shadow:0 6px 20px rgba(25,45,65,.09);transition:transform .16s,box-shadow .16s;animation:rise .5s both}
+a.card:nth-child(2){animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+a.card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(25,45,65,.16)}
+a.card h2{margin:0 0 6px;font-size:18px;color:var(--acc2)}
+a.card p{margin:0;font-size:13px;color:var(--sub)}
+a.card .tag{display:inline-block;margin-top:12px;font-size:11.5px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:4px 12px}
+.note{background:#fff;border-left:5px solid var(--acc);border-radius:12px;padding:15px 18px;margin-top:18px;font-size:13.5px;box-shadow:0 4px 14px rgba(25,45,65,.07)}
+.note b{display:block;margin-bottom:6px;color:var(--acc2)}
+.note code{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:12px}
+footer{margin-top:18px;font-size:12px;color:var(--sub)}
 </style>
 </head>
 <body>
 <header>
   <h1>Рабочие инструменты школы</h1>
-  <p>2026/2027 учебный год · конструкторы календарей для сотрудников</p>
+  <p>2026/2027 учебный год · защищённый раздел · вход действует на все страницы</p>
 </header>
 <main>
   <div class="grid">
     <a class="card" href="events.html">
       <h2>Мероприятия школы</h2>
-      <p>Календарь мероприятий: август 2026 — май 2027. Дни открытых дверей, недели МО, аттестации, планёрки.</p>
+      <p>Календарь мероприятий: август 2026 — май 2027. Дни открытых дверей, недели МО, аттестации, планёрки, родительские четверги.</p>
       <span class="tag">Открыть конструктор</span>
     </a>
     <a class="card" href="diagnostics.html">
@@ -40,8 +49,8 @@ footer{margin-top:18px;font-size:12px;color:#68788a}
     </a>
   </div>
   <div class="note">
-    <b>Общая работа</b>
-    Данные синхронизируются через облако автоматически. Впишите своё имя в карточке «Облачная синхронизация» — коллеги увидят вас в сети и ваши правки сразу. Код команды одинаковый у всех: <b>school-2026</b>.
+    <b>Доступ и общая работа</b>
+    Вход один на весь раздел: войдя здесь, вы открываете любой дашборд без повторного пароля. Данные синхронизируются через облако; менять их могут только адреса, разрешённые в правилах базы. Код команды: <code>school-2026</code>. Учётные записи и права выдаёт администратор.
   </div>
   <footer>Инструменты работают в браузере, установка не нужна. Опубликованные календари на сайте школы обновляются кнопкой «Код для статьи».</footer>
 </main>
