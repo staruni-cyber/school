@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-<head>
+<head>   <script src="school-sync.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Календарь мероприятий школы · конструктор</title>
@@ -686,6 +686,5 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo();}});
 fillInputs();syncMode();refresh();
 </script>
-<script src="school-sync.js"></script>
 </body>
 </html>
