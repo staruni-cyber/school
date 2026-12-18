@@ -725,7 +725,7 @@ document.addEventListener('keydown',function(e){
 (function markNow(){
   var now=new Date(),hit=null;
   $$('#months .m').forEach(function(m){if(+m.dataset.y===now.getFullYear()&&+m.dataset.m===now.getMonth())hit=m;});
-  if(hit){hit.classList.add('now');$('#rcap').textContent='Текущий месяц обведён красным.';}
+  if(hit){hit.classList.add('now');$('#rcap').textContent='Текущий месяц обведён красным цветом.';}
 })();
 function guardBadge(){
   var box=$('#guardState');if(!box||!window.SchoolGuard)return;
