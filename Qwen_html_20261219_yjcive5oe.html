@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор плана работы школы — мягкая календарная палитра</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='27' fill='none' stroke='%23e0455a' stroke-width='5'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Arial' font-weight='bold' fill='%231d4fd7' text-anchor='middle'%3E26%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3f7ff; --card:#fff;
+  --ink:#12234d; --ink2:#33477a; --mut:#5b6b8f;
+  --blue:#2f6fed; --blue-deep:#1d4fd7; --blue-soft:#e8f0ff;
+  --teal:#0d9488; --red:#e0455a; --crimson:#c81e3c;
+  --amber:#f59e0b; --green:#16a34a; --purple:#7c3aed;
+  --line:#d9e4f8; --line2:#c3d4f2;
+  --ok-bg:#e5f7ec; --ok-ink:#136c34; --warn-bg:#fff3dd; --warn-ink:#8a5a06;
+  --bad-bg:#ffe9ec; --bad-ink:#a31231; --info-bg:#e8f4ff;
+  --nav-h:66px;
+  --sh:0 10px 30px rgba(29,79,215,.08),0 2px 6px rgba(29,79,215,.05);
+  --sh-lg:0 24px 60px rgba(18,35,77,.18);
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --hand:'Caveat','Segoe Script',cursive;
+  --cell-h:38px; --t-radius:8px; --gap:4px; --t-font:13.5px;
+  --head-light:#dff3f7; --head-dark:#74d0e4; --study:#f2fafc; --weekend:#fdecec;
+  --breaks:#a8dce8; --marker:#2fa8c4; --tooltip:#10333a; --legend-bg:#f8fcfd;
+  --sep-ink:#0b3a47; --tip-ink:#ffffff;
+  --grid-line:rgba(47,111,237,.05); --month-glow:rgba(47,111,237,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Manrope','Segoe UI',system-ui,sans-serif;background:var(--paper);color:var(--ink);
+  font-size:15px;line-height:1.5;overflow-x:clip;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:24px 24px;transition:background-color .4s ease}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+  background:radial-gradient(700px 420px at 12% 4%,var(--month-glow),transparent 65%),
+  radial-gradient(640px 420px at 92% 8%,rgba(224,69,90,.09),transparent 65%),
+  radial-gradient(760px 520px at 78% 92%,rgba(13,148,136,.09),transparent 65%),
+  radial-gradient(520px 380px at 6% 80%,rgba(124,58,237,.06),transparent 65%);
+  animation:drift 46s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-2%,2%) scale(1.04)}}
+::selection{background:rgba(47,111,237,.22)}
+*{scrollbar-width:thin;scrollbar-color:#5b8def #e6eefc}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#e6eefc;border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#5b8def,#2f6fed);border-radius:8px;border:2px solid #e6eefc}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#2f6fed,#1d4fd7)}
+::-webkit-scrollbar-corner{background:#e6eefc}
+h1,h2,h3{letter-spacing:-.02em}
+a{color:var(--blue-deep);text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
+svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono)}
+.hand{font-family:var(--hand);color:var(--red);font-weight:700}
+kbd{font-family:var(--mono);font-size:11px;background:#fff;border:1px solid var(--line2);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--ink2)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+#bootBanner{display:none;position:fixed;top:calc(var(--nav-h) + 8px);left:50%;transform:translateX(-50%);z-index:200;
+  background:var(--bad-bg);color:var(--bad-ink);border:1px solid var(--red);border-radius:12px;padding:10px 16px;font-weight:700;font-size:13px;max-width:90vw}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;border:1px solid var(--line2);background:#fff;color:var(--ink);
+  font-weight:700;font-size:13.5px;padding:9px 16px;transition:.18s;white-space:nowrap}
+.btn:hover{border-color:#9db9ee;box-shadow:0 6px 16px rgba(29,79,215,.12);transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,#3b7bff,#1d4fd7);border-color:#1d4fd7;color:#fff;box-shadow:0 8px 20px rgba(29,79,215,.3)}
+.btn.primary:hover{box-shadow:0 12px 26px rgba(29,79,215,.4)}
+.btn.danger{color:var(--bad-ink);border-color:#f3c2cc}
+.btn.danger:hover{background:var(--bad-bg);border-color:var(--red)}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:9px}
+.btn.big{padding:13px 20px;font-size:14.5px;border-radius:14px;width:100%;justify-content:center}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;border:1px solid transparent;background:transparent;color:var(--mut);transition:.15s}
+.ibtn:hover{background:var(--blue-soft);color:var(--blue-deep);border-color:var(--line2)}
+.ibtn.danger:hover{background:var(--bad-bg);color:var(--crimson);border-color:#f3c2cc}
+.badge{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+.badge.mono{font-family:var(--mono);font-weight:500;letter-spacing:.04em}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:700;color:var(--ink2);transition:.15s;cursor:pointer}
+.chip:hover{border-color:#9db9ee;background:var(--blue-soft)}
+.chip.on{background:linear-gradient(135deg,#3b7bff,#1d4fd7);color:#fff;border-color:#1d4fd7}
+.chip .cnt{font-family:var(--mono);font-size:10.5px;opacity:.75}
+.chip .x{margin-left:2px;opacity:.6;font-weight:800}
+.chip .x:hover{opacity:1;color:var(--red)}
+.chip.on .x:hover{color:#ffd7dd}
+.inp,select.inp,textarea.inp{background:#fbfdff;border:1px solid var(--line2);border-radius:10px;padding:9px 12px;width:100%;transition:.15s;font-size:14px}
+.inp:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,111,237,.15);background:#fff}
+label.lbl{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 6px 2px}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235b6b8f' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue-deep);cursor:pointer}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,#bcd0f7,#2f6fed);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--blue-deep);box-shadow:0 3px 8px rgba(29,79,215,.35);cursor:grab}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--blue-deep);cursor:grab}
+input[type=date].inp{font-family:var(--mono);font-size:13px}
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:80;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:16px;padding:0 24px}
+.logo{display:flex;align-items:center;gap:11px;flex:none}
+.logo26{position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:16px;color:var(--blue-deep)}
+.logo26 svg{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
+.logo26 path{stroke:var(--red);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:draw 1.1s .3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.wordmark b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+.wordmark span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--mut)}
+.navlinks{display:flex;gap:5px;margin-left:6px}
+.navlinks a{padding:8px 14px;border-radius:999px;font-weight:700;font-size:13.5px;color:var(--ink2);border:1px solid transparent;transition:.15s;white-space:nowrap}
+.navlinks a:hover{color:var(--blue-deep);background:var(--blue-soft)}
+.navlinks a.active{background:var(--blue-soft);color:var(--blue-deep);border-color:#bcd0f7}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+#accessBtn{cursor:pointer}
+#accessBtn:hover{border-color:#9db9ee;background:var(--blue-soft)}
+#accessBtn.ro{background:var(--warn-bg);border-color:#ecc98a;color:var(--warn-ink)}
+main{max-width:1500px;margin:0 auto;padding:calc(var(--nav-h) + 22px) 24px 40px}
+section{scroll-margin-top:calc(var(--nav-h) + 14px)}
+.mast{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.mast-left{flex:1;min-width:300px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:5px 13px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--teal);font-weight:700}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.15);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(13,148,136,.15)}50%{box-shadow:0 0 0 6px rgba(13,148,136,.07)}}
+.mast h1{font-size:clamp(28px,3.6vw,44px);font-weight:800;line-height:1.08;margin:12px 0 8px}
+.mast h1 .blue{color:var(--blue-deep);position:relative;display:inline-block}
+.mast h1 .blue svg{position:absolute;left:-2%;bottom:-8px;width:104%;height:12px;overflow:visible}
+.mast h1 .blue path{stroke:var(--red);stroke-width:4;fill:none;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:draw 1s .8s ease forwards}
+.mast p.sub{color:var(--ink2);font-size:14px;max-width:74ch}
+.mast p.sub b{color:var(--ink)}
+.mast .hand{font-size:21px;transform:rotate(-2deg);display:inline-block;margin-top:6px}
+.mast-stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--sh);padding:12px 18px;min-width:118px}
+.stat .n{font-family:var(--mono);font-weight:700;font-size:24px;line-height:1.1}
+.stat .t{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase;margin-top:3px}
+.stat.ok .n{color:var(--ok-ink)}.stat.bad .n{color:var(--bad-ink)}.stat.blue .n{color:var(--blue-deep)}
+.stage{opacity:0;transform:translateY(14px);animation:up .55s ease forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.monthrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.mchip{position:relative;border-radius:12px;border:1px solid;padding:8px 14px 7px;text-align:center;font-weight:800;font-size:13px;transition:.16s;cursor:pointer}
+.mchip small{display:block;font-family:var(--mono);font-weight:500;font-size:9.5px;opacity:.7;margin-top:1px}
+.mchip:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(29,79,215,.14)}
+.mchip.on{box-shadow:inset 0 0 0 2px currentColor}
+.mchip .now-ring{position:absolute;inset:-7px -9px;pointer-events:none;overflow:visible}
+.mchip .now-ring path{stroke:var(--red);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;animation:draw 1s 1.1s ease forwards}
+.mchip .now-lbl{position:absolute;top:-20px;right:-8px;font-family:var(--hand);font-size:16px;color:var(--red);transform:rotate(-7deg);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh)}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:18px;align-items:start}
+.marker{height:3px;border-radius:3px;margin:36px 0 28px;opacity:.85;transform:rotate(-.12deg);background:linear-gradient(90deg,transparent,var(--marker) 7%,var(--head-dark) 93%,transparent)}
+.sec-head{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head .num{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;color:var(--blue-deep);font-weight:700}
+.sec-head h2{font-size:clamp(23px,2.8vw,32px);font-weight:800}
+.sec-head .hand{font-size:21px;transform:rotate(-2deg)}
+.sec-head p{width:100%;color:var(--mut);font-size:13.5px;max-width:84ch}
+.panel{position:sticky;top:calc(var(--nav-h) + 14px);max-height:calc(100vh - var(--nav-h) - 28px);display:flex;flex-direction:column;overflow:hidden}
+.panel-head{padding:14px 18px 11px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel-head .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--blue-deep);font-weight:700}
+.panel-head .hand{font-size:18px;transform:rotate(-2deg)}
+.panel-scroll{overflow-y:auto;padding:14px 18px 18px}
+.pgroup{margin-top:16px}
+.ptitle{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--mut);font-weight:700;margin-bottom:10px}
+.pal-preview{display:flex;gap:5px;margin-top:8px}
+.pal-preview span{height:14px;flex:1;border-radius:5px;border:1px solid rgba(18,35,77,.1)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.csw{display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer;line-height:1.25}
+.csw .sw{position:relative;width:34px;height:24px;border-radius:7px;flex:none;border:1px solid var(--line2);box-shadow:inset 0 0 0 2px #fff;overflow:hidden;transition:.15s}
+.csw:hover .sw{transform:scale(1.08);box-shadow:inset 0 0 0 2px #fff,0 4px 10px rgba(18,35,77,.2)}
+.csw input[type=color]{position:absolute;inset:-8px;width:60px;height:48px;border:none;padding:0;cursor:pointer}
+.prow{display:flex;align-items:center;gap:12px;margin-top:10px}
+.prow span{font-size:12.5px;font-weight:700;color:var(--ink2);flex:1}
+.prow input[type=range]{width:110px;flex:none}
+.pval{font-family:var(--mono);font-size:11.5px;color:var(--mut);text-align:center;margin:2px 0 0}
+.pcheck{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink2);padding:5px 0;cursor:pointer}
+.pbtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.sample{margin-top:14px;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.sample .srow{display:flex;align-items:center;gap:8px;padding:9px 11px;font-size:12px;font-weight:700}
+.sample .srow .dt{font-family:var(--mono);font-size:10.5px;color:var(--ink2)}
+.sample .cap{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--mut);padding:5px 11px;background:#f4f8ff;border-top:1px solid var(--line)}
+.toolbar{padding:14px 16px;border-bottom:1px solid var(--line)}
+.tb-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.search{position:relative;flex:1;min-width:200px}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.search input{padding-left:38px}
+.tb-row select.inp{width:auto;min-width:150px}
+.tb-sep{height:1px;background:repeating-linear-gradient(90deg,var(--line2) 0 6px,transparent 6px 12px);margin:11px 0}
+.views{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.views .vlbl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mut)}
+.stats{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px;font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+.stats .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block;margin-right:6px}
+.stats .ready{color:var(--ok-ink);font-weight:700}
+.stats .hints{margin-left:auto;color:var(--mut);display:flex;gap:7px;align-items:center;font-size:10.5px}
+.tablecard{overflow:hidden;scroll-margin-top:calc(var(--nav-h) + 12px)}
+.tc-head{display:flex;align-items:center;gap:13px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tc-head .t{font-weight:800;font-size:16px}
+.tc-head .s{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.tc-head .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.savedot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.savedot.ping{animation:ping .8s ease}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}100%{box-shadow:0 0 0 9px rgba(22,163,74,0)}}
+.infoline{padding:8px 18px;font-family:var(--mono);font-size:11px;color:var(--ink2);background:var(--study);border-bottom:1px solid var(--line)}
+.table-wrap{overflow-x:auto;padding:6px 8px 8px}
+table.plan{width:100%;min-width:1010px;border-collapse:separate;border-spacing:0 var(--gap)}
+table.plan thead th{background:var(--head-light);color:var(--ink);font-size:12.5px;font-weight:800;letter-spacing:.03em;padding:10px 12px;text-align:left;white-space:nowrap}
+table.plan thead th:first-child{border-radius:var(--t-radius) 0 0 var(--t-radius)}
+table.plan thead th:last-child{border-radius:0 var(--t-radius) var(--t-radius) 0}
+th.c-sel{width:50px;text-align:center}th.c-act{width:106px}
+th.c-date{width:170px}th.c-time{width:126px}th.c-venue{width:216px}th.c-resp{width:236px}
+tr.sep td{background:var(--head-dark);color:var(--sep-ink);font-weight:800;font-size:13px;padding:8px 14px;letter-spacing:.02em;border-radius:var(--t-radius)}
+tr.sep .rng{font-weight:700;opacity:.85;font-family:var(--mono);font-size:12px}
+tr.sep .cnt{float:right;font-family:var(--mono);font-size:11px;font-weight:500;opacity:.8}
+tr.sep .now{font-family:var(--hand);color:#a31231;font-size:18px;margin-left:12px;font-weight:700}
+tr.row{transition:.15s}
+tr.row td{padding:6px 8px;vertical-align:top}
+tr.row td:first-child{border-radius:var(--t-radius) 0 0 var(--t-radius)}
+tr.row td:last-child{border-radius:0 var(--t-radius) var(--t-radius) 0}
+tr.row:hover{box-shadow:inset 0 0 0 999px rgba(47,111,237,.03)}
+tr.row.selected td{box-shadow:inset 0 2px 0 var(--blue),inset 0 -2px 0 var(--blue)}
+tr.row.selected td:first-child{box-shadow:inset 2px 0 0 var(--blue),inset 0 2px 0 var(--blue),inset 0 -2px 0 var(--blue)}
+tr.row.selected td:last-child{box-shadow:inset -2px 0 0 var(--blue),inset 0 2px 0 var(--blue),inset 0 -2px 0 var(--blue)}
+tr.row.dragging{opacity:.45}
+tr.row.drop-above td{box-shadow:inset 0 3px 0 var(--blue)}
+tr.row.drop-below td{box-shadow:inset 0 -3px 0 var(--blue)}
+tr.row.flash{animation:rowflash 1.4s ease}
+@keyframes rowflash{0%{box-shadow:inset 0 0 0 999px rgba(22,163,74,.22)}100%{box-shadow:inset 0 0 0 999px transparent}}
+td.c-sel{text-align:center;padding-top:11px!important}
+td.c-sel .grip{display:block;margin:0 auto 5px;color:#a9bce0;cursor:grab;background:none;border:none;padding:2px}
+td.c-sel .grip:hover{color:var(--blue-deep)}
+td.c-sel .grip:active{cursor:grabbing}
+.cell-in{position:relative}
+.cell-in input,.cell-in textarea{width:100%;background:rgba(255,255,255,.58);border:1px solid transparent;border-radius:var(--t-radius);
+  padding:7px 9px;font-size:var(--t-font);transition:border .14s,background .14s;resize:none;line-height:1.4;min-height:var(--cell-h)}
+.cell-in input:hover,.cell-in textarea:hover{border-color:#b9cdf0;background:#fff}
+.cell-in input:focus,.cell-in textarea:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(47,111,237,.14)}
+.cell-in input.err,.cell-in textarea.err{border-color:var(--red);background:#fff5f6}
+.cell-in input.boldd{font-weight:800}
+.cell-in .caret{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:none;background:none;color:var(--mut);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.cell-in .caret:hover{background:var(--blue-soft);color:var(--blue-deep)}
+.cell-in.has-caret input{padding-right:28px}
+.cell-in .mdot{position:absolute;left:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--marker);box-shadow:0 0 0 2px #fff;z-index:2}
+.cell-err{font-size:11px;color:var(--bad-ink);font-weight:700;margin:3px 2px 0;line-height:1.3}
+.cell-hint{font-size:10px;color:var(--mut);margin:2px 2px 0;font-family:var(--mono)}
+.brk-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;margin:3px 2px 0;color:var(--ink)}
+textarea.grow{overflow:hidden;display:block}
+.resp-cell{display:flex;flex-wrap:wrap;gap:5px;width:100%;background:rgba(255,255,255,.5);border:1px dashed transparent;border-radius:var(--t-radius);padding:6px;min-height:var(--cell-h);text-align:left;transition:.14s}
+.resp-cell:hover{border-color:#b9cdf0;background:#fff}
+.rchip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:700;color:var(--ink);border:1px solid}
+.rchip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.rchip.more{background:#fff;border-color:var(--line2);color:var(--mut);font-family:var(--mono)}
+.resp-empty{font-size:12px;color:var(--mut);font-weight:700;padding:3px 6px}
+td.c-act{white-space:nowrap;text-align:right;padding-top:10px!important}
+td.c-act .ibtn{width:28px;height:28px;opacity:.55}
+tr.row:hover td.c-act .ibtn{opacity:1}
+.status-ic{border:none;background:none;padding:2px;display:inline-flex;vertical-align:middle}
+.status-ic.bad{color:var(--crimson)}.status-ic.warn{color:var(--amber)}
+tr.ghost td{padding:2px 0 0}
+tr.ghost button{width:100%;border:1.5px dashed var(--line2);background:rgba(255,255,255,.6);border-radius:var(--t-radius);padding:12px;font-weight:800;font-size:13.5px;color:var(--blue-deep);display:flex;align-items:center;justify-content:center;gap:9px;transition:.15s}
+tr.ghost button:hover{background:var(--blue-soft);border-color:var(--blue)}
+.legendstrip{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:11px 18px;border-top:1px solid var(--line);background:var(--legend-bg)}
+.legendstrip .lt{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mut);margin-right:4px}
+.lg-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#fff;cursor:pointer;transition:.14s}
+.lg-chip:hover{border-color:#9db9ee;transform:translateY(-1px)}
+.lg-chip .dot{width:9px;height:9px;border-radius:50%}
+.lg-chip .n{font-family:var(--mono);font-size:10px;color:var(--mut)}
+.summary{padding:12px 18px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.summary .st{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mut)}
+.summary .sr{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.summary .sr b{color:var(--blue-deep);font-family:var(--mono);font-size:11px;margin-right:7px}
+.empty{padding:48px 24px;text-align:center}
+.empty svg.big{width:70px;height:70px;stroke:#b9cdf0;stroke-width:1.4;margin-bottom:12px;fill:none}
+.empty h3{font-size:18px;margin-bottom:6px}
+.empty p{color:var(--mut);font-size:13.5px;margin-bottom:16px}
+.empty .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.activity{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.activity .albl{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mut)}
+.achip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--ink2)}
+.achip .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--marker)}
+.achip time{font-family:var(--mono);font-size:10.5px;color:var(--mut);font-weight:500}
+.logfull{margin-top:10px;border-top:1px dashed var(--line2);padding-top:10px;display:flex;flex-direction:column;gap:5px}
+.logfull .lr{display:flex;gap:12px;font-size:12.5px;color:var(--ink2)}
+.logfull .lr time{font-family:var(--mono);font-size:11px;color:var(--mut);flex:none;width:50px}
+.cal{padding:10px 12px 12px}
+.cal-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.cal-head b{flex:1;text-align:center;font-size:13px}
+.cal-nav{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--ink2);display:flex;align-items:center;justify-content:center}
+.cal-nav:hover{background:var(--blue-soft);color:var(--blue-deep)}
+.cal-mode{display:flex;gap:6px;margin-bottom:9px}
+.cal-mode .chip{padding:4px 11px;font-size:11.5px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-wd{font-family:var(--mono);font-size:9px;text-align:center;color:var(--mut);padding:2px 0;text-transform:uppercase}
+.cal-wd.we{color:var(--crimson)}
+.cal-day{position:relative;border:1px solid rgba(18,35,77,.07);border-radius:7px;font-size:12px;font-weight:700;padding:6px 0;text-align:center;cursor:pointer;transition:.12s;color:var(--ink)}
+.cal-day:hover{border-color:var(--blue);transform:scale(1.07);z-index:1}
+.cal-day.other{opacity:.35}
+.cal-day.sel,.cal-day.pend{background:var(--blue)!important;color:#fff;border-color:var(--blue-deep)}
+.cal-day.hov{box-shadow:inset 0 0 0 2px var(--blue)}
+.cal-day.today{box-shadow:0 0 0 2px var(--marker)}
+.cal-quick{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.cal-quick .chip{padding:4px 10px;font-size:11px}
+.cal-rep{margin-top:9px}
+.cal-note{font-size:10.5px;color:var(--mut);margin-top:9px;line-height:1.45}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 12px;max-height:190px;overflow-y:auto}
+.tchip{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 2px;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink2);transition:.12s}
+.tchip:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue-deep)}
+.tchip.none{grid-column:1/-1;color:var(--mut)}
+.trange{display:flex;gap:6px;align-items:center;padding:10px 12px;border-top:1px dashed var(--line2)}
+.trange select{flex:1;padding:6px 24px 6px 8px;font-size:12px;font-family:var(--mono)}
+.trange span{font-size:11px;color:var(--mut);font-weight:700}
+.people-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:14px}
+.pcard{background:#fff;border:1px solid var(--line);border-left-width:5px;border-radius:15px;box-shadow:var(--sh);padding:15px 16px;transition:.16s;position:relative}
+.pcard:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(29,79,215,.13)}
+.pcard .top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.swatch{position:relative;width:36px;height:36px;border-radius:11px;flex:none;cursor:pointer;border:2px solid rgba(255,255,255,.9);box-shadow:0 3px 9px rgba(18,35,77,.22);overflow:hidden}
+.swatch input[type=color]{position:absolute;inset:-8px;width:60px;height:60px;cursor:pointer;border:none;padding:0}
+.pcard .kind{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+.pcard .usage{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--mut);background:#f1f6ff;border-radius:7px;padding:3px 8px}
+.pcard .del{position:absolute;top:9px;right:9px}
+.pcard input.pf{width:100%;border:1px solid transparent;background:transparent;border-radius:8px;padding:5px 8px;font-size:14px;font-weight:800;transition:.14s}
+.pcard input.pf.role{font-weight:600;font-size:12px;color:var(--mut)}
+.pcard input.pf:hover{border-color:#c9d8f4;background:#fbfdff}
+.pcard input.pf:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(47,111,237,.13)}
+.presets{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.presets button{width:19px;height:19px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);transition:.13s;padding:0}
+.presets button:hover{transform:scale(1.25)}
+.presets button.on{box-shadow:0 0 0 2px var(--ink)}
+.addcard{border:2px dashed var(--line2);border-radius:15px;padding:16px;background:rgba(255,255,255,.6);display:flex;flex-direction:column;gap:9px}
+.addcard h4{font-size:13.5px;display:flex;gap:8px;align-items:center;color:var(--blue-deep)}
+.people-tools{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.people-tools .note{font-size:12.5px;color:var(--mut);margin-left:auto}
+.two-col{display:grid;grid-template-columns:1fr 360px;gap:18px;align-items:start}
+.vlist{display:flex;flex-direction:column}
+.vrow{display:flex;align-items:center;gap:11px;padding:9px 16px;border-bottom:1px solid #eaf1fc}
+.vrow:last-child{border-bottom:none}
+.vrow .ic{color:var(--blue-deep)}
+.vrow input{flex:1;border:1px solid transparent;background:transparent;border-radius:8px;padding:7px 9px;font-weight:700;font-size:13.5px;min-width:0}
+.vrow input:hover{border-color:#c9d8f4;background:#fbfdff}
+.vrow input:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(47,111,237,.13)}
+.vrow .usage{font-family:var(--mono);font-size:10.5px;color:var(--mut);background:#f1f6ff;border-radius:7px;padding:3px 8px;white-space:nowrap}
+.side-card{padding:18px}
+.side-card h3{font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.side-card h3 .ic{color:var(--blue-deep)}
+.side-card .hint{font-size:12.5px;color:var(--mut);margin-top:12px;border-top:1px dashed var(--line2);padding-top:12px}
+.side-card .hint .hand{font-size:19px;display:block;margin-bottom:3px;transform:rotate(-1.5deg)}
+.brk-form{display:flex;flex-direction:column;gap:11px}
+.brk-dates{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.brk-list{display:flex;flex-direction:column}
+.brk-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid #eaf1fc;flex-wrap:wrap}
+.brk-row:last-child{border-bottom:none}
+.brk-row .bdot{width:12px;height:12px;border-radius:4px;flex:none;background:var(--breaks)}
+.brk-row .bn{font-weight:800;font-size:13.5px;flex:1;min-width:140px}
+.brk-row .bd{font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:#f1f6ff;border-radius:7px;padding:4px 9px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-weight:800;font-size:10.5px}
+.pill.hol{background:var(--warn-bg);color:var(--warn-ink)}
+.pill.vac{background:var(--bad-bg);color:var(--bad-ink)}
+.export-grid{display:grid;grid-template-columns:350px 1fr;gap:18px;align-items:start}
+.exp-opts{padding:20px;position:sticky;top:calc(var(--nav-h) + 14px)}
+.exp-opts h3{font-size:15px;margin-bottom:13px;display:flex;gap:9px;align-items:center}
+.exp-opts h3 .ic{color:var(--blue-deep)}
+.style-radios{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:6px}
+.style-radios label{border:1.5px solid var(--line2);border-radius:12px;padding:10px;cursor:pointer;transition:.15s;background:#fff;display:block}
+.style-radios input{position:absolute;opacity:0;pointer-events:none}
+.style-radios label.on{border-color:var(--blue-deep);box-shadow:0 0 0 3px rgba(47,111,237,.14);background:var(--blue-soft)}
+.style-radios .thumb{height:44px;border-radius:7px;margin-bottom:7px;border:1px solid var(--line);overflow:hidden;position:relative;display:block}
+.style-radios .thumb i{position:absolute;left:0;right:0;display:block}
+.style-radios .nm{font-size:12px;font-weight:800;display:block}
+.style-radios .ds{font-size:10.5px;color:var(--mut);display:block}
+.opt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px dashed var(--line2);font-size:13px;font-weight:700;color:var(--ink2)}
+.switch{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink2)}
+.switch input{position:absolute;opacity:0;width:0}
+.switch .tr{width:40px;height:22px;border-radius:999px;background:#cdd9f1;transition:.2s;flex:none;position:relative}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 5px rgba(18,35,77,.25)}
+.switch input:checked+.tr{background:linear-gradient(135deg,#3b7bff,#1d4fd7)}
+.switch input:checked+.tr::after{left:21px}
+.opt-note{font-size:11.5px;color:var(--mut);border-top:1px dashed var(--line2);padding-top:10px;margin-top:4px}
+.opt-note a{font-weight:700}
+.checklist{margin-top:12px;border-top:1px dashed var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:7px}
+.checklist .ci{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700}
+.checklist .ci.ok{color:var(--ok-ink)}
+.checklist .ci.bad{color:var(--bad-ink)}
+.checklist .ci.bad button{margin-left:auto}
+.steps{margin-top:14px;border-top:1px dashed var(--line2);padding-top:12px;display:flex;flex-direction:column;gap:9px}
+.steps .st{display:flex;gap:11px;font-size:12.5px;color:var(--ink2)}
+.steps .st b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue-soft);color:var(--blue-deep);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px}
+.code-card{overflow:hidden}
+.code-head{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}
+.code-head .t{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--blue-deep);font-weight:700}
+.code-head .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--mut)}
+#exportCode{width:100%;height:240px;border:none;resize:vertical;background:#10224e;color:#cfe0ff;font-family:var(--mono);font-size:11.5px;line-height:1.55;padding:15px 18px;display:block;scrollbar-color:#3b7bff #16295b}
+#exportCode:focus{outline:none}
+#exportCode::-webkit-scrollbar-track{background:#16295b}
+#exportCode::-webkit-scrollbar-thumb{background:#3b7bff;border-color:#16295b}
+.code-actions{display:flex;gap:10px;padding:14px 18px;flex-wrap:wrap;align-items:center}
+.code-actions .meta{font-family:var(--mono);font-size:11px;color:var(--mut);width:100%}
+.preview-card{margin-top:18px;overflow:hidden}
+.pv-head{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pv-head .t{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--blue-deep);font-weight:700}
+.pv-head .devs{margin-left:auto;display:flex;gap:6px}
+.pv-body{background:var(--study);padding:16px;display:flex;justify-content:center}
+.pv-frame{width:100%;transition:width .3s ease;background:#fff;border:1px solid var(--line2);border-radius:12px;overflow:hidden;box-shadow:var(--sh)}
+.pv-frame.mobile{width:392px;max-width:100%;border-radius:22px;border:6px solid #17264d}
+.pv-frame iframe{width:100%;height:470px;border:none;display:block;background:#fff}
+.pv-frame.mobile iframe{height:540px}
+#floatLayer{position:fixed;z-index:115;display:none;width:280px;background:#fff;border:1px solid var(--line2);border-radius:14px;box-shadow:var(--sh-lg);overflow:hidden}
+#floatLayer.open{display:block;animation:pop .16s ease}
+@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.pop-head{padding:10px 14px;background:var(--tooltip);color:var(--tip-ink);font-family:var(--mono);font-size:10px;letter-spacing:.14em;display:flex;align-items:center;gap:8px}
+.pop-head .ibtn{margin-left:auto;width:24px;height:24px;color:inherit}
+.pop-head .ibtn:hover{background:rgba(255,255,255,.15);color:inherit;border-color:transparent}
+.pop-search{padding:9px 12px;border-bottom:1px solid var(--line)}
+.pop-list{max-height:250px;overflow-y:auto;padding:6px}
+.pop-item{display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:9px;cursor:pointer;transition:.12s}
+.pop-item:hover,.pop-item.hl{background:var(--blue-soft)}
+.pop-item .dot{width:11px;height:11px;border-radius:50%;flex:none}
+.pop-item .nm{font-weight:700;font-size:13px;flex:1;min-width:0}
+.pop-item .nm small{display:block;font-weight:600;font-size:10.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop-item .use{font-family:var(--mono);font-size:10px;color:var(--mut)}
+.pop-item.addnew{color:var(--blue-deep);font-weight:800;font-size:12.5px;border-top:1px dashed var(--line2);border-radius:0 0 9px 9px;margin-top:4px}
+.pop-foot{border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;background:#f8fbff}
+.pop-foot input{flex:1;min-width:110px}
+.pop-note{font-size:11px;color:var(--mut);padding:0 12px 10px}
+#drawerScrim,#cmScrim{position:fixed;inset:0;background:rgba(10,20,50,.38);backdrop-filter:blur(2px);z-index:105;opacity:0;pointer-events:none;transition:.25s}
+#drawerScrim.open,#cmScrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:470px;max-width:100vw;background:#fff;z-index:110;box-shadow:-20px 0 60px rgba(18,35,77,.25);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column}
+#drawer.open{transform:none}
+.dw-head{padding:17px 22px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.dw-head .eb{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--blue-deep);font-weight:700}
+.dw-head h3{font-size:16.5px;max-width:270px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dw-head .sp{margin-left:auto;display:flex;gap:5px}
+.dw-body{flex:1;overflow-y:auto;padding:17px 22px;display:flex;flex-direction:column;gap:14px}
+.dw-hint{font-size:11.5px;margin-top:5px;font-weight:700}
+.dw-hint.ok{color:var(--ok-ink)}.dw-hint.bad{color:var(--bad-ink)}
+.dw-issues{border-radius:11px;padding:11px 13px;font-size:12.5px;display:flex;flex-direction:column;gap:5px}
+.dw-issues.bad{background:var(--bad-bg);color:var(--bad-ink)}
+.dw-issues.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.dw-issues.ok{background:var(--ok-bg);color:var(--ok-ink);font-weight:700}
+.dw-meta{font-family:var(--mono);font-size:10.5px;color:var(--mut);line-height:1.8}
+.dw-foot{padding:13px 22px;border-top:1px solid var(--line);display:flex;gap:9px;flex-wrap:wrap}
+#confirmModal{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px}
+#confirmModal.open{display:flex}
+#confirmModal .cm-card{background:#fff;border-radius:18px;box-shadow:var(--sh-lg);max-width:400px;width:100%;padding:24px;animation:pop .18s ease}
+#confirmModal h3{font-size:17px;margin-bottom:8px}
+#confirmModal p{font-size:13.5px;color:var(--ink2);margin-bottom:18px}
+#confirmModal .btns{display:flex;gap:9px;justify-content:flex-end}
+#toasts{position:fixed;left:20px;bottom:20px;z-index:130;display:flex;flex-direction:column;gap:9px;max-width:min(380px,calc(100vw - 30px))}
+.toast{background:#fff;border:1px solid var(--line2);border-left:4px solid var(--blue);border-radius:13px;box-shadow:var(--sh-lg);padding:11px 13px;display:flex;gap:10px;align-items:flex-start;animation:tin .25s ease}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.toast.out{opacity:0;transform:translateY(8px);transition:.25s}
+.toast.ok{border-left-color:var(--green)}.toast.warn{border-left-color:var(--amber)}.toast.bad{border-left-color:var(--red)}.toast.fix{border-left-color:var(--purple)}
+.toast .ic{margin-top:2px;color:var(--blue-deep)}
+.toast.ok .ic{color:var(--green)}.toast.warn .ic{color:var(--amber)}.toast.bad .ic{color:var(--crimson)}.toast.fix .ic{color:var(--purple)}
+.toast .tx{font-size:12.5px;font-weight:700;color:var(--ink);flex:1;line-height:1.4}
+.toast .tx small{display:block;font-weight:600;color:var(--mut);font-size:11px}
+.toast .act{border:none;background:var(--blue-soft);color:var(--blue-deep);font-weight:800;font-size:11.5px;border-radius:8px;padding:5px 10px;white-space:nowrap}
+.toast .act:hover{background:#d8e6ff}
+.toast .cls{border:none;background:none;color:var(--mut);padding:2px;display:flex}
+.bulkbar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(150%);z-index:70;background:#fff;border:1px solid var(--line2);border-radius:16px;box-shadow:var(--sh-lg);display:flex;gap:8px;align-items:center;padding:10px 14px;transition:transform .3s cubic-bezier(.2,.9,.3,1.2);max-width:calc(100vw - 20px);flex-wrap:wrap}
+.bulkbar.show{transform:translateX(-50%) translateY(0)}
+.bulkbar .cnt{background:linear-gradient(135deg,#3b7bff,#1d4fd7);color:#fff;font-family:var(--mono);font-weight:700;border-radius:10px;padding:6px 11px;font-size:13px}
+.bulkbar .lbl{font-weight:800;font-size:13px;margin-right:4px}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-family:var(--mono);font-size:11px;color:var(--mut)}
+footer .keys{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+footer button.link{border:none;background:none;color:var(--blue-deep);font-family:var(--mono);font-size:11px;text-decoration:underline}
+.rv.pre{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.rv.pre.in{opacity:1;transform:none}
+.print-only{display:none}
+body.readonly .edit-only{display:none!important}
+body.readonly .cell-in input,body.readonly .cell-in textarea{pointer-events:none;background:transparent}
+body.readonly .resp-cell{pointer-events:none}
+body.readonly td.c-sel .grip{visibility:hidden}
+@media (max-width:1220px){
+  .workspace{grid-template-columns:1fr}
+  .panel{position:static;max-height:none;order:-1}
+  .panel-scroll{max-height:46vh}
+  .two-col,.export-grid{grid-template-columns:1fr}
+  .exp-opts{position:static}
+}
+@media (max-width:940px){
+  :root{--nav-h:108px}
+  nav{flex-wrap:wrap;height:var(--nav-h);padding:9px 14px;gap:7px;align-content:center}
+  .navlinks{order:3;width:100%;overflow-x:auto;padding-bottom:2px}
+  .nav-right .badge.mono{display:none}
+  .wordmark span{display:none}
+  main{padding-left:12px;padding-right:12px}
+  .stats .hints{display:none}
+  .mast-stats{width:100%}
+}
+@media (max-width:560px){
+  .btn{padding:8px 12px;font-size:12.5px}
+  .nav-right .badge{display:none}
+  .tb-row select.inp{min-width:128px;flex:1}
+  .people-grid{grid-template-columns:1fr}
+  .pv-frame.mobile{width:100%}
+  .brk-dates{grid-template-columns:1fr}
+  .stat{min-width:96px;padding:10px 13px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .stage,.rv.pre{opacity:1;transform:none}
+}
+@media print{
+  body{background:#fff}
+  body::before,body::after,nav,.mast,.monthrow,.marker,.toolbar,.activity,.logfull,#panel,#people,#places,#breaks,#export,footer,.bulkbar,#toasts,#drawer,#drawerScrim,.tc-head,.sec-head,tr.ghost,td.c-act,th.c-act,td.c-sel,th.c-sel,.legendstrip,.summary{display:none!important}
+  main{padding:0;max-width:none}
+  .print-only{display:block;text-align:center;font-family:'Times New Roman',serif;margin-bottom:12px}
+  .print-only h1{font-size:19px}
+  .workspace{display:block}
+  .tablecard{border:none;box-shadow:none}
+  .table-wrap{overflow:visible;padding:0}
+  table.plan{min-width:0;font-family:'Times New Roman',serif;border-spacing:0}
+  table.plan thead th{border:1px solid #111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  tr.row td,tr.sep td{border:1px solid #111;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-radius:0}
+  .cell-in input,.cell-in textarea{border:none;background:transparent;padding:2px;font-family:'Times New Roman',serif;font-size:13px;min-height:0}
+  .resp-cell{border:none;background:transparent;padding:2px;min-height:0}
+  .cell-err,.cell-hint,.status-ic,.caret,.mdot{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5 6.5-5s5.7 1.5 6.5 5M16 4.6a3.5 3.5 0 0 1 0 6.8M18 15.2c2 .6 3.2 2 3.7 4.8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13 4l-3 16"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12.5 5.5 5.5L20 6.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3ZM12 10v4.5M12 17.6v.4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h11a5 5 0 0 1 0 10h-4M4 10l5-5M4 10l5 5"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5.5h.01M9 12h.01M9 18.5h.01M15 5.5h.01M15 12h.01M15 18.5h.01" stroke-width="3.4"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16v4ZM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m5 19 10-10M13 4l.7 2.3L16 7l-2.3.7L13 10l-.7-2.3L10 7l2.3-.7L13 4ZM19 12l.5 1.5L21 14l-1.5.5L19 16l-.5-1.5L17 14l1.5-.5L19 12Z"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18-3-3.6-3-14.4 0-18Z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-6h4v6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></symbol>
+  <symbol id="i-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4H5a2 2 0 0 0-2 2v11"/></symbol>
+  <symbol id="i-mon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
+</svg>
+
+<div id="bootBanner"></div>
+
+<nav>
+  <a class="logo" href="#builder" aria-label="К конструктору">
+    <span class="logo26">26<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 C36 4 45 12 44.5 24 C44 37 34 44.5 22.5 44 C11 43.5 3.5 35 4 23 C4.5 12 13 4.5 26 4.4"/></svg></span>
+    <span class="wordmark"><b>ПЛАН РАБОТЫ ШКОЛЫ</b><span>ШКОЛЬНЫЕ&nbsp;ДАШБОРДЫ</span></span>
+  </a>
+  <div class="navlinks" id="navLinks">
+    <a href="#builder" class="active">Конструктор</a>
+    <a href="#people">Ответственные</a>
+    <a href="#places">Места</a>
+    <a href="#breaks">Каникулы</a>
+    <a href="#export">Код для сайта</a>
+  </div>
+  <div class="nav-right">
+    <span class="badge mono"><span class="dot"></span>2026–2027</span>
+    <button class="badge" id="accessBtn" data-action="access" title="Переключить режим доступа"><svg class="ic"><use href="#i-lock"/></svg><span id="accessLbl">Доступ: редактор</span></button>
+    <a class="btn primary" href="#export"><svg class="ic"><use href="#i-code"/></svg>Код для сайта</a>
+  </div>
+</nav>
+
+<main>
+<section id="builder">
+  <div class="mast">
+    <div class="mast-left">
+      <span class="eyebrow stage" style="animation-delay:.04s"><span class="dot"></span>МЯГКАЯ КАЛЕНДАРНАЯ ПАЛИТРА · 11 МЕСЯЦЕВ</span>
+      <h1 class="stage" style="animation-delay:.1s">План работы <span class="blue">школы<svg viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 9 C 60 3.5, 150 3.5, 216 7"/></svg></span></h1>
+      <p class="sub stage" style="animation-delay:.16s">Оттенки строк взяты из школьного календаря и осветлены: пастель без резких цветов, с мягким разбросом светлоты от строки к строке. Порядок построения: <b>сначала все мероприятия точной даты</b> (01.12), затем диапазоны с этого дня (01–04.12), потом 02.12 и так далее. Даты и время нормализуются сами, в столбцах — выпадающие подсказки.</p>
+      <span class="hand stage" style="animation-delay:.22s">пастель дышит: светлее — глубже — светлее ↓</span>
+    </div>
+    <div class="mast-stats stage" style="animation-delay:.18s">
+      <div class="stat blue"><div class="n" id="statTotal">0</div><div class="t">мероприятий</div></div>
+      <div class="stat ok"><div class="n" id="statReady">0</div><div class="t">готовы к сайту</div></div>
+      <div class="stat bad"><div class="n" id="statIssues">0</div><div class="t">с проблемами</div></div>
+    </div>
+  </div>
+  <div class="monthrow stage" style="animation-delay:.24s" id="monthRow"></div>
+
+  <div class="workspace">
+    <div style="min-width:0">
+      <div class="tablecard card" id="tableCard">
+        <div class="tc-head">
+          <span class="t" id="planCaption"></span>
+          <span class="s" id="planSub"></span>
+          <span class="right"><span class="savedot" id="saveDot"></span><span class="s mono" id="saveTime">автосохранение</span></span>
+        </div>
+        <div class="toolbar">
+          <div class="tb-row">
+            <div class="search"><svg class="ic"><use href="#i-search"/></svg><input class="inp" id="searchInput" placeholder="Поиск: мероприятие, дата, место, ответственный…" autocomplete="off"></div>
+            <select class="inp" id="sortSelect" title="Сортировка">
+              <option value="date">По дате: точные, затем диапазоны</option>
+              <option value="manual">Вручную (перетаскивание)</option>
+              <option value="person">По ответственному</option>
+              <option value="venue">По месту</option>
+            </select>
+            <select class="inp" id="personFilter" title="Фильтр по ответственному"></select>
+            <select class="inp" id="venueFilter" title="Фильтр по месту"></select>
+            <button class="chip" id="issuesChip" data-action="issues-toggle"></button>
+            <button class="ibtn" data-action="print" title="Печать плана"><svg class="ic"><use href="#i-print"/></svg></button>
+            <button class="ibtn" data-action="reset" title="Сбросить всё к образцу"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            <button class="btn primary edit-only" data-action="add-row"><svg class="ic"><use href="#i-plus"/></svg>Мероприятие</button>
+          </div>
+          <div class="tb-sep"></div>
+          <div class="views"><span class="vlbl">ВИДЫ:</span><span id="viewsChips" style="display:contents"></span>
+            <button class="chip" data-action="view-save-open"><svg class="ic" style="width:13px;height:13px"><use href="#i-plus"/></svg>Сохранить вид</button>
+          </div>
+          <div class="stats">
+            <span><span class="dot"></span><span id="statsShown"></span></span>
+            <span class="ready" id="statsReady"></span>
+            <span class="hints"><kbd>/</kbd> поиск · <kbd>Enter</kbd> след. ячейка · <kbd>Ctrl+Z</kbd> отмена</span>
+          </div>
+        </div>
+        <div class="infoline" id="infoLine"></div>
+        <div class="print-only"><h1 id="printTitle"></h1></div>
+        <div class="table-wrap" id="tableWrap">
+          <table class="plan">
+            <thead><tr>
+              <th class="c-sel"><input type="checkbox" id="checkAll" title="Выбрать все показанные"></th>
+              <th class="c-date">Дата</th><th class="c-time">Время</th>
+              <th class="c-title">Мероприятие</th><th class="c-venue">Место проведения</th>
+              <th class="c-resp">Ответственные</th><th class="c-act"></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="legendstrip" id="legendStrip"></div>
+        <div class="summary" id="summaryBlock"></div>
+      </div>
+      <div class="activity" id="activityRow"></div>
+      <div class="logfull" id="logFull" style="display:none"></div>
+    </div>
+
+    <aside class="panel card" id="panel">
+      <div class="panel-head"><span class="t">ОФОРМЛЕНИЕ · LIVE</span><span class="hand">крути — всё живое</span></div>
+      <div class="panel-scroll">
+        <label class="lbl">Палитра месяца</label>
+        <select class="inp" id="paletteSelect"></select>
+        <label class="pcheck" style="margin-top:8px"><input type="checkbox" id="paletteAuto">Палитра следует за месяцем</label>
+        <div class="pal-preview" id="palPreview"></div>
+        <div class="pgroup"><div class="ptitle">ПАЛИТРА СТРОК · ИЗ КАЛЕНДАРЯ</div>
+          <div class="prow"><span>Светлота строк</span><input type="range" data-geo-key="rowLight" min="86" max="97" step="0.5"></div><div class="pval" id="val-rowLight">93</div>
+          <div class="prow"><span>Разброс контраста</span><input type="range" data-geo-key="rowSpread" min="0" max="6" step="0.5"></div><div class="pval" id="val-rowSpread">3</div>
+          <div class="prow"><span>Насыщенность оттенка</span><input type="range" data-geo-key="rowSat" min="10" max="60" step="1"></div><div class="pval" id="val-rowSat">34</div>
+        </div>
+        <div class="pgroup"><div class="ptitle">ЦВЕТА МЕСЯЦА</div>
+          <div class="cgrid">
+            <label class="csw"><span class="sw" style="background:var(--head-light)"><input type="color" data-color-key="headLight" aria-label="Шапка, светлый"></span>Шапка, светлый</label>
+            <label class="csw"><span class="sw" style="background:var(--head-dark)"><input type="color" data-color-key="headDark" aria-label="Шапка, тёмный"></span>Шапка, тёмный</label>
+            <label class="csw"><span class="sw" style="background:var(--study)"><input type="color" data-color-key="study" aria-label="Учебные дни"></span>Учебные дни</label>
+            <label class="csw"><span class="sw" style="background:var(--weekend)"><input type="color" data-color-key="weekend" aria-label="Выходные"></span>Выходные</label>
+            <label class="csw"><span class="sw" style="background:var(--breaks)"><input type="color" data-color-key="breaks" aria-label="Каникулы"></span>Каникулы</label>
+            <label class="csw"><span class="sw" style="background:var(--marker)"><input type="color" data-color-key="marker" aria-label="Точка-маркер"></span>Точка-маркер</label>
+            <label class="csw"><span class="sw" style="background:var(--tooltip)"><input type="color" data-color-key="tooltip" aria-label="Подсказка"></span>Подсказка</label>
+            <label class="csw"><span class="sw" style="background:var(--legend-bg)"><input type="color" data-color-key="legendBg" aria-label="Фон легенды"></span>Фон легенды</label>
+          </div>
+        </div>
+        <div class="pgroup"><div class="ptitle">ГЕОМЕТРИЯ</div>
+          <div class="prow"><span>Высота ячейки</span><input type="range" data-geo-key="cellH" min="28" max="64" step="1"></div><div class="pval" id="val-cellH">38</div>
+          <div class="prow"><span>Скругление</span><input type="range" data-geo-key="radius" min="0" max="16" step="1"></div><div class="pval" id="val-radius">8</div>
+          <div class="prow"><span>Зазор между строк</span><input type="range" data-geo-key="gap" min="0" max="10" step="1"></div><div class="pval" id="val-gap">4</div>
+          <div class="prow"><span>Ширина подсказки</span><input type="range" data-geo-key="tipW" min="220" max="360" step="4"></div><div class="pval" id="val-tipW">264</div>
+          <div class="prow"><span>Размер шрифта</span><input type="range" data-geo-key="font" min="12" max="17" step="0.5"></div><div class="pval" id="val-font">13.5</div>
+        </div>
+        <div class="pgroup"><div class="ptitle">БЛОКИ</div>
+          <label class="pcheck"><input type="checkbox" data-block-key="legend">Легенда ответственных</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="info">Инфоблок месяца</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="summary">Сводный список по неделям</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="markers">Точки-маркеры</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="bold">Жирные цифры дат</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="weeks">Разделители недель</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="fill">Заливка строк цветом</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="edge">Полоса слева</label>
+          <label class="pcheck"><input type="checkbox" data-block-key="softEdge">Мягкие полосы слева</label>
+        </div>
+        <div class="pbtns">
+          <button class="btn" data-action="palette-random"><svg class="ic"><use href="#i-wand"/></svg>Случайная палитра месяца</button>
+          <button class="btn" data-action="style-reset"><svg class="ic"><use href="#i-undo"/></svg>Сбросить оформление</button>
+        </div>
+        <div class="sample" id="sampleRow"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div class="marker"></div>
+
+<section id="people">
+  <div class="sec-head rv">
+    <span class="num">02 · СПРАВОЧНИК ЛЮДЕЙ</span><h2>Ответственные и цвета</h2>
+    <span class="hand">оттенки из школьного календаря ↴</span>
+    <p>Цвета закреплены за людьми из палитры действующего календаря (планёрка, методсовет, аттестация, предметные недели…). В строках они осветляются до пастели; насыщенность и светлота регулируются в панели конструктора.</p>
+  </div>
+  <div class="people-tools rv">
+    <button class="btn sm" data-action="palette-auto"><svg class="ic"><use href="#i-wand"/></svg>Раздать календарные оттенки</button>
+    <button class="btn sm" data-action="palette-reset"><svg class="ic"><use href="#i-undo"/></svg>Цвета образца</button>
+    <span class="note">Клик по квадрату — пипетка · точки под карточкой — быстрые календарные цвета</span>
+  </div>
+  <div class="people-grid rv" id="peopleGrid"></div>
+</section>
+
+<div class="marker"></div>
+
+<section id="places">
+  <div class="sec-head rv">
+    <span class="num">03 · СПРАВОЧНИК МЕСТ</span><h2>Места проведения</h2>
+    <span class="hand">подсказки, а не клетка</span>
+    <p>Предзаполненный список открывается по ▾ в столбце «Место проведения». Свободный ввод сохраняется: нет в справочнике — просто напишите, а при желании добавьте одной кнопкой.</p>
+  </div>
+  <div class="two-col">
+    <div class="card rv"><div class="vlist" id="venuesList"></div></div>
+    <div class="side-card card rv">
+      <h3><svg class="ic"><use href="#i-plus"/></svg>Новое место</h3>
+      <label class="lbl">Название</label>
+      <input class="inp" id="venueAddInput" placeholder="Например: Актовый зал «На Мытной»">
+      <div style="margin-top:10px"><button class="btn primary" data-action="venue-add" style="width:100%;justify-content:center"><svg class="ic"><use href="#i-plus"/></svg>Добавить в справочник</button></div>
+      <div style="margin-top:14px"><label class="lbl">Быстро добавить</label><div style="display:flex;gap:7px;flex-wrap:wrap" id="venuePresets"></div></div>
+      <div class="hint"><span class="hand">свободный ввод остаётся!</span>Совпавшие со справочником названия автоматически приводятся к его написанию — единообразно у всех редакторов.</div>
+    </div>
+  </div>
+</section>
+
+<div class="marker"></div>
+
+<section id="breaks">
+  <div class="sec-head rv">
+    <span class="num">04 · КАЛЕНДАРЬ ГОДА</span><h2>Каникулы и праздники</h2>
+    <span class="hand">подсветятся в датах ❄</span>
+    <p>Периоды подсвечиваются в календаре-подсказке столбца «Дата», помечают строки плана значком и точкой-маркером и попадают в код для сайта. Однодневный период считается праздником.</p>
+  </div>
+  <div class="two-col" style="grid-template-columns:380px 1fr">
+    <div class="side-card card rv">
+      <h3><svg class="ic"><use href="#i-sun"/></svg>Новый период</h3>
+      <div class="brk-form">
+        <div><label class="lbl">Название</label><input class="inp" id="breakName" placeholder="Зимние каникулы / День науки…"></div>
+        <div class="brk-dates">
+          <div><label class="lbl">С</label><input class="inp" type="date" id="breakFrom"></div>
+          <div><label class="lbl">По</label><input class="inp" type="date" id="breakTo"></div>
+        </div>
+        <button class="btn primary" data-action="break-add" style="justify-content:center"><svg class="ic"><use href="#i-plus"/></svg>Добавить период</button>
+      </div>
+      <div class="hint">Если «По» не заполнено — период считается однодневным праздником ★. Цвет каникул настраивается в панели конструктора.</div>
+    </div>
+    <div class="card rv"><div class="brk-list" id="breaksList"></div></div>
+  </div>
+</section>
+
+<div class="marker"></div>
+
+<section id="export">
+  <div class="sec-head rv">
+    <span class="num">05 · ПУБЛИКАЦИЯ</span><h2>Код для сайта школы</h2>
+    <span class="hand">скопировал → вставил → готово</span>
+    <p>Готовый календарь для вставки: мягкая пастель из школьного календаря, разброс светлоты без резких цветов, порядок «точные даты → диапазоны с этой даты → следующая дата». Стили встроены, библиотеки не нужны.</p>
+  </div>
+  <div class="export-grid">
+    <div class="exp-opts card rv">
+      <h3><svg class="ic"><use href="#i-code"/></svg>Параметры кода</h3>
+      <label class="lbl">Стиль таблицы</label>
+      <div class="style-radios">
+        <label id="styleCardClassic"><input type="radio" name="expStyle" value="classic" checked>
+          <span class="thumb" style="background:#fff"><i style="top:0;height:11px;background:#dff3f7;border-bottom:1px solid #333"></i><i style="top:11px;height:8px;background:#74d0e4;border-bottom:1px solid #333"></i><i style="top:19px;height:9px;background:#efe9f7;border-bottom:1px solid #333"></i><i style="top:28px;height:9px;background:#f7f0e4;border-bottom:1px solid #333"></i><i style="top:37px;height:8px;background:#e9f2f7"></i></span>
+          <span class="nm">Классический</span><span class="ds">как в Google-таблице, Times</span></label>
+        <label id="styleCardModern"><input type="radio" name="expStyle" value="modern">
+          <span class="thumb" style="background:#fff"><i style="top:0;height:11px;background:#eaf2ff"></i><i style="top:13px;left:4px;right:4px;height:7px;background:#74d0e4;border-radius:3px"></i><i style="top:23px;left:4px;right:4px;height:8px;background:#efe9f7;border-radius:3px"></i><i style="top:34px;left:4px;right:4px;height:8px;background:#f7f0e4;border-radius:3px"></i></span>
+          <span class="nm">Современный</span><span class="ds">Arial, геометрия конструктора</span></label>
+      </div>
+      <div class="opt-row"><span>Цвета конструктора</span><label class="switch"><input type="checkbox" id="expColors"><span class="tr"></span></label></div>
+      <div class="opt-row"><span>Пропускать строки с ошибками</span><label class="switch"><input type="checkbox" id="expSkip"><span class="tr"></span></label></div>
+      <div class="opt-row"><span>Подпись о формировании</span><label class="switch"><input type="checkbox" id="expSignature"><span class="tr"></span></label></div>
+      <div class="opt-note">Светлота, разброс контраста, насыщенность, мягкие полосы и блоки настраиваются в панели «Оформление» — <a href="#builder">к конструктору ↑</a>. Порядок в коде: точные даты, затем диапазоны с этой даты.</div>
+      <div class="checklist" id="checklist"></div>
+      <div class="steps">
+        <div class="st"><b>1</b><span>Скопируйте код таблицы кнопкой справа.</span></div>
+        <div class="st"><b>2</b><span>На странице плана сайта вставьте код в HTML-блок (режим «Источник» / «Код» редактора).</span></div>
+        <div class="st"><b>3</b><span>Сохраните страницу — календарь появится с неделями, пастелью и легендой.</span></div>
+      </div>
+    </div>
+    <div style="min-width:0">
+      <div class="code-card card rv">
+        <div class="code-head"><span class="t">HTML · ФРАГМЕНТ ДЛЯ ВСТАВКИ</span><span class="cnt" id="codeCount"></span></div>
+        <textarea id="exportCode" readonly spellcheck="false" aria-label="Сгенерированный код"></textarea>
+        <div class="code-actions">
+          <button class="btn primary big" data-action="exp-copy" style="flex:1"><svg class="ic"><use href="#i-copy"/></svg>Скопировать код таблицы</button>
+          <button class="btn big" data-action="exp-download" style="flex:1"><svg class="ic"><use href="#i-dl"/></svg>Скачать страницу .html</button>
+          <span class="meta" id="exportMeta"></span>
+        </div>
+      </div>
+      <div class="preview-card card rv">
+        <div class="pv-head"><span class="t">ПРЕДПРОСМОТР · КАК НА САЙТЕ</span>
+          <span class="devs">
+            <button class="chip on" id="devDesktop" data-action="device" data-dev="desktop"><svg class="ic" style="width:13px;height:13px"><use href="#i-mon"/></svg>Десктоп</button>
+            <button class="chip" id="devMobile" data-action="device" data-dev="mobile"><svg class="ic" style="width:13px;height:13px"><use href="#i-phone"/></svg>Мобильный</button>
+          </span>
+        </div>
+        <div class="pv-body"><div class="pv-frame" id="pvFrame"><iframe id="previewFrame" title="Предпросмотр таблицы для сайта" sandbox=""></iframe></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>ДАННЫЕ ХРАНЯТСЯ ЛОКАЛЬНО В БРАУЗЕРЕ · ЭКСПОРТ НИЧЕГО НЕ ОТПРАВЛЯЕТ НА СЕРВЕР</span>
+  <button class="link" data-action="reset">сбросить к образцу</button>
+  <span class="keys"><kbd>/</kbd> поиск <kbd>Esc</kbd> закрыть <kbd>Ctrl+Z</kbd> отменить <kbd>Enter</kbd> следующая ячейка</span>
+</footer>
+</main>
+
+<div id="floatLayer" role="dialog"></div>
+<div id="drawerScrim" data-action="drawer-close"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="Карточка мероприятия">
+  <div class="dw-head">
+    <div><div class="eb">КАРТОЧКА МЕРОПРИЯТИЯ</div><h3 id="dwTitle">Мероприятие</h3></div>
+    <span class="sp">
+      <button class="ibtn edit-only" data-action="drawer-up" title="Выше"><svg class="ic"><use href="#i-up"/></svg></button>
+      <button class="ibtn edit-only" data-action="drawer-down" title="Ниже"><svg class="ic"><use href="#i-down"/></svg></button>
+      <button class="ibtn" data-action="drawer-close" title="Закрыть (Esc)"><svg class="ic"><use href="#i-x"/></svg></button>
+    </span>
+  </div>
+  <div class="dw-body">
+    <div><label class="lbl">Дата</label>
+      <div class="cell-in has-caret"><input class="inp" id="dDate" placeholder="01.12.2026 · 1.12 · 01–04.12 · Еженедельно по средам"><button class="caret" data-action="date-open" data-ctx="drawer" title="Календарь месяца"><svg class="ic"><use href="#i-cal"/></svg></button></div>
+      <div class="dw-hint" id="dDateHint"></div></div>
+    <div><label class="lbl">Время</label>
+      <div class="cell-in has-caret"><input class="inp" id="dTime" placeholder="9:30 или 14:30–16:00 · пусто — без времени"><button class="caret" data-action="time-open" data-ctx="drawer" title="Выбрать время"><svg class="ic"><use href="#i-clock"/></svg></button></div>
+      <div class="dw-hint" id="dTimeHint"></div></div>
+    <div><label class="lbl">Мероприятие</label><textarea class="inp grow" id="dTitle" rows="2" placeholder="Название мероприятия"></textarea></div>
+    <div><label class="lbl">Место проведения</label>
+      <div class="cell-in has-caret"><input class="inp" id="dVenue" data-combo="venue" data-ctx="drawer" placeholder="Выберите из списка или впишите своё" autocomplete="off"><button class="caret" data-action="combo-open" data-ctx="drawer" title="Показать список мест"><svg class="ic"><use href="#i-chev-d"/></svg></button></div>
+    </div>
+    <div><label class="lbl">Ответственные</label><button class="resp-cell" id="dResp" data-action="resp-open" data-ctx="drawer" style="border:1px dashed var(--line2)"></button></div>
+    <div class="dw-issues" id="dIssues"></div>
+    <div class="dw-meta" id="dMeta"></div>
+  </div>
+  <div class="dw-foot">
+    <button class="btn primary edit-only" data-action="drawer-save" style="flex:1;justify-content:center"><svg class="ic"><use href="#i-save"/></svg>Сохранить</button>
+    <button class="btn edit-only" data-action="drawer-dup"><svg class="ic"><use href="#i-dup"/></svg>Дублировать</button>
+    <button class="btn danger edit-only" data-action="drawer-del"><svg class="ic"><use href="#i-trash"/></svg></button>
+  </div>
+</aside>
+<div id="cmScrim" data-action="confirm-cancel"></div>
+<div id="confirmModal" role="alertdialog" aria-modal="true">
+  <div class="cm-card"><h3 id="cmTitle"></h3><p id="cmText"></p>
+    <div class="btns"><button class="btn" data-action="confirm-cancel">Отмена</button><button class="btn danger" id="cmOk" data-action="confirm-ok"></button></div>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div class="bulkbar" id="bulkBar">
+  <span class="cnt" id="bulkCount">0</span><span class="lbl">выбрано</span>
+  <button class="btn sm" data-action="bulk-resp-open"><svg class="ic"><use href="#i-users"/></svg>Ответственный</button>
+  <button class="btn sm" data-action="bulk-venue-open"><svg class="ic"><use href="#i-pin"/></svg>Место</button>
+  <button class="btn sm" data-action="bulk-dup"><svg class="ic"><use href="#i-dup"/></svg>Дублировать</button>
+  <button class="btn sm danger" data-action="bulk-del"><svg class="ic"><use href="#i-trash"/></svg>Удалить</button>
+  <button class="ibtn" data-action="bulk-clear" title="Снять выделение"><svg class="ic"><use href="#i-x"/></svg></button>
+</div>
+
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function pad(n){return String(n).padStart(2,'0');}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function ic(n,st){return '<svg class="ic"'+(st?' style="'+st+'"':'')+'><use href="#i-'+n+'"/></svg>';}
+function hexRgb(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');var n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function toRgb(str){str=String(str).trim();if(str.charAt(0)==='#')return hexRgb(str);var m=str.match(/rgba?\(([^)]+)\)/);if(m){var p=m[1].split(',');return[+p[0],+p[1],+p[2]];}return[255,255,255];}
+function toHsl(hex){var c=toRgb(hex),r=c[0]/255,g=c[1]/255,b=c[2]/255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2;
+  if(mx!==mn){var d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);
+    if(mx===r)h=(g-b)/d+(g<b?6:0);else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;}
+  return{h:h,s:s*100,l:l*100};}
+function mixOver(hex,base,a){var c=toRgb(hex),b=toRgb(base);function m(i){return Math.round(b[i]+(c[i]-b[i])*a);}return 'rgb('+m(0)+','+m(1)+','+m(2)+')';}
+function tintA(hex,a){var c=toRgb(hex);return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+function lum(hex){var c=toRgb(hex);return (0.2126*c[0]+0.7152*c[1]+0.0722*c[2])/255;}
+function ink(hex){return lum(hex)>0.55?'#12234d':'#ffffff';}
+function hslHex(h,s,l){s/=100;l/=100;function k(n){return (n+h/30)%12;}var a=s*Math.min(l,1-l);function f(n){return l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));}function to(x){return Math.round(255*x).toString(16).padStart(2,'0');}return '#'+to(f(0))+to(f(8))+to(f(4));}
+function rel(ts){var d=Date.now()-ts;if(d<60e3)return 'только что';if(d<3600e3)return Math.floor(d/60e3)+' мин назад';if(d<86400e3)return Math.floor(d/3600e3)+' ч назад';return new Date(ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});}
+function fmtDT(ts){return new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+function nowTime(){return new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});}
+function dateToIso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function isoToRu(iso){var p=iso.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+function fmtIsoRu(iso){if(!iso)return '…';var p=iso.split('-');return p[2]+'.'+p[1]+'.'+p[0];}
+/* оттенки действующего школьного календаря (легенда категорий) */
+var CAL_HUES=['#dbeafe','#f87171','#fdf2f2','#f59e0b','#3b82f6','#d8a0a8','#a08060','#a3c9a0','#66b2a8','#d9c07a','#cd8b62','#c3ccd4','#f0d860','#b8f5f5','#8b8bf5','#a3b565','#b3a0e0','#f0a8c0','#b8e8a0','#d04060','#a8e0d8','#f0f0b0','#f0b870','#f8c8c0'];
+var PALETTE=['#3b82f6','#a08060','#b3a0e0','#f0b870','#66b2a8','#8b8bf5','#d04060','#f0a8c0','#d9c07a','#a3b565','#a3c9a0','#cd8b62'];
+var MONTHS={8:{name:'Август',short:'авг',year:2026},9:{name:'Сентябрь',short:'сен',year:2026},10:{name:'Октябрь',short:'окт',year:2026},11:{name:'Ноябрь',short:'ноя',year:2026},12:{name:'Декабрь',short:'дек',year:2026},1:{name:'Январь',short:'янв',year:2027},2:{name:'Февраль',short:'фев',year:2027},3:{name:'Март',short:'мар',year:2027},4:{name:'Апрель',short:'апр',year:2027},5:{name:'Май',short:'май',year:2027},6:{name:'Июнь',short:'июн',year:2027}};
+var MORDER=[8,9,10,11,12,1,2,3,4,5,6];
+var PALETTES={
+  8:{headLight:'#dcecd3',headDark:'#6aa84f',study:'#f4f9f0',weekend:'#fbe9e7',breaks:'#e6b8af',marker:'#38761d',tooltip:'#1f3318',legendBg:'#fbfdf9'},
+  9:{headLight:'#fff2cc',headDark:'#f1c232',study:'#fffdf4',weekend:'#fbe9e7',breaks:'#f6b26b',marker:'#bf9000',tooltip:'#3a2f10',legendBg:'#fffdf8'},
+  10:{headLight:'#fbe3dc',headDark:'#e8763a',study:'#fdf6f3',weekend:'#fdecec',breaks:'#dd7e6b',marker:'#cc4125',tooltip:'#3a1d10',legendBg:'#fefaf8'},
+  11:{headLight:'#f3e4d3',headDark:'#ad6a34',study:'#faf5ee',weekend:'#f7e8e4',breaks:'#d5a276',marker:'#8a4b1f',tooltip:'#33210f',legendBg:'#fcf9f4'},
+  12:{headLight:'#dff3f7',headDark:'#74d0e4',study:'#f2fafc',weekend:'#fdecec',breaks:'#a8dce8',marker:'#2fa8c4',tooltip:'#10333a',legendBg:'#f8fcfd'},
+  1:{headLight:'#dceafc',headDark:'#6d9eeb',study:'#f3f8fe',weekend:'#fdecec',breaks:'#9fc5e8',marker:'#3d85c6',tooltip:'#14263f',legendBg:'#f8fbfe'},
+  2:{headLight:'#e4e5f8',headDark:'#6f74cf',study:'#f5f6fc',weekend:'#fdecec',breaks:'#b4a7d6',marker:'#5c6bc0',tooltip:'#1d1f3a',legendBg:'#fafafd'},
+  3:{headLight:'#f8e1ee',headDark:'#d16ba5',study:'#fdf5fa',weekend:'#fdecec',breaks:'#e6a8c9',marker:'#c2185b',tooltip:'#3a1428',legendBg:'#fefafc'},
+  4:{headLight:'#d9f0ee',headDark:'#4db6ac',study:'#f2fbfa',weekend:'#fdecec',breaks:'#a7dcd6',marker:'#00897b',tooltip:'#0f332f',legendBg:'#f7fcfb'},
+  5:{headLight:'#e9f4d9',headDark:'#9ccc65',study:'#f7fbf0',weekend:'#fdecec',breaks:'#c5e1a5',marker:'#689f38',tooltip:'#24331a',legendBg:'#fbfdf7'},
+  6:{headLight:'#dcf2fd',headDark:'#4fc3f7',study:'#f2fafe',weekend:'#fdecec',breaks:'#b3e5fc',marker:'#0288d1',tooltip:'#0e2f3f',legendBg:'#f8fcfe'}
+};
+var PAL_META={8:'Август · зелёная',9:'Сентябрь · янтарная',10:'Октябрь · оранжевая',11:'Ноябрь · медная',12:'Декабрь · бирюзовая',1:'Январь · синяя',2:'Февраль · индиго',3:'Март · розовая',4:'Апрель · мятная',5:'Май · салатовая',6:'Июнь · лазурная'};
+var GEN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var NOM=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+var WD={'понедельник':1,'вторник':2,'среда':3,'четверг':4,'пятница':5,'суббота':6,'воскресенье':7};
+var REPEATS=[['','Повтор: нет'],['mon','Еженедельно по понедельникам'],['tue','Еженедельно по вторникам'],['wed','Еженедельно по средам'],['thu','Еженедельно по четвергам'],['fri','Еженедельно по пятницам'],['sat','Еженедельно по субботам'],['sun','Еженедельно по воскресеньям'],['daily','Ежедневно']];
+var TIMES=['8:00','8:30','9:00','9:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30','19:00'];
+function dim(m,y){return new Date(y,m,0).getDate();}
+var KEY='schoolPlanDashboard.v4';
+
+function validD(d,m,y){return m>=1&&m<=12&&d>=1&&d<=dim(m,y);}
+function parseOne(s,ctxM,ctxY,bare){
+  s=s.trim().toLowerCase().replace(/\s+/g,' ');var m;
+  m=s.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{2,4})$/);
+  if(m){var y=+m[3];if(y<100)y+=2000;var d=+m[1],mo=+m[2];return validD(d,mo,y)?{d:d,m:mo,y:y}:null;}
+  m=s.match(/^(\d{1,2})[.\/](\d{1,2})$/);
+  if(m){var d2=+m[1],mo2=+m[2];return validD(d2,mo2,ctxY)?{d:d2,m:mo2,y:ctxY}:null;}
+  m=s.match(/^(\d{1,2})\s+([а-яё]+)\.?(?:\s+(\d{4}))?$/);
+  if(m){var d3=+m[1];var mo3=GEN.indexOf(m[2])+1;if(!mo3)mo3=NOM.indexOf(m[2])+1;if(!mo3)return null;var y3=m[3]?+m[3]:ctxY;return validD(d3,mo3,y3)?{d:d3,m:mo3,y:y3}:null;}
+  if(bare){m=s.match(/^(\d{1,2})$/);if(m){var d4=+m[1];return validD(d4,ctxM,ctxY)?{d:d4,m:ctxM,y:ctxY}:null;}}
+  return null;
+}
+function parseDate(raw,ctxM,ctxY){
+  var s=String(raw||'').trim().replace(/\s+/g,' ');
+  if(!s)return{type:'empty',error:'Укажите дату или «Еженедельно…»',label:''};
+  if(/^(еженедельно|ежедневно|ежемесячно|постоянно)/i.test(s)){
+    var wd=0,low=s.toLowerCase();
+    if(low.indexOf('еженедельно')===0){wd=8;for(var k in WD){if(low.indexOf(k)>=0){wd=WD[k];break;}}}
+    return{type:'recurring',label:cap(s),wd:wd};
+  }
+  var parts=s.split(/\s*[-–—]\s*/);
+  if(parts.length===2){
+    var right=parseOne(parts[1],ctxM,ctxY,false);
+    if(right){var left=parseOne(parts[0],right.m,right.y,true);
+      if(left){var a=new Date(left.y,left.m-1,left.d),b=new Date(right.y,right.m-1,right.d);
+        if(a>b)return{type:'invalid',error:'Диапазон перевёрнут: конец раньше начала',label:s};
+        var label;
+        if(left.m===right.m&&left.y===right.y)label=pad(left.d)+'–'+pad(right.d)+'.'+pad(right.m)+'.'+right.y;
+        else if(left.y===right.y)label=pad(left.d)+'.'+pad(left.m)+'–'+pad(right.d)+'.'+pad(right.m)+'.'+right.y;
+        else label=pad(left.d)+'.'+pad(left.m)+'.'+left.y+'–'+pad(right.d)+'.'+pad(right.m)+'.'+right.y;
+        return{type:'range',label:label,start:a,end:b,inMonth:left.m===ctxM&&left.y===ctxY};}}
+    return{type:'invalid',error:'Не распознано. Примеры: 01–04.12.2026, 1–4 декабря',label:s};
+  }
+  var one=parseOne(s,ctxM,ctxY,false);
+  if(one)return{type:'date',label:pad(one.d)+'.'+pad(one.m)+'.'+one.y,start:new Date(one.y,one.m-1,one.d),inMonth:one.m===ctxM&&one.y===ctxY};
+  return{type:'invalid',error:'Не распознано. Примеры: 01.12.2026, 1.12, 1 декабря, «Еженедельно по средам»',label:s};
+}
+function parseTime(raw){
+  var s=String(raw||'').trim().replace(/^с\s+/i,'');
+  if(!s)return{ok:true,label:'',type:'none',mins:-1};
+  function one(t){var m=t.match(/^(\d{1,2})[:.](\d{1,2})$/)||t.match(/^(\d{1,2})$/);if(!m)return null;
+    var h=+m[1],mi=m[2]?+m[2]:0;if(h>23||mi>59)return null;return{h:h,mi:mi,label:h+':'+pad(mi),mins:h*60+mi};}
+  var parts=s.split(/\s*[-–—]\s*/);
+  if(parts.length===2){var a=one(parts[0].trim()),b=one(parts[1].trim());
+    if(a&&b){if(b.mins<=a.mins)return{ok:false,error:'Конец диапазона раньше начала',label:s,mins:-1};
+      return{ok:true,type:'range',label:a.label+'–'+b.label,mins:a.mins};}
+    return{ok:false,error:'Формат: 14:30–16:00',label:s,mins:-1};}
+  var a2=one(s);
+  if(a2)return{ok:true,type:'one',label:a2.label,mins:a2.mins};
+  return{ok:false,error:'Формат: 9:30 или 14:30–16:00',label:s,mins:-1};
+}
+function normTitle(s){s=String(s||'').trim().replace(/\s+/g,' ').replace(/"([^"]+)"/g,'«$1»');return cap(s);}
+function normVenue(s){return String(s||'').trim().replace(/\s+/g,' ').replace(/"([^"]+)"/g,'«$1»');}
+
+function seed(){
+  function P(id,name,role,color,kind){return{id:id,name:name,role:role,color:color,kind:kind||'person'};}
+  var directory=[
+    P('p-nar','Наринян А.С.','советник директора по воспитанию','#3b82f6'),
+    P('p-nik','Николаев А.В.','директор','#a08060'),
+    P('p-zin','Зиновьева О.К.','заместитель директора по УВР','#b3a0e0'),
+    P('p-pysh','Пышкина Н.В.','педагог-психолог','#f0b870'),
+    P('p-iva','Иваненко Е.В.','заместитель директора по УВР','#66b2a8'),
+    P('p-aza','Азаров А.А.','заместитель директора по ИТ','#8b8bf5'),
+    P('p-yak','Яковлева Е.Н.','социальный педагог','#d04060'),
+    P('p-kur','Курочкина С.А.','учитель русского языка и литературы','#f0a8c0'),
+    P('p-afo','Афонина Н.А.','учитель математики','#d9c07a'),
+    P('p-neo','Неофитова М.М.','методист','#a3b565'),
+    P('p-gav','Гаврилов А.А.','ответственный за питание','#a3c9a0'),
+    P('g-sov','Советники и классные руководители','группа','#c3ccd4','group'),
+    P('g-klass','Классные руководители','группа','#d8a0a8','group'),
+    P('g-pred','Учителя-предметники','группа','#a8e0d8','group'),
+    P('g-psih','Педагоги-психологи','группа','#f8c8c0','group'),
+    P('g-vosp','Специалисты по воспитательной работе','группа','#cd8b62','group'),
+    P('g-dosh','Педагоги дошкольных групп','группа','#b8e8a0','group'),
+    P('g-pit','Комиссия по контролю за питанием','группа','#f0f0b0','group')
+  ];
+  var venues=['Все здания','Здание «На Роще»','Здание «На Ленинском»','Здание «На Варшавке»','Здание «На Мытной»','Здание «На Загородке»','Онлайн','Дошкольные группы','Актовый зал','Спортивный зал','Кабинеты классов','Загородное шоссе, дом 8А, каб. директора','5-й Рощинский проезд, д.4'].map(function(n,i){return{id:'v'+i,name:n};});
+  var t=Date.now()-86400e3*3;
+  function R(date,time,title,venue,resp){t+=36e5;return{id:uid(),date:date,time:time,title:title,venue:venue,resp:resp,created:t,updated:t};}
+  var dec=[
+    R('Еженедельно по понедельникам','','Церемония поднятия (спуска) Государственного флага РФ','Все здания',['g-sov','g-klass']),
+    R('Еженедельно по средам','13:30','Селекторное совещание Департамента образования','Здание «На Роще»',['p-nar','g-vosp']),
+    R('01.12.2026','','Муниципальный этап ВсОШ по испанскому языку','Здание «На Ленинском»',['p-zin','p-iva','g-pred']),
+    R('01.12.2026','9:30','Профилактический брейн-ринг о конфликтах «Я не знал!»','Здание «На Ленинском»',['p-pysh']),
+    R('01.12.2026','14:30–16:00','Педагогический совет по итогам I триместра 2026/2027 учебного года','Онлайн',['p-nik','p-aza','p-neo']),
+    R('01–04.12.2026','','«Открытие почты Деда Мороза»','Дошкольные группы',['g-dosh']),
+    R('01–04.12.2026','','Неделя профилактики ВИЧ/СПИД и пропаганды нравственных и семейных ценностей «Здоровая семья»','Все здания',['p-nar','p-yak','g-klass','g-psih']),
+    R('02.12.2026','10:00','Проведение итогового сочинения (изложения)','Здания «На Варшавке», «На Ленинском», «На Мытной»',['p-nik','p-kur','p-iva','p-aza']),
+    R('02.12.2026','14:30–16:00','Педагогический совет по итогам I триместра 2026/2027 учебного года','Онлайн',['p-nik','p-afo','p-iva','p-aza']),
+    R('02.12.2026','','Муниципальный этап ВсОШ по математике','Здание «На Загородке»',['p-zin','p-afo','g-pred']),
+    R('02.12.2026','','Игра «Угадай мелодию новогодних песен»','Здание «На Варшавке»',['g-vosp','g-klass']),
+    R('05.12.2026','10:00','Муниципальный этап ВсОШ по информатике','Здание «На Загородке»',['p-aza','p-zin','g-pred']),
+    R('09.12.2026','','Классные часы ко Дню Героев Отечества','Все здания',['g-klass','p-nar']),
+    R('11.12.2026','12:00','Урок Конституции Российской Федерации','Все здания',['g-sov']),
+    R('15.12.2026','18:00','Общешкольный новогодний концерт «Зимняя сказка»','Актовый зал',['p-nar','g-vosp','g-klass']),
+    R('18.12.2026','14:00','Инструктажи по технике безопасности перед зимними каникулами','Все здания',['p-yak','g-klass']),
+    R('24.12.2026','17:00','Новогодние огоньки в начальной школе','Здание «На Мытной»',['g-klass','g-vosp']),
+    R('28.12.2026','','Публикация итогов I триместра на сайте школы','Онлайн',['p-aza','p-neo'])
+  ];
+  var aug=[
+    R('01–31.08.2026','ежедневно','Контроль организации питания и соблюдения санитарно-гигиенических норм в дошкольных пищеблоках и группах','Все здания',['p-gav','p-yak','g-pit']),
+    R('17–31.08.2026','','Организация готовности информационной системы «Проход и питание по электронной карте» для обеспечения работы в течение учебного года','Все здания',['p-gav','p-yak']),
+    R('24.08.2026','10:00','Совещание завучей зданий','Загородное шоссе, дом 8А, каб. директора',['p-nik','p-zin']),
+    R('25.08.2026','10:00','Оперативное совещание советников по воспитанию','5-й Рощинский проезд, д.4',['p-nar']),
+    R('26.08.2026','18:00','Встречи классных руководителей 1, 5, 10 классов с родителями','Кабинеты классов',['g-klass']),
+    R('26–30.08.2026','','Проверка готовности к началу учебного года пищеблоков и залов столовых с учётом санитарно-эпидемиологических требований','Все здания',['p-gav','p-yak','g-pit']),
+    R('27.08.2026','10:00','Заседание методического совета','Загородное шоссе, дом 8А, каб. 315',['p-zin','p-nik']),
+    R('27.08.2026','11:00','Плановое заседание психолого-педагогического консилиума','5-й Рощинский проезд, д.4',['p-nar','p-pysh'])
+  ];
+  var sep=[
+    R('Еженедельно по понедельникам','','Церемония поднятия (спуска) Государственного флага РФ','Все здания',['g-sov','g-klass']),
+    R('Еженедельно по средам','13:30','Селекторное совещание Департамента образования','Здание «На Роще»',['p-nar','g-vosp']),
+    R('01.09.2026','7:45–8:20','Торжественная линейка для 1-х, 11-х классов','Все здания',['p-nar','g-klass','g-sov']),
+    R('01.09.2026','10:00','«Детский сад встречает ребят» — праздничные мероприятия, посвящённые Дню знаний','Дошкольные группы',['g-dosh']),
+    R('01–30.09.2026','','Мониторинг соблюдения санитарно-гигиенических норм в дошкольных группах, организации образовательной деятельности и качества ведения документации','Дошкольные группы',['g-dosh']),
+    R('01–30.09.2026','ежедневно','Контроль организации питания и соблюдения санитарно-гигиенических норм в школьных и дошкольных пищеблоках и группах','Все здания',['p-gav','p-yak','g-pit'])
+  ];
+  var may=[
+    R('12–20.05.2027','','Всероссийские проверочные работы (ВПР) в 4–8 классах','Здание «На Ленинском»',['p-zin','p-iva','g-pred']),
+    R('25.05.2027','10:00','Праздник «Последний звонок» для 9-х и 11-х классов','Все здания',['p-nar','g-sov','g-klass'])
+  ];
+  var jun=[
+    R('01–25.06.2027','','Государственная итоговая аттестация (ЕГЭ, ОГЭ)','Здание «На Загородке»',['p-nik','p-zin','p-iva']),
+    R('01–30.06.2027','','Работа летней оздоровительной площадки','Здание «На Мытной»',['p-yak','g-dosh']),
+    R('26.06.2027','18:00','Общешкольный выпускной вечер «Алые паруса»','Актовый зал',['p-nar','g-vosp','g-klass'])
+  ];
+  var plans={};MORDER.forEach(function(m){plans[m]=[];});
+  plans[8]=aug;plans[9]=sep;plans[12]=dec;plans[5]=may;plans[6]=jun;
+  return{version:4,activeMonth:12,
+    settings:{ro:false,palette:12,paletteAuto:true,
+      colors:clone(PALETTES[12]),
+      geo:{cellH:38,radius:8,gap:4,tipW:264,font:13.5,rowLight:93,rowSpread:3,rowSat:34},
+      blocks:{legend:true,info:true,summary:false,markers:true,bold:true,weeks:true,fill:true,edge:true,softEdge:true},
+      exp:{style:'classic',colors:true,skip:true,signature:false}},
+    directory:directory,venues:venues,plans:plans,
+    breaks:[
+      {id:'b1',name:'Зимние каникулы',from:'2026-12-27',to:'2027-01-10'},
+      {id:'b2',name:'День Героев Отечества',from:'2026-12-09',to:'2026-12-09'},
+      {id:'b3',name:'День Конституции РФ',from:'2026-12-11',to:'2026-12-11'},
+      {id:'b4',name:'Осенние каникулы',from:'2026-10-26',to:'2026-11-03'},
+      {id:'b5',name:'День знаний',from:'2026-09-01',to:'2026-09-01'}
+    ],
+    views:[],activity:[{ts:Date.now(),text:'Загружены планы Августа, Сентября, Декабря, Мая и Июня'}],flags:{}};
+}
+var state;
+try{var raw=localStorage.getItem(KEY);state=raw?JSON.parse(raw):null;
+  if(!state||state.version!==4||!state.plans||!state.directory||!state.settings||!state.settings.colors||!state.settings.geo||!state.settings.blocks||!state.breaks)state=seed();
+}catch(e){state=seed();}
+MORDER.forEach(function(m){if(!state.plans[m])state.plans[m]=[];});
+if(state.settings.geo.rowLight==null)state.settings.geo.rowLight=93;
+if(state.settings.geo.rowSpread==null)state.settings.geo.rowSpread=3;
+if(state.settings.geo.rowSat==null)state.settings.geo.rowSat=34;
+if(state.settings.blocks.softEdge==null)state.settings.blocks.softEdge=true;
+var ui={q:'',person:'',venue:'',issuesOnly:false,sort:'date',sel:new Set(),activeView:null,logOpen:false,flash:null,drawerId:null,draft:null,pendingFocus:null};
+var undoStack=[];
+function RO(){return state.settings.ro;}
+function rows(){return state.plans[state.activeMonth];}
+function ctx(){return{m:state.activeMonth,y:MONTHS[state.activeMonth].year};}
+function person(id){return state.directory.find(function(p){return p.id===id;})||null;}
+function rowById(id){return rows().find(function(r){return r.id===id;})||null;}
+
+var saveT=null;
+function persist(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(state));
+  $('saveTime').textContent='сохранено · '+nowTime();var d=$('saveDot');d.classList.remove('ping');void d.offsetWidth;d.classList.add('ping');
+}catch(e){toast('Не удалось сохранить в браузере','bad');}},350);}
+function flushPersist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function pushUndo(label){undoStack.push({label:label,snap:clone(state)});if(undoStack.length>15)undoStack.shift();}
+function undo(){var u=undoStack.pop();if(!u){toast('Нечего отменять','warn');return;}
+  state=u.snap;ui.sel.clear();closeDrawer();closeFloat();renderAll();toast('Отменено: '+u.label,'ok');}
+function log(text){state.activity.unshift({ts:Date.now(),text:text});if(state.activity.length>12)state.activity.length=12;}
+
+function toast(text,type,opts){
+  type=type||'info';opts=opts||{};
+  var box=$('toasts');while(box.children.length>=3)box.firstChild.remove();
+  var el=document.createElement('div');el.className='toast '+(type==='info'?'':type);
+  var icon={ok:'check',warn:'alert',bad:'alert',fix:'wand',info:'check'}[type]||'check';
+  el.innerHTML=ic(icon)+'<span class="tx">'+esc(text)+(opts.sub?'<small>'+esc(opts.sub)+'</small>':'')+'</span>'+
+    (opts.undo?'<button class="act" data-action="toast-undo">Отменить</button>':'')+
+    '<button class="cls" data-action="toast-close" aria-label="Закрыть">'+ic('x','width:13px;height:13px')+'</button>';
+  box.appendChild(el);
+  var tm=setTimeout(dismiss,opts.undo?8000:5200);
+  el.addEventListener('mouseenter',function(){clearTimeout(tm);});
+  el.addEventListener('mouseleave',function(){tm=setTimeout(dismiss,2600);});
+  function dismiss(){if(!el.parentNode)return;el.classList.add('out');setTimeout(function(){el.remove();},260);}
+  el._dismiss=dismiss;
+}
+var cmResolve=null;
+function confirmDlg(title,text,ok){return new Promise(function(res){cmResolve=res;
+  $('cmTitle').textContent=title;$('cmText').textContent=text;$('cmOk').textContent=ok||'Удалить';
+  $('confirmModal').classList.add('open');$('cmScrim').classList.add('open');$('cmOk').focus();});}
+function closeConfirm(v){$('confirmModal').classList.remove('open');$('cmScrim').classList.remove('open');
+  if(cmResolve){cmResolve(v);cmResolve=null;}}
+
+function breakFor(x){
+  if(!(x.d.type==='date'||x.d.type==='range'))return null;
+  var a=dateToIso(x.d.start),b=dateToIso(x.d.end||x.d.start);
+  for(var i=0;i<state.breaks.length;i++){var p=state.breaks[i];
+    if(a<=p.to&&b>=p.from)return p;}
+  return null;
+}
+function isWeekend(x){return x.d.type==='date'&&(x.d.start.getDay()===0||x.d.start.getDay()===6);}
+function derive(){
+  var c=ctx(),list=rows(),seen={};
+  var ds=list.map(function(r,i){
+    var d=parseDate(r.date,c.m,c.y),t=parseTime(r.time);
+    var errors=[],warns=[];
+    if(d.type==='empty'||d.type==='invalid')errors.push(d.error||'Дата не заполнена');
+    if(!t.ok)errors.push(t.error);
+    var title=r.title.trim();
+    if(title.length<3)errors.push('Название мероприятия пустое или слишком короткое');
+    if(!r.resp.length)warns.push('Не назначен ответственный');
+    if(!r.venue.trim())warns.push('Не указано место проведения');
+    if((d.type==='date'||d.type==='range')&&d.inMonth===false)warns.push('Дата вне выбранного месяца');
+    var key=d.label+'|'+t.label+'|'+title.toLowerCase();
+    if(title.length>=3)seen[key]=(seen[key]||0)+1;
+    var week=null;
+    if(d.type==='date'||d.type==='range'){var off=(new Date(c.y,c.m-1,1).getDay()+6)%7;week=Math.floor((d.start.getDate()-1+off)/7)+1;}
+    return{r:r,i:i,d:d,t:t,errors:errors,warns:warns,key:key,week:week};
+  });
+  ds.forEach(function(x){if(x.r.title.trim().length>=3&&seen[x.key]>1)x.warns.push('Похоже на дубль строки');});
+  ds.forEach(function(x){x.brk=breakFor(x);x.we=isWeekend(x);});
+  return ds;
+}
+/* порядок: точная дата → все её мероприятия → диапазоны с этой даты → следующая дата */
+function dayNum(x){return x.d.start?Math.floor(x.d.start.getTime()/864e5):1e9;}
+function endNum(x){return x.d.end?Math.floor(x.d.end.getTime()/864e5):dayNum(x);}
+function dateRank(x){return x.d.type==='recurring'?-1:dayNum(x);}
+function kindRank(x){return x.d.type==='range'?1:0;}
+function cmpDate(a,b){
+  return dateRank(a)-dateRank(b)||(a.d.wd||0)-(b.d.wd||0)||kindRank(a)-kindRank(b)||endNum(a)-endNum(b)||a.t.mins-b.t.mins||a.i-b.i;
+}
+function sortDerived(ds){
+  var s=ui.sort;
+  if(s==='manual')return ds.slice();
+  if(s==='person'||s==='venue'){
+    function keyOf(x){if(s==='person'){var p=person(x.r.resp[0]);return p?p.name:'яяя Без ответственного';}return x.r.venue||'яяя Без места';}
+    return ds.slice().sort(function(a,b){return keyOf(a).localeCompare(keyOf(b),'ru')||cmpDate(a,b);});
+  }
+  return ds.slice().sort(cmpDate);
+}
+function matchFilters(x){
+  if(ui.q){var q=ui.q.toLowerCase();
+    var names=x.r.resp.map(function(id){var p=person(id);return p?p.name:'';}).join(' ');
+    var hay=(x.r.date+' '+x.r.time+' '+x.r.title+' '+x.r.venue+' '+names).toLowerCase();
+    if(hay.indexOf(q)<0)return false;}
+  if(ui.person&&x.r.resp.indexOf(ui.person)<0)return false;
+  if(ui.venue&&x.r.venue!==ui.venue)return false;
+  if(ui.issuesOnly&&!(x.errors.length||x.warns.length))return false;
+  return true;
+}
+function weekRange(w){var c=ctx(),off=(new Date(c.y,c.m-1,1).getDay()+6)%7;
+  var s=Math.max(1,7*(w-1)-off+1),e=Math.min(dim(c.m,c.y),7*w-off);return{s:s,e:e};}
+function isCurrentWeek(w){var n=new Date(),c=ctx();if(n.getMonth()+1!==c.m||n.getFullYear()!==c.y)return false;
+  var r=weekRange(w);return n.getDate()>=r.s&&n.getDate()<=r.e;}
+/* мягкая пастель: оттенок календаря, осветлённый, с разбросом светлоты по строкам */
+var LIGHT_PATTERN=[0,.5,-.5,1,-1,.25];
+function rowTone(x,idx){
+  var st=state.settings,c=st.colors,b=st.blocks,g=st.geo;
+  var base=x.brk?mixOver(c.breaks,c.study,.22):(x.we?c.weekend:c.study);
+  if(!(b.fill&&x.r.resp.length))return base;
+  var p=person(x.r.resp[0]);if(!p)return base;
+  var h=toHsl(p.color);
+  var L=clamp(g.rowLight+LIGHT_PATTERN[idx%LIGHT_PATTERN.length]*g.rowSpread,84,98);
+  var S=Math.min(g.rowSat,Math.max(10,h.s*0.6));
+  return 'hsl('+Math.round(h.h)+','+Math.round(S)+'%,'+L.toFixed(1)+'%)';
+}
+function edgeColor(x){
+  var p=x.r.resp.length?person(x.r.resp[0]):null;if(!p)return null;
+  if(!state.settings.blocks.softEdge)return p.color;
+  var h=toHsl(p.color);
+  return mixOver(hslHex(h.h,Math.min(h.s,55),55),'#ffffff',.15);
+}
+function readyCount(ds){return ds.filter(function(x){return !x.errors.length&&x.r.resp.length&&x.r.venue.trim();}).length;}
+
+function applyVars(){
+  var c=state.settings.colors,g=state.settings.geo,r=document.documentElement.style;
+  r.setProperty('--cell-h',g.cellH+'px');r.setProperty('--t-radius',g.radius+'px');
+  r.setProperty('--gap',g.gap+'px');r.setProperty('--t-font',g.font+'px');
+  r.setProperty('--head-light',c.headLight);r.setProperty('--head-dark',c.headDark);
+  r.setProperty('--study',c.study);r.setProperty('--weekend',c.weekend);
+  r.setProperty('--breaks',c.breaks);r.setProperty('--marker',c.marker);
+  r.setProperty('--tooltip',c.tooltip);r.setProperty('--legend-bg',c.legendBg);
+  r.setProperty('--sep-ink',ink(c.headDark));r.setProperty('--tip-ink',ink(c.tooltip));
+  r.setProperty('--paper',mixOver(c.headLight,'#ffffff',.5));
+  r.setProperty('--grid-line',tintA(c.headDark,.06));
+  r.setProperty('--month-glow',tintA(c.headDark,.13));
+}
+
+function renderMast(){
+  var n=new Date(),curM=null;
+  if(n.getFullYear()===2026&&n.getMonth()+1>=8)curM=n.getMonth()+1;
+  if(n.getFullYear()===2027&&n.getMonth()+1<=6)curM=n.getMonth()+1;
+  $('monthRow').innerHTML=MORDER.map(function(m){
+    var M=MONTHS[m],cnt=state.plans[m].length,on=m===state.activeMonth,P=PALETTES[m];
+    var ring=(m===curM)?'<svg class="now-ring" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M12 30 C12 12 32 7 54 8 C80 9 95 16 94 31 C93 48 72 54 47 53 C25 52 11 47 12 30 Z"/></svg><span class="now-lbl">сейчас</span>':'';
+    return '<button class="mchip'+(on?' on':'')+'" style="background:'+mixOver(P.headDark,'#ffffff',.16)+';border-color:'+tintA(P.headDark,.45)+';color:'+P.marker+'" data-action="month-chip" data-m="'+m+'" title="'+PAL_META[m]+'">'+M.short+'<small>'+pad(cnt)+'</small>'+ring+'</button>';
+  }).join('');
+  var ds=derive();
+  $('statTotal').textContent=rows().length;
+  $('statReady').textContent=readyCount(ds);
+  $('statIssues').textContent=ds.filter(function(x){return x.errors.length||x.warns.length;}).length;
+}
+
+function chipsHtml(ids,max){
+  max=max||3;
+  if(!ids.length)return '<span class="resp-empty">＋ назначить</span>';
+  var h=ids.slice(0,max).map(function(id){var p=person(id);if(!p)return '';
+    return '<span class="rchip" style="background:'+tintA(p.color,.14)+';border-color:'+tintA(p.color,.5)+'"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+'</span>';}).join('');
+  if(ids.length>max)h+='<span class="rchip more">+'+(ids.length-max)+'</span>';
+  return h;
+}
+function rowHtml(x,idx){
+  var r=x.r,b=state.settings.blocks,bg=rowTone(x,idx);
+  var ec=edgeColor(x);
+  var sel=ui.sel.has(r.id),flash=ui.flash===r.id?' flash':'';
+  var dErr=x.d.type==='invalid'||x.d.type==='empty',tErr=!x.t.ok;
+  var ro=RO()?' disabled':'';
+  var status=x.errors.length?'<button class="status-ic bad" data-action="row-open" data-id="'+r.id+'" title="'+esc(x.errors.join(' · '))+'">'+ic('alert')+'</button>':
+    (x.warns.length?'<button class="status-ic warn" data-action="row-open" data-id="'+r.id+'" title="'+esc(x.warns.join(' · '))+'">'+ic('alert')+'</button>':'');
+  var mdot=(b.markers&&(x.brk||x.we))?'<span class="mdot" title="'+esc(x.brk?x.brk.name:'Выходной день')+'"></span>':'';
+  var brkChip=x.brk?'<span class="brk-chip" style="background:'+tintA(state.settings.colors.breaks,.22)+'" title="'+esc(x.brk.name)+'">'+(x.brk.from===x.brk.to?'★':'❄')+' '+esc(x.brk.name)+'</span>':'';
+  var boldCls=b.bold?' boldd':'';
+  var edgeStyle=(b.edge&&ec)?'box-shadow:inset 4px 0 0 '+ec+';':'';
+  function td(cls,inner,extra){return '<td class="'+cls+'" style="background:'+bg+';'+(extra||'')+'">'+inner+'</td>';}
+  return '<tr class="row'+(sel?' selected':'')+flash+'" data-id="'+r.id+'">'
+  +td('c-sel','<button class="grip edit-only" draggable="true" data-grip title="Перетащить строку">'+ic('grip')+'</button><input type="checkbox" data-rowcheck="'+r.id+'"'+(sel?' checked':'')+ro+' aria-label="Выбрать строку">',edgeStyle)
+  +td('c-date','<div class="cell-in">'+mdot+'<input data-field="date" value="'+esc(r.date)+'" class="'+(dErr?'err':'')+boldCls+'" placeholder="01.12.2026"'+ro+' autocomplete="off"><button class="caret" data-action="date-open" data-ctx="row" data-id="'+r.id+'" title="Календарь месяца"'+ro+'>'+ic('cal','width:13px;height:13px')+'</button></div>'
+    +(dErr?'<div class="cell-err">'+esc(x.d.error)+'</div>':(x.d.type==='recurring'?'<div class="cell-hint">↻ повтор</div>':''))+brkChip)
+  +td('c-time','<div class="cell-in has-caret"><input data-field="time" value="'+esc(r.time)+'" class="'+(tErr?'err':'')+'" placeholder="—"'+ro+' autocomplete="off"><button class="caret" data-action="time-open" data-ctx="row" data-id="'+r.id+'" title="Выбрать время"'+ro+'>'+ic('clock','width:13px;height:13px')+'</button></div>'+(tErr?'<div class="cell-err">'+esc(x.t.error)+'</div>':''))
+  +td('c-title','<div class="cell-in"><textarea data-field="title" rows="1" class="grow'+(r.title.trim().length<3?' err':'')+'" placeholder="Название мероприятия"'+ro+'>'+esc(r.title)+'</textarea></div>')
+  +td('c-venue','<div class="cell-in has-caret"><input data-field="venue" data-combo="venue" data-ctx="row" value="'+esc(r.venue)+'" placeholder="Место…"'+ro+' autocomplete="off"><button class="caret" data-action="combo-open" data-ctx="row" data-id="'+r.id+'" title="Список мест"'+ro+'>'+ic('chev-d','width:13px;height:13px')+'</button></div>')
+  +td('c-resp','<button class="resp-cell" data-action="resp-open" data-ctx="row" data-id="'+r.id+'">'+chipsHtml(r.resp)+'</button>')
+  +td('c-act',status+'<button class="ibtn" data-action="row-open" data-id="'+r.id+'" title="Карточка мероприятия">'+ic('edit')+'</button><button class="ibtn edit-only" data-action="row-dup" data-id="'+r.id+'" title="Дублировать">'+ic('dup')+'</button><button class="ibtn danger edit-only" data-action="row-del" data-id="'+r.id+'" title="Удалить">'+ic('trash')+'</button>')
+  +'</tr>';
+}
+function renderTable(){
+  var ds=derive(),sorted=sortDerived(ds),vis=sorted.filter(matchFilters);
+  var M=MONTHS[state.activeMonth],b=state.settings.blocks,html='';
+  if(!rows().length){
+    html='<tr><td colspan="7"><div class="empty"><svg class="big" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3M8 17h6"/></svg>'
+    +'<h3>План на '+M.name.toLowerCase()+' пока пуст</h3><p>Добавьте первое мероприятие — или перенесите еженедельные ритуалы из другого месяца.</p>'
+    +'<div class="btns"><button class="btn primary edit-only" data-action="add-row">'+ic('plus')+'Добавить мероприятие</button>'
+    +'<button class="btn edit-only" data-action="copy-recurring">'+ic('repeat')+'Перенести еженедельные</button></div></div></td></tr>';
+  }else if(!vis.length){
+    html='<tr><td colspan="7"><div class="empty"><h3>Ничего не найдено</h3><p>Попробуйте изменить запрос или сбросить фильтры.</p>'
+    +'<div class="btns"><button class="btn" data-action="clear-filters">'+ic('x')+'Сбросить фильтры</button></div></div></td></tr>';
+  }else{
+    var lastSep=null,ri=0;
+    vis.forEach(function(x){
+      var sep=null;
+      if(b.weeks&&ui.sort==='date'){
+        if(x.d.type==='recurring')sep={k:'rec',html:ic('repeat','width:14px;height:14px;vertical-align:-2px')+' Еженедельные мероприятия'};
+        else if(x.week){var r=weekRange(x.week);
+          sep={k:'w'+x.week,html:x.week+' неделя <span class="rng">('+pad(r.s)+'–'+pad(r.e)+'.'+pad(state.activeMonth)+'.'+M.year+')</span>'+(isCurrentWeek(x.week)?'<span class="now">текущая неделя ✳</span>':'')};}
+        else sep={k:'nd',html:'Без распознанной даты — исправьте формат'};
+      }else if(ui.sort==='person'){
+        var p=person(x.r.resp[0]);sep={k:'p'+(p?p.id:'none'),html:p?esc(p.name):'Без ответственного'};
+      }else if(ui.sort==='venue'){
+        sep={k:'v'+x.r.venue,html:esc(x.r.venue||'Без места')};
+      }
+      if(sep&&sep.k!==lastSep){
+        var cnt=vis.filter(function(v){
+          if(b.weeks&&ui.sort==='date')return sep.k==='rec'?v.d.type==='recurring':(sep.k==='nd'?!(v.d.type==='recurring'||v.week):v.week===x.week&&v.d.type!=='recurring');
+          if(ui.sort==='person')return (v.r.resp[0]||'none')===(x.r.resp[0]||'none');
+          return v.r.venue===x.r.venue;}).length;
+        html+='<tr class="sep"><td colspan="7">'+sep.html+'<span class="cnt">'+cnt+' меропр.</span></td></tr>';
+        lastSep=sep.k;
+      }
+      html+=rowHtml(x,ri++);
+    });
+    html+='<tr class="ghost edit-only"><td colspan="7"><button data-action="add-row">'+ic('plus')+'Добавить мероприятие в план ('+M.name.toLowerCase()+')</button></td></tr>';
+  }
+  $('tbody').innerHTML=html;
+  ui.flash=null;
+  requestAnimationFrame(function(){document.querySelectorAll('#tbody textarea.grow').forEach(grow);});
+  var visIds=vis.map(function(x){return x.r.id;});
+  ui.sel.forEach(function(id){if(!rowById(id))ui.sel.delete(id);});
+  var ca=$('checkAll'),selVis=visIds.filter(function(id){return ui.sel.has(id);});
+  ca.checked=visIds.length>0&&selVis.length===visIds.length;
+  ca.indeterminate=selVis.length>0&&selVis.length<visIds.length;
+  ca.disabled=RO()||!visIds.length;
+  renderBulk();renderBlocks(ds);syncStats(ds,vis);
+  if(ui.pendingFocus){var f=ui.pendingFocus;ui.pendingFocus=null;
+    var el=document.querySelector('#tbody tr[data-id="'+f.id+'"] [data-field="'+f.field+'"]')||document.querySelector('#tbody tr[data-id="'+f.id+'"] .resp-cell');
+    if(el){el.focus();if(el.select)el.select();}}
+}
+function grow(t){t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';}
+function renderBlocks(ds){
+  var b=state.settings.blocks,M=MONTHS[state.activeMonth];
+  var il=$('infoLine');il.style.display=b.info?'block':'none';
+  if(b.info){
+    var weeks=new Set(ds.filter(function(x){return x.week;}).map(function(x){return x.week;})).size;
+    var mStart=M.year+'-'+pad(state.activeMonth)+'-01',mEnd=M.year+'-'+pad(state.activeMonth)+'-'+pad(dim(state.activeMonth,M.year));
+    var vac=state.breaks.filter(function(p){return p.from<=mEnd&&p.to>=mStart;});
+    il.textContent=M.name+' '+M.year+' · '+rows().length+' мероприятий · '+weeks+' недель · порядок: точные даты → диапазоны'
+      +(vac.length?' · '+vac.map(function(p){return p.name+' '+fmtIsoRu(p.from)+(p.to!==p.from?'–'+fmtIsoRu(p.to):'');}).join(' · '):'');
+  }
+  var ls=$('legendStrip');ls.style.display=b.legend?'flex':'none';
+  if(b.legend){var usage={};ds.forEach(function(x){x.r.resp.forEach(function(id){usage[id]=(usage[id]||0)+1;});});
+    var used=state.directory.filter(function(p){return usage[p.id];}).sort(function(a,b2){return usage[b2.id]-usage[a.id];});
+    ls.innerHTML='<span class="lt">ЛЕГЕНДА · ЦВЕТ = ОТВЕТСТВЕННЫЙ</span>'+used.map(function(p){
+      return '<button class="lg-chip" data-action="legend-person" data-id="'+p.id+'" title="Фильтр: '+esc(p.name)+'"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name)+'<span class="n">'+pad(usage[p.id])+'</span></button>';}).join('');}
+  var sb=$('summaryBlock');sb.style.display=b.summary?'flex':'none';
+  if(b.summary){
+    var groups=[];var rec=ds.filter(function(x){return x.d.type==='recurring';});
+    if(rec.length)groups.push({t:'Еженедельно',items:rec});
+    var wks=[...new Set(ds.filter(function(x){return x.week;}).map(function(x){return x.week;}))].sort(function(a,b2){return a-b2;});
+    wks.forEach(function(w){var r=weekRange(w);
+      groups.push({t:w+' неделя ('+pad(r.s)+'–'+pad(r.e)+'.'+pad(state.activeMonth)+')',items:ds.filter(function(x){return x.week===w&&x.d.type!=='recurring';}).sort(cmpDate)});});
+    sb.innerHTML='<span class="st">СВОДНЫЙ СПИСОК · ТОЧНЫЕ ДАТЫ, ЗАТЕМ ДИАПАЗОНЫ</span>'+groups.map(function(g){
+      return '<div class="sr"><b>'+esc(g.t)+'</b>'+g.items.map(function(x){return esc(x.r.title||'—');}).join(' · ')+'</div>';}).join('');}
+  $('planCaption').textContent='Календарный план работы — '+M.name;
+  $('planSub').textContent='2026/2027 учебный год · '+rows().length+' мероприятий';
+  $('printTitle').innerHTML='Календарный план работы<br>'+M.name+' — 2026/2027 учебный год';
+}
+function syncStats(ds,vis){
+  ds=ds||derive();vis=vis||sortDerived(ds).filter(matchFilters);
+  $('statsShown').textContent='Показано '+vis.length+' из '+rows().length;
+  $('statsReady').textContent='Готовы к публикации: '+readyCount(ds)+' из '+rows().length;
+  var problems=ds.filter(function(x){return x.errors.length||x.warns.length;}).length;
+  var chip=$('issuesChip');
+  if(problems){chip.className='chip'+(ui.issuesOnly?' on':'');chip.innerHTML=ic('alert','width:13px;height:13px')+'Проблемы: '+problems;chip.disabled=false;}
+  else{chip.className='chip';chip.innerHTML=ic('check','width:13px;height:13px')+'Форматы в порядке';chip.disabled=true;ui.issuesOnly=false;}
+}
+function renderBulk(){$('bulkCount').textContent=ui.sel.size;$('bulkBar').classList.toggle('show',ui.sel.size>0&&!RO());}
+
+function syncToolbar(){
+  var pf=$('personFilter'),vf=$('venueFilter');
+  function opt(p){return '<option value="'+p.id+'"'+(ui.person===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}
+  var persons=state.directory.filter(function(p){return p.kind==='person';}),groups=state.directory.filter(function(p){return p.kind==='group';});
+  pf.innerHTML='<option value="">Все ответственные</option><optgroup label="Сотрудники">'+persons.map(opt).join('')+'</optgroup><optgroup label="Группы">'+groups.map(opt).join('')+'</optgroup>';
+  if(![].some.call(pf.options,function(o){return o.value===ui.person;}))ui.person='';
+  pf.value=ui.person;
+  var free=[...new Set(rows().map(function(r){return r.venue;}).filter(function(v){return v&&!state.venues.some(function(x){return x.name===v;});}))];
+  vf.innerHTML='<option value="">Все места</option>'+state.venues.map(function(v){return '<option value="'+esc(v.name)+'"'+(ui.venue===v.name?' selected':'')+'>'+esc(v.name)+'</option>';}).join('')
+    +(free.length?'<optgroup label="Свободный ввод">'+free.map(function(v){return '<option value="'+esc(v)+'"'+(ui.venue===v?' selected':'')+'>'+esc(v)+'</option>';}).join('')+'</optgroup>':'');
+  if(![].some.call(vf.options,function(o){return o.value===ui.venue;}))ui.venue='';
+  vf.value=ui.venue;
+  $('sortSelect').value=ui.sort;$('searchInput').value=ui.q;
+}
+function renderViews(){
+  $('viewsChips').innerHTML=state.views.map(function(v){
+    return '<button class="chip'+(ui.activeView===v.id?' on':'')+'" data-action="view-apply" data-id="'+v.id+'" title="'+esc(v.name)+' · '+MONTHS[v.month].name+'">'+esc(v.name)+'<span class="cnt">'+MONTHS[v.month].short+'</span><span class="x" data-action="view-del" data-id="'+v.id+'" title="Удалить вид">×</span></button>';}).join('');
+}
+function renderActivity(){
+  var a=state.activity;
+  $('activityRow').innerHTML='<span class="albl">НЕДАВНИЕ:</span>'+a.slice(0,4).map(function(x){
+    return '<span class="achip"><span class="dot"></span>'+esc(x.text)+'<time data-rel="'+x.ts+'">'+rel(x.ts)+'</time></span>';}).join('')
+    +(a.length>4?'<button class="chip" data-action="log-toggle">'+(ui.logOpen?'Свернуть журнал':'Журнал · '+a.length)+'</button>':'');
+  var lf=$('logFull');lf.style.display=ui.logOpen?'flex':'none';
+  lf.innerHTML=a.map(function(x){return '<div class="lr"><time>'+new Date(x.ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</time><span>'+esc(x.text)+'</span></div>';}).join('');
+}
+
+function renderPanel(){
+  var st=state.settings,ro=RO();
+  var ps=$('paletteSelect');
+  ps.innerHTML=MORDER.map(function(m){return '<option value="'+m+'">'+PAL_META[m]+'</option>';}).join('')+'<option value="custom" disabled>Своя палитра</option>';
+  ps.value=st.palette==='custom'?'custom':String(st.palette);
+  ps.disabled=ro;
+  $('paletteAuto').checked=st.paletteAuto;$('paletteAuto').disabled=ro;
+  $('palPreview').innerHTML=['headLight','headDark','study','weekend','breaks','marker'].map(function(k){
+    return '<span style="background:'+st.colors[k]+'" title="'+k+'"></span>';}).join('');
+  document.querySelectorAll('[data-color-key]').forEach(function(i){i.value=st.colors[i.dataset.colorKey];i.disabled=ro;});
+  document.querySelectorAll('[data-geo-key]').forEach(function(i){var k=i.dataset.geoKey;i.value=st.geo[k];i.disabled=ro;
+    $('val-'+k).textContent=st.geo[k];});
+  document.querySelectorAll('[data-block-key]').forEach(function(i){i.checked=st.blocks[i.dataset.blockKey];i.disabled=ro;});
+  renderSample();
+}
+function renderSample(){
+  var st=state.settings,p1=state.directory[0],p2=state.directory[3];
+  var rowsHtml='';
+  [0,1,2].forEach(function(i){
+    var p=i===1?p2:p1;
+    var fake={r:{resp:p?[p.id]:[]},brk:null,we:false};
+    var bg=rowTone(fake,i);
+    var ec=edgeColor(fake);
+    var edge=st.blocks.edge&&ec?'box-shadow:inset 4px 0 0 '+ec+';':'';
+    rowsHtml+='<div class="srow" style="background:'+bg+';'+edge+'"><span class="dt">0'+(i+1)+'.12.2026</span><span style="flex:1">'+(i===2?'диапазон 01–04.12':'мероприятие дня')+'</span>'
+      +(p?'<span class="rchip" style="background:'+tintA(p.color,.14)+';border-color:'+tintA(p.color,.5)+'"><span class="dot" style="background:'+p.color+'"></span>'+esc(p.name.split(' ')[0])+'</span>':'')+'</div>';
+  });
+  $('sampleRow').innerHTML=rowsHtml+'<div class="cap">ПАСТЕЛЬ · СВЕТЛОТА '+st.geo.rowLight+' · РАЗБРОС ±'+st.geo.rowSpread+'</div>';
+}
+
+function renderPeople(){
+  var usage={};MORDER.forEach(function(m){state.plans[m].forEach(function(r){r.resp.forEach(function(id){usage[id]=(usage[id]||0)+1;});});});
+  var ro=RO()?' disabled':'';
+  $('peopleGrid').innerHTML=state.directory.map(function(p){
+    return '<div class="pcard" data-pcard="'+p.id+'" style="border-left-color:'+p.color+'">'
+    +'<button class="ibtn danger del edit-only" data-action="person-del" data-id="'+p.id+'" title="Удалить из справочника">'+ic('trash','width:14px;height:14px')+'</button>'
+    +'<div class="top"><span class="swatch" style="background:'+p.color+'" title="Изменить цвет"><input type="color" value="'+p.color+'" data-person-color="'+p.id+'"'+ro+' aria-label="Цвет: '+esc(p.name)+'"></span>'
+    +'<div><div class="kind">'+(p.kind==='group'?'группа':'сотрудник')+'</div></div><span class="usage">'+(usage[p.id]||0)+' строк</span></div>'
+    +'<input class="pf" data-person-field="name" data-id="'+p.id+'" value="'+esc(p.name)+'"'+ro+' aria-label="Имя">'
+    +'<input class="pf role" data-person-field="role" data-id="'+p.id+'" value="'+esc(p.role)+'" placeholder="должность / роль"'+ro+' aria-label="Роль">'
+    +'<div class="presets edit-only">'+PALETTE.map(function(c){return '<button data-action="person-preset" data-id="'+p.id+'" data-color="'+c+'" class="'+(p.color.toLowerCase()===c?'on':'')+'" style="background:'+c+'" title="'+c+'"></button>';}).join('')+'</div></div>';
+  }).join('')
+  +'<div class="addcard edit-only"><h4>'+ic('plus')+'Новый ответственный</h4>'
+  +'<input class="inp" id="personAddName" placeholder="Фамилия И.О. или название группы">'
+  +'<input class="inp" id="personAddRole" placeholder="Должность / роль (необязательно)">'
+  +'<select class="inp" id="personAddKind"><option value="person">Сотрудник</option><option value="group">Группа</option></select>'
+  +'<button class="btn primary" data-action="person-add" style="justify-content:center">'+ic('plus')+'Добавить в список</button></div>';
+}
+function renderVenues(){
+  var usage={};MORDER.forEach(function(m){state.plans[m].forEach(function(r){if(r.venue)usage[r.venue]=(usage[r.venue]||0)+1;});});
+  var ro=RO()?' disabled':'';
+  $('venuesList').innerHTML=state.venues.map(function(v){
+    var icon=/онлайн/i.test(v.name)?'globe':(/все здания|дошкольн/i.test(v.name)?'home':'pin');
+    return '<div class="vrow">'+ic(icon)+'<input data-venue-field data-id="'+v.id+'" value="'+esc(v.name)+'"'+ro+' aria-label="Название места"><span class="usage">'+(usage[v.name]||0)+' строк</span>'
+    +'<button class="ibtn danger edit-only" data-action="venue-del" data-id="'+v.id+'" title="Убрать из справочника">'+ic('trash','width:14px;height:14px')+'</button></div>';
+  }).join('')||'<div class="empty"><h3>Справочник пуст</h3><p>Добавьте места справа.</p></div>';
+  var presets=['Библиотека','Кабинет информатики','Стадион','Актовый зал «На Мытной»'];
+  $('venuePresets').innerHTML=presets.filter(function(n){return !state.venues.some(function(v){return v.name.toLowerCase()===n.toLowerCase();});})
+    .map(function(n){return '<button class="chip edit-only" data-action="venue-preset" data-name="'+esc(n)+'">'+ic('plus','width:12px;height:12px')+esc(n)+'</button>';}).join('')||'<span style="font-size:12px;color:var(--mut)">Все быстрые места уже добавлены ✓</span>';
+  $('venueAddInput').disabled=RO();
+}
+function renderBreaks(){
+  var ro=RO()?' disabled':'';
+  $('breakName').disabled=RO();$('breakFrom').disabled=RO();$('breakTo').disabled=RO();
+  var list=state.breaks.slice().sort(function(a,b){return a.from<b.from?-1:1;});
+  $('breaksList').innerHTML=list.map(function(p){
+    var one=p.from===p.to,days=Math.round((new Date(p.to)-new Date(p.from))/864e5)+1;
+    return '<div class="brk-row"><span class="bdot"></span><span class="bn">'+esc(p.name)+'</span>'
+    +'<span class="pill '+(one?'hol':'vac')+'">'+(one?'★ праздник':'❄ каникулы · '+days+' дн.')+'</span>'
+    +'<span class="bd">'+fmtIsoRu(p.from)+(one?'':' – '+fmtIsoRu(p.to))+'</span>'
+    +'<button class="ibtn danger edit-only" data-action="break-del" data-id="'+p.id+'" title="Удалить период">'+ic('trash','width:14px;height:14px')+'</button></div>';
+  }).join('')||'<div class="empty"><h3>Периодов пока нет</h3><p>Добавьте каникулы или праздник слева — они подсветятся в календаре дат.</p></div>';
+}
+
+function exportRows(){
+  var ds=derive().slice().sort(cmpDate);
+  return state.settings.exp.skip?ds.filter(function(x){return !x.errors.length;}):ds;
+}
+function buildFragment(){
+  var st=state.settings,ex=st.exp,b=st.blocks,M=MONTHS[state.activeMonth];
+  var useC=ex.colors;
+  var C=useC?st.colors:{headLight:'#eeeeee',headDark:'#dddddd',study:'#ffffff',weekend:'#f5f5f5',breaks:'#e8c9c9',marker:'#555555',legendBg:'#ffffff'};
+  var classic=ex.style==='classic';
+  var font=classic?"font-family:'Times New Roman',Times,serif;font-size:"+st.geo.font+"px;line-height:1.35;":"font-family:Arial,Helvetica,sans-serif;font-size:"+st.geo.font+"px;line-height:1.45;";
+  var bd=classic?'1px solid #111':'1px solid #c9d6ee';
+  var rad=classic?'0':st.geo.radius+'px';
+  var padC=classic?'8px 10px':Math.round(st.geo.cellH*0.22)+'px 10px';
+  var cell='border:'+bd+';padding:'+padC+';vertical-align:top;';
+  var sepStyle='border:'+bd+';background:'+C.headDark+';color:'+ink(C.headDark)+';padding:7px 10px;text-align:center;font-weight:bold;'+(classic?'':'border-radius:'+rad+';');
+  var list=exportRows(),L=[];
+  L.push('<!-- Календарный план работы · '+M.name+' · 2026/2027 · пастель календаря, светлота '+st.geo.rowLight+'±'+st.geo.rowSpread+' · порядок: точные даты, затем диапазоны · сформировано '+new Date().toLocaleDateString('ru-RU')+' -->');
+  var tblStyle='width:100%;background:#fff;color:#101828;'+font+(classic?'border-collapse:collapse;':'border-collapse:separate;border-spacing:0 '+st.geo.gap+'px;');
+  L.push('<table style="'+tblStyle+'">');
+  L.push('<tbody>');
+  L.push('<tr><td colspan="5" style="border:'+bd+';background:'+C.headLight+';padding:10px;text-align:center;font-weight:bold;font-size:'+(classic?17:16)+'px;'+(classic?'':'border-radius:'+rad+';')+'">Календарный план работы<br>'+M.name+' — 2026/2027 учебный год</td></tr>');
+  if(b.info){var weeks=new Set(list.filter(function(x){return x.week;}).map(function(x){return x.week;})).size;
+    L.push('<tr><td colspan="5" style="border:'+bd+';background:'+C.study+';padding:6px 10px;text-align:center;font-size:12px;color:#445;">Всего мероприятий: '+list.length+' · недель: '+weeks+' · порядок: точные даты → диапазоны с этой даты</td></tr>');}
+  var heads=['Дата','Время','Мероприятие','Место проведения','Ответственные'],w=['14%','9%','33%','20%','24%'];
+  L.push('<tr>'+heads.map(function(h,i){return '<td style="border:'+bd+';background:'+C.headLight+';padding:8px 10px;text-align:center;font-weight:bold;width:'+w[i]+';'+(classic?'':'border-radius:'+rad+';')+'">'+h+'</td>';}).join('')+'</tr>');
+  var lastSep=null;
+  list.forEach(function(x,idx){
+    if(b.weeks){
+      var sep=null;
+      if(x.d.type==='recurring')sep={k:'rec',label:'Еженедельные мероприятия'};
+      else if(x.week){var r=weekRange(x.week);sep={k:'w'+x.week,label:x.week+' неделя ('+pad(r.s)+'–'+pad(r.e)+'.'+pad(state.activeMonth)+'.'+M.year+')'};}
+      if(sep&&sep.k!==lastSep){L.push('<tr><td colspan="5" style="'+sepStyle+'">'+sep.label+'</td></tr>');lastSep=sep.k;}
+    }
+    var r=x.r;
+    var bg=useC?rowTone(x,idx):(x.we?'#f5f5f5':'#ffffff');
+    var ec=useC?edgeColor(x):null;
+    var edge=(useC&&b.edge&&ec)?'border-left:4px solid '+ec+';':'';
+    var names=r.resp.map(function(id){var p=person(id);return p?esc(p.name):'';}).filter(Boolean).join('<br>');
+    var title=esc(normTitle(r.title)).replace(/\n/g,'<br>');
+    if(b.markers&&x.brk)title='<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+C.marker+';margin-right:6px;" title="'+esc(x.brk.name)+'"></span>'+title;
+    var dLabel=esc(x.d.label||r.date);
+    if(b.bold)dLabel=dLabel.replace(/^(\d{2}(?:–\d{2})?)/,'<b>$1</b>');
+    var rc=classic?'':'border-radius:'+rad+';';
+    L.push('<tr style="background:'+bg+';">'
+      +'<td style="'+cell+edge+'white-space:nowrap;'+rc+'">'+dLabel+(x.brk?'<br><span style="font-size:10px;color:#7a2e2e;">'+(x.brk.from===x.brk.to?'★ ':'❄ ')+esc(x.brk.name)+'</span>':'')+'</td>'
+      +'<td style="'+cell+'text-align:center;white-space:nowrap;'+rc+'">'+esc(x.t.ok?x.t.label:r.time)+'</td>'
+      +'<td style="'+cell+rc+'">'+title+'</td>'
+      +'<td style="'+cell+rc+'">'+esc(r.venue)+'</td>'
+      +'<td style="'+cell+rc+'">'+names+'</td></tr>');
+  });
+  if(!list.length)L.push('<tr><td colspan="5" style="'+cell+'text-align:center;color:#667;">Нет строк, готовых к публикации</td></tr>');
+  L.push('</tbody></table>');
+  if(b.legend){
+    var usage={};list.forEach(function(x){x.r.resp.forEach(function(id){usage[id]=(usage[id]||0)+1;});});
+    var used=state.directory.filter(function(p){return usage[p.id];});
+    if(used.length){
+      L.push('<div style="background:'+C.legendBg+';border:'+bd+';padding:8px 10px;margin-top:8px;'+font+'font-size:12px;'+(classic?'':'border-radius:'+rad+';')+'"><b>Легенда:</b> '
+        +used.map(function(p){return '<span style="display:inline-block;white-space:nowrap;margin:2px 10px 2px 0;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+p.color+';margin-right:5px;"></span>'+esc(p.name)+' ('+usage[p.id]+')</span>';}).join('')+'</div>');
+    }
+  }
+  if(b.summary){
+    var groups=[];var rec=list.filter(function(x){return x.d.type==='recurring';});
+    if(rec.length)groups.push({t:'Еженедельно',items:rec});
+    var wks=[...new Set(list.filter(function(x){return x.week;}).map(function(x){return x.week;}))].sort(function(a,b2){return a-b2;});
+    wks.forEach(function(w2){var r2=weekRange(w2);groups.push({t:w2+' неделя ('+pad(r2.s)+'–'+pad(r2.e)+'.'+pad(state.activeMonth)+')',items:list.filter(function(x){return x.week===w2&&x.d.type!=='recurring';})});});
+    if(groups.length){
+      L.push('<div style="border:'+bd+';padding:10px 12px;margin-top:8px;'+font+'font-size:12.5px;'+(classic?'':'border-radius:'+rad+';')+'"><b>Сводный список</b><br>'
+        +groups.map(function(g){return '<div style="margin-top:5px;"><b>'+esc(g.t)+':</b> '+g.items.map(function(x){return esc(x.r.title);}).join(' · ')+'</div>';}).join('')+'</div>');
+    }
+  }
+  if(ex.signature)L.push('<div style="font-size:11px;color:#667;text-align:right;margin-top:6px;'+font+'">Сформировано в конструкторе «План работы школы» · '+new Date().toLocaleDateString('ru-RU')+'</div>');
+  return L.join('\n');
+}
+function buildFullDoc(frag){
+  var M=MONTHS[state.activeMonth];
+  return '<!DOCTYPE html>\n<html lang="ru">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Календарный план работы — '+M.name+' · 2026/2027</title>\n<style>\nbody{margin:0;padding:24px 16px;background:#fff;}\n.wrap{max-width:1140px;margin:0 auto;}\n*{scrollbar-width:thin;scrollbar-color:#5b8def #e6eefc}\n::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#e6eefc}\n::-webkit-scrollbar-thumb{background:#2f6fed;border-radius:8px;border:2px solid #e6eefc}\n@media(max-width:760px){body{padding:12px 8px;}.wrap{overflow-x:auto;}table{min-width:720px;}}\n</style>\n</head>\n<body>\n<div class="wrap">\n'+frag+'\n</div>\n</body>\n</html>';
+}
+var expT=null;
+function scheduleExport(){clearTimeout(expT);expT=setTimeout(renderExport,220);}
+function renderExport(){
+  var ex=state.settings.exp;
+  $('expColors').checked=ex.colors;$('expSkip').checked=ex.skip;$('expSignature').checked=ex.signature;
+  document.querySelectorAll('input[name="expStyle"]').forEach(function(r){r.checked=r.value===ex.style;});
+  $('styleCardClassic').classList.toggle('on',ex.style==='classic');
+  $('styleCardModern').classList.toggle('on',ex.style==='modern');
+  var frag=buildFragment();
+  $('exportCode').value=frag;
+  $('codeCount').textContent=frag.length.toLocaleString('ru-RU')+' символов';
+  $('previewFrame').srcdoc=buildFullDoc(frag);
+  var ds=derive(),list=exportRows();
+  var weeks=new Set(list.filter(function(x){return x.week;}).map(function(x){return x.week;})).size;
+  $('exportMeta').textContent='В код попадёт: '+list.length+' строк · '+weeks+' недель · порядок: точные даты → диапазоны · '+MONTHS[state.activeMonth].name.toLowerCase()+' целиком';
+  var dErr=ds.filter(function(x){return x.d.type==='invalid'||x.d.type==='empty';}).length;
+  var tErr=ds.filter(function(x){return !x.t.ok;}).length;
+  var noResp=ds.filter(function(x){return !x.r.resp.length;}).length;
+  var noTitle=ds.filter(function(x){return x.r.title.trim().length<3;}).length;
+  var dups=ds.filter(function(x){return x.warns.some(function(w){return w.indexOf('дубль')>=0;});}).length;
+  var items=[
+    {n:dErr,ok:'Даты распознаны у всех строк',bad:'Нераспознанные даты'},
+    {n:tErr,ok:'Время в формате Ч:ММ',bad:'Ошибки формата времени'},
+    {n:noResp,ok:'Ответственный назначен везде',bad:'Строки без ответственного'},
+    {n:noTitle,ok:'Названия мероприятий заполнены',bad:'Пустые названия'},
+    {n:dups,ok:'Дубли не найдены',bad:'Похожие на дубли строки'}
+  ];
+  $('checklist').innerHTML=items.map(function(i){return i.n
+    ?'<div class="ci bad">'+ic('alert','width:14px;height:14px')+' '+i.bad+': '+i.n+'<button class="btn sm" data-action="goto-issues">Показать</button></div>'
+    :'<div class="ci ok">'+ic('check','width:14px;height:14px')+' '+i.ok+'</div>';}).join('');
+}
+
+function renderAll(){
+  if(state.settings.paletteAuto&&state.settings.palette!==state.activeMonth){
+    state.settings.palette=state.activeMonth;
+    state.settings.colors=clone(PALETTES[state.activeMonth]);
+  }
+  document.body.classList.toggle('readonly',RO());
+  $('accessLbl').textContent=RO()?'Доступ: просмотр':'Доступ: редактор';
+  $('accessBtn').classList.toggle('ro',RO());
+  $('accessBtn').querySelector('use').setAttribute('href',RO()?'#i-eye':'#i-lock');
+  applyVars();renderMast();syncToolbar();renderViews();renderTable();renderPanel();renderPeople();renderVenues();renderBreaks();renderActivity();renderExport();
+  if(ui.drawerId)fillDrawer(ui.drawerId,true);
+  persist();
+}
+
+var FIELDS=['date','time','title','venue'];
+function nextField(f){var i=FIELDS.indexOf(f);return i<0||i===FIELDS.length-1?'resp':FIELDS[i+1];}
+function commitCell(input){
+  var tr=input.closest('tr');if(!tr)return;
+  var id=tr.dataset.id,r=rowById(id);if(!r)return;
+  var field=input.dataset.field,val=input.value,out=val,fixMsg=null,c=ctx();
+  if(field==='date'){var p=parseDate(val,c.m,c.y);
+    if(p.type==='invalid'||p.type==='empty')out=val.trim();
+    else{out=p.label;if(val.trim()!==out&&r.date!==out)fixMsg='Дата → '+out;}}
+  else if(field==='time'){var pt=parseTime(val);out=pt.ok?pt.label:val.trim();
+    if(pt.ok&&val.trim()!==out&&r.time!==out)fixMsg='Время → '+(out||'—');}
+  else if(field==='title'){out=normTitle(val);if(val.trim()!==out&&r.title!==out&&out.length>=3)fixMsg='Название приведено к единому виду';}
+  else if(field==='venue'){out=normVenue(val);
+    var hit=state.venues.find(function(v){return v.name.toLowerCase()===out.toLowerCase();});
+    if(hit&&hit.name!==out){out=hit.name;fixMsg='Место → '+out;}
+    else if(val.trim()!==out&&r.venue!==out)fixMsg='Место приведено к единому виду';}
+  var enterNext=input._enterNext;input._enterNext=false;
+  if(out===r[field]){if(enterNext)focusNext(id,field);return;}
+  r[field]=out;r.updated=Date.now();
+  if(fixMsg){toast(fixMsg,'fix',{sub:'единый формат применён автоматически'});log('Автоформат: '+fixMsg);}
+  if(enterNext)ui.pendingFocus={id:id,field:nextField(field)};
+  renderAll();
+}
+function focusNext(id,field){var nf=nextField(field);
+  var el=document.querySelector('#tbody tr[data-id="'+id+'"] [data-field="'+nf+'"]')||document.querySelector('#tbody tr[data-id="'+id+'"] .resp-cell');
+  if(el){el.focus();if(el.select)el.select();}}
+
+var FL=$('floatLayer'),floatState=null;
+function closeFloat(){FL.classList.remove('open');FL.innerHTML='';floatState=null;}
+function placeFloat(anchor,w){
+  w=Math.max(220,Math.min(w,innerWidth-16));
+  FL.style.width=w+'px';FL.classList.add('open');
+  var r=anchor.getBoundingClientRect(),h=Math.min(FL.scrollHeight||380,460);
+  var left=Math.min(Math.max(8,r.left),innerWidth-w-8);
+  var top=r.bottom+6;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-6);
+  FL.style.left=left+'px';FL.style.top=top+'px';
+}
+function tipW(){return state.settings.geo.tipW;}
+function openDate(anchor,ctxType,id){
+  if(floatState&&floatState.type==='date'&&floatState.ctx===ctxType&&floatState.id===id){closeFloat();return;}
+  var c=ctx();
+  floatState={type:'date',ctx:ctxType,id:id,pickM:c.m,pickY:c.y,mode:'day',pending:null};
+  buildDatePop();placeFloat(anchor.closest('.cell-in')||anchor,Math.max(tipW(),252));
+}
+function currentDateVal(){
+  if(floatState.ctx==='row'){var r=rowById(floatState.id);return r?r.date:'';}
+  return ui.draft?ui.draft.date:'';
+}
+function buildDatePop(){
+  var fs=floatState,c=state.settings.colors,M=fs.pickM,Y=fs.pickY;
+  var off=(new Date(Y,M-1,1).getDay()+6)%7,todayIso=dateToIso(new Date());
+  var val=parseDate(currentDateVal(),ctx().m,ctx().y);
+  var selA=null,selB=null;
+  if(val.type==='date')selA=selB=dateToIso(val.start);
+  if(val.type==='range'){selA=dateToIso(val.start);selB=dateToIso(val.end);}
+  var cells='';
+  ['пн','вт','ср','чт','пт','сб','вс'].forEach(function(w,i){cells+='<span class="cal-wd'+(i>4?' we':'')+'">'+w+'</span>';});
+  for(var i=0;i<42;i++){
+    var dn=i-off+1,d=new Date(Y,M-1,dn),iso=dateToIso(d);
+    var other=dn<1||dn>dim(M,Y),we=d.getDay()===0||d.getDay()===6;
+    var brk=state.breaks.find(function(p){return iso>=p.from&&iso<=p.to;});
+    var bg=brk?mixOver(c.breaks,c.study,.5):(we?c.weekend:c.study);
+    var cls='cal-day'+(other?' other':'')+((iso===selA||iso===selB||(selA&&selB&&iso>selA&&iso<selB))?' sel':'')+(iso===todayIso?' today':'')+(fs.pending===iso?' pend':'');
+    cells+='<button class="'+cls+'" style="background:'+bg+'" data-action="cal-day" data-iso="'+iso+'" title="'+esc(brk?brk.name:isoToRu(iso))+'">'+d.getDate()+'</button>';
+  }
+  var repOpts=REPEATS.map(function(r){return '<option value="'+r[0]+'">'+r[1]+'</option>';}).join('');
+  FL.innerHTML='<div class="pop-head">'+ic('cal','width:13px;height:13px')+'ДАТА · ВЫБОР<button class="ibtn" data-action="pop-close">'+ic('x','width:13px;height:13px')+'</button></div>'
+  +'<div class="cal"><div class="cal-head"><button class="cal-nav" data-action="cal-nav" data-dir="-1" title="Предыдущий месяц">'+ic('chev-l','width:13px;height:13px')+'</button><b>'+cap(NOM[M-1])+' '+Y+'</b><button class="cal-nav" data-action="cal-nav" data-dir="1" title="Следующий месяц">'+ic('chev-r','width:13px;height:13px')+'</button></div>'
+  +'<div class="cal-mode"><button class="chip'+(fs.mode==='day'?' on':'')+'" data-action="cal-mode" data-mode="day">День</button><button class="chip'+(fs.mode==='range'?' on':'')+'" data-action="cal-mode" data-mode="range">Диапазон</button>'+(fs.mode==='range'?'<span style="font-size:10.5px;color:var(--mut);align-self:center">'+(fs.pending?'теперь конец':'выберите начало')+'</span>':'')+'</div>'
+  +'<div class="cal-grid">'+cells+'</div>'
+  +'<div class="cal-quick"><button class="chip" data-action="cal-quick" data-q="today">Сегодня</button><button class="chip" data-action="cal-quick" data-q="month">Весь месяц</button></div>'
+  +'<div class="cal-rep"><select class="inp" id="calRepeat">'+repOpts+'</select></div>'
+  +'<div class="cal-note">Можно ввести вручную: <b>1.12</b> · <b>01–04.12</b> · <b>1 декабря</b> — формат поправится сам. ❄ каникулы, розовые — выходные.</div></div>';
+}
+function applyDateVal(label){
+  var fs=floatState;if(!fs)return;
+  if(fs.ctx==='row'){var r=rowById(fs.id);if(r){r.date=label;r.updated=Date.now();}closeFloat();renderAll();}
+  else if(ui.draft){ui.draft.date=label;$('dDate').value=label;closeFloat();drawerHints();drawerIssues();}
+}
+function openTime(anchor,ctxType,id){
+  if(floatState&&floatState.type==='time'&&floatState.ctx===ctxType&&floatState.id===id){closeFloat();return;}
+  floatState={type:'time',ctx:ctxType,id:id};
+  var opts=TIMES.map(function(t){return '<option>'+t+'</option>';}).join('');
+  FL.innerHTML='<div class="pop-head">'+ic('clock','width:13px;height:13px')+'ВРЕМЯ · ВЫБОР<button class="ibtn" data-action="pop-close">'+ic('x','width:13px;height:13px')+'</button></div>'
+  +'<div class="tgrid">'+TIMES.map(function(t){return '<button class="tchip" data-action="time-pick" data-t="'+t+'">'+t+'</button>';}).join('')+'<button class="tchip none" data-action="time-pick" data-t="">Без времени</button></div>'
+  +'<div class="trange"><span>с</span><select class="inp" id="timeFrom">'+opts+'</select><span>по</span><select class="inp" id="timeTo">'+opts+'</select><button class="btn sm primary" data-action="time-range">OK</button></div>'
+  +'<div class="pop-note">Диапазон можно и вручную: 14.30-16.00 → 14:30–16:00.</div>';
+  placeFloat(anchor.closest('.cell-in')||anchor,Math.max(tipW(),252));
+  $('timeFrom').value='14:30';$('timeTo').value='16:00';
+}
+function applyTimeVal(label){
+  var fs=floatState;if(!fs)return;
+  if(fs.ctx==='row'){var r=rowById(fs.id);if(r){r.time=label;r.updated=Date.now();}closeFloat();renderAll();}
+  else if(ui.draft){ui.draft.time=label;$('dTime').value=label;closeFloat();drawerHints();drawerIssues();}
+}
+function openCombo(anchor,input){
+  var ctxType=input.dataset.ctx,id=ctxType==='row'?input.closest('tr').dataset.id:null;
+  if(floatState&&floatState.type==='combo'&&floatState.input===input){closeFloat();return;}
+  floatState={type:'combo',ctx:ctxType,id:id,input:input,q:input.value,hl:-1};
+  buildComboPop();placeFloat(anchor.closest('.cell-in')||anchor,tipW());
+}
+function comboItems(){var q=(floatState.q||'').trim().toLowerCase();
+  return state.venues.filter(function(v){return !q||v.name.toLowerCase().indexOf(q)>=0;});}
+function buildComboPop(){
+  var fs=floatState,items=comboItems();
+  var usage={};MORDER.forEach(function(m){state.plans[m].forEach(function(r){if(r.venue)usage[r.venue]=(usage[r.venue]||0)+1;});});
+  var q=(fs.q||'').trim();
+  var exact=state.venues.some(function(v){return v.name.toLowerCase()===q.toLowerCase();});
+  FL.innerHTML='<div class="pop-head">'+ic('pin','width:13px;height:13px')+'МЕСТА · СПРАВОЧНИК<button class="ibtn" data-action="pop-close">'+ic('x','width:13px;height:13px')+'</button></div>'
+  +'<div class="pop-list" id="popList">'
+  +(items.map(function(v,i){return '<div class="pop-item'+(i===fs.hl?' hl':'')+'" data-action="combo-pick" data-name="'+esc(v.name)+'">'+ic(/онлайн/i.test(v.name)?'globe':'pin','width:14px;height:14px;color:var(--blue-deep)')+'<span class="nm">'+esc(v.name)+'</span><span class="use">'+(usage[v.name]||0)+'</span></div>';}).join('')||'<div class="pop-note" style="padding:12px">В справочнике нет совпадений — свободный ввод сохранится как есть.</div>')
+  +(q&&!exact?'<div class="pop-item addnew" data-action="combo-add" data-name="'+esc(normVenue(q))+'">'+ic('plus','width:14px;height:14px')+'Добавить «'+esc(normVenue(q))+'» в справочник</div>':'')
+  +'</div><div class="pop-note">Свободный ввод сохраняется: можно просто вписать своё место.</div>';
+}
+function applyCombo(name,addNew){
+  var fs=floatState;if(!fs)return;
+  if(addNew&&!state.venues.some(function(v){return v.name.toLowerCase()===name.toLowerCase();})){
+    state.venues.push({id:uid(),name:name});log('Место добавлено: '+name);toast('Место добавлено в справочник: '+name,'ok');}
+  if(fs.ctx==='row'){var r=rowById(fs.id);if(r){r.venue=name;r.updated=Date.now();}closeFloat();renderAll();}
+  else{$('dVenue').value=name;if(ui.draft)ui.draft.venue=name;closeFloat();drawerIssues();}
+}
+function openResp(anchor,ctxType,id){
+  if(floatState&&floatState.type==='resp'&&floatState.ctx===ctxType&&floatState.id===id){closeFloat();return;}
+  floatState={type:'resp',ctx:ctxType,id:id,staged:ctxType==='bulk'?new Set():null,q:''};
+  buildRespPop();placeFloat(anchor,Math.max(tipW(),290));
+  var s=$('popSearch');if(s)s.focus();
+}
+function currentRespIds(){
+  if(floatState.ctx==='row'){var r=rowById(floatState.id);return r?r.resp:[];}
+  if(floatState.ctx==='drawer')return ui.draft?ui.draft.resp:[];
+  return[];
+}
+function buildRespPop(){
+  var fs=floatState,checked=fs.ctx==='bulk'?fs.staged:new Set(currentRespIds());
+  var q=(fs.q||'').toLowerCase();
+  var list=state.directory.filter(function(p){return !q||p.name.toLowerCase().indexOf(q)>=0||p.role.toLowerCase().indexOf(q)>=0;});
+  function item(p){return '<label class="pop-item"><input type="checkbox" data-popcheck="'+p.id+'"'+(checked.has(p.id)?' checked':'')+'><span class="dot" style="background:'+p.color+'"></span><span class="nm">'+esc(p.name)+'<small>'+esc(p.role)+'</small></span></label>';}
+  var foot;
+  if(fs.ctx==='bulk'){
+    foot='<div class="pop-foot"><button class="btn sm primary" data-action="bulk-apply" data-mode="replace" style="flex:1;justify-content:center">Назначить ('+fs.staged.size+')</button><button class="btn sm" data-action="bulk-apply" data-mode="add" style="flex:1;justify-content:center">Добавить к текущим</button></div><div class="pop-note">Применится к '+ui.sel.size+' выбранным строкам.</div>';
+  }else{
+    foot='<div class="pop-foot"><input class="inp" id="popQuickName" placeholder="Новый: Фамилия И.О."><button class="btn sm primary" data-action="pop-quick-add">'+ic('plus','width:13px;height:13px')+'</button></div><div class="pop-note">Первый в списке = основной цвет строки. Новый человек попадёт в справочник.</div>';
+  }
+  FL.innerHTML='<div class="pop-head">'+ic('users','width:13px;height:13px')+'ОТВЕТСТВЕННЫЕ<button class="ibtn" data-action="pop-close">'+ic('x','width:13px;height:13px')+'</button></div>'
+  +'<div class="pop-search"><input class="inp" id="popSearch" placeholder="Поиск по справочнику…" value="'+esc(fs.q||'')+'"></div>'
+  +'<div class="pop-list" id="popList">'+(list.map(item).join('')||'<div class="pop-note" style="padding:12px">Никого не найдено</div>')+'</div>'+foot;
+}
+function openBulkVenue(anchor){
+  if(floatState&&floatState.type==='bvenue'){closeFloat();return;}
+  floatState={type:'bvenue'};
+  FL.innerHTML='<div class="pop-head">'+ic('pin','width:13px;height:13px')+'МЕСТО ДЛЯ ВЫБРАННЫХ ('+ui.sel.size+')<button class="ibtn" data-action="pop-close">'+ic('x','width:13px;height:13px')+'</button></div>'
+  +'<div class="pop-list">'+state.venues.map(function(v){return '<div class="pop-item" data-action="bulk-venue-pick" data-name="'+esc(v.name)+'">'+ic('pin','width:14px;height:14px;color:var(--blue-deep)')+'<span class="nm">'+esc(v.name)+'</span></div>';}).join('')+'</div>'
+  +'<div class="pop-foot"><input class="inp" id="bulkVenueCustom" placeholder="Свой вариант…"><button class="btn sm primary" data-action="bulk-venue-custom">OK</button></div>';
+  placeFloat(anchor,Math.max(tipW(),280));
+}
+function openViewSave(anchor){
+  if(floatState&&floatState.type==='view'){closeFloat();return;}
+  floatState={type:'view'};
+  FL.innerHTML='<div class="pop-head">'+ic('save','width:13px;height:13px')+'СОХРАНИТЬ ТЕКУЩИЙ ВИД<button class="ibtn" data-action="pop-close">'+ic('x','width:13px;height:13px')+'</button></div>'
+  +'<div class="pop-foot" style="border-top:none"><input class="inp" id="viewName" placeholder="Название вида" value="Вид '+(state.views.length+1)+'"><button class="btn sm primary" data-action="view-save-confirm">Сохранить</button></div>'
+  +'<div class="pop-note">Запоминаются: месяц, поиск, фильтры и сортировка.</div>';
+  placeFloat(anchor,280);var i=$('viewName');i.focus();i.select();
+}
+
+var lastFocus=null;
+function openDrawer(id){
+  var r=rowById(id);if(!r)return;
+  lastFocus=document.activeElement;
+  ui.drawerId=id;ui.draft={date:r.date,time:r.time,title:r.title,venue:r.venue,resp:r.resp.slice()};
+  fillDrawer(id);
+  $('drawer').classList.add('open');$('drawerScrim').classList.add('open');
+  setTimeout(function(){$('dDate').focus();},260);
+}
+function fillDrawer(id,keepDraft){
+  var r=rowById(id);if(!r){closeDrawer();return;}
+  if(!keepDraft)ui.draft={date:r.date,time:r.time,title:r.title,venue:r.venue,resp:r.resp.slice()};
+  var d=ui.draft;
+  $('dwTitle').textContent=r.title.trim()||'Новое мероприятие';
+  $('dDate').value=d.date;$('dTime').value=d.time;$('dTitle').value=d.title;$('dVenue').value=d.venue;
+  $('dResp').innerHTML=chipsHtml(d.resp,6);
+  drawerHints();drawerIssues();
+  $('dMeta').innerHTML='создано: '+fmtDT(r.created)+'<br>изменено: '+fmtDT(r.updated)+'<br>id: '+r.id;
+  ['dDate','dTime','dTitle','dVenue'].forEach(function(i){$(i).disabled=RO();});
+  requestAnimationFrame(function(){grow($('dTitle'));});
+}
+function drawerHints(){
+  var c=ctx(),d=parseDate($('dDate').value,c.m,c.y),t=parseTime($('dTime').value);
+  var dh=$('dDateHint');
+  if(d.type==='empty'){dh.className='dw-hint bad';dh.textContent='Укажите дату или «Еженедельно по …»';}
+  else if(d.type==='invalid'){dh.className='dw-hint bad';dh.textContent=d.error;}
+  else{dh.className='dw-hint ok';dh.textContent='✓ будет записано: '+d.label+(d.type==='recurring'?' (повторяющееся)':(d.inMonth===false?' · вне выбранного месяца':''));}
+  var th=$('dTimeHint');
+  if(!t.ok){th.className='dw-hint bad';th.textContent=t.error;}
+  else{th.className='dw-hint ok';th.textContent=t.label?'✓ будет записано: '+t.label:'✓ без времени';}
+}
+function drawerIssues(){
+  if(!ui.draft)return;
+  var c=ctx(),d=parseDate(ui.draft.date,c.m,c.y),t=parseTime(ui.draft.time);
+  var errs=[];if(d.type==='empty'||d.type==='invalid')errs.push(d.error||'Дата не заполнена');
+  if(!t.ok)errs.push(t.error);if(ui.draft.title.trim().length<3)errs.push('Название слишком короткое');
+  var warns=[];if(!ui.draft.resp.length)warns.push('Не назначен ответственный');if(!ui.draft.venue.trim())warns.push('Не указано место');
+  var box=$('dIssues');
+  if(errs.length){box.className='dw-issues bad';box.innerHTML=errs.map(function(e){return '<span>⛔ '+esc(e)+'</span>';}).join('')+warns.map(function(w){return '<span>⚠ '+esc(w)+'</span>';}).join('');}
+  else if(warns.length){box.className='dw-issues warn';box.innerHTML=warns.map(function(w){return '<span>⚠ '+esc(w)+'</span>';}).join('');}
+  else{box.className='dw-issues ok';box.innerHTML='✓ Строка готова к публикации';}
+}
+function closeDrawer(){
+  if(!ui.drawerId)return;
+  ui.drawerId=null;ui.draft=null;
+  $('drawer').classList.remove('open');$('drawerScrim').classList.remove('open');
+  if(floatState&&floatState.ctx==='drawer')closeFloat();
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function drawerSave(){
+  var r=rowById(ui.drawerId);if(!r||!ui.draft)return;
+  var c=ctx(),d=ui.draft,pd=parseDate(d.date,c.m,c.y),pt=parseTime(d.time);
+  r.date=(pd.type==='invalid'||pd.type==='empty')?d.date.trim():pd.label;
+  r.time=pt.ok?pt.label:d.time.trim();
+  r.title=normTitle(d.title);r.venue=normVenue(d.venue);
+  var hit=state.venues.find(function(v){return v.name.toLowerCase()===r.venue.toLowerCase();});if(hit)r.venue=hit.name;
+  r.resp=d.resp.slice();r.updated=Date.now();
+  var bad=pd.type==='invalid'||pd.type==='empty'||!pt.ok||r.title.length<3;
+  log('Изменена карточка: '+(r.title||'без названия'));
+  closeDrawer();renderAll();
+  toast(bad?'Сохранено, но остались ошибки формата':'Мероприятие сохранено',bad?'warn':'ok');
+}
+function drawerMove(dir){
+  var id=ui.drawerId;if(!id||RO())return;
+  if(ui.sort!=='manual'){materializeOrder();ui.sort='manual';$('sortSelect').value='manual';}
+  var list=rows(),i=list.findIndex(function(r){return r.id===id;}),j=i+dir;
+  if(j<0||j>=list.length){toast(dir<0?'Строка уже первая':'Строка уже последняя','info');return;}
+  var tmp=list[i];list[i]=list[j];list[j]=tmp;
+  renderAll();fillDrawer(id,true);
+}
+
+function addRow(){
+  if(RO())return;
+  var r={id:uid(),date:'',time:'',title:'',venue:'',resp:[],created:Date.now(),updated:Date.now()};
+  rows().push(r);ui.flash=r.id;log('Добавлена новая строка плана');renderAll();
+  var el=document.querySelector('#tbody tr[data-id="'+r.id+'"]');
+  if(el){el.scrollIntoView({block:'center',behavior:'smooth'});
+    var inp=el.querySelector('[data-field="date"]');if(inp)setTimeout(function(){inp.focus();},300);}
+}
+function dupRow(id){
+  if(RO())return;var list=rows(),i=list.findIndex(function(r){return r.id===id;});if(i<0)return;
+  var c=clone(list[i]);c.id=uid();c.created=Date.now();c.updated=Date.now();
+  list.splice(i+1,0,c);ui.flash=c.id;log('Строка продублирована');renderAll();toast('Строка продублирована','ok');
+}
+function delRow(id){
+  if(RO())return;var list=rows(),i=list.findIndex(function(r){return r.id===id;});if(i<0)return;
+  pushUndo('удаление мероприятия');var t=list[i].title;list.splice(i,1);ui.sel.delete(id);
+  log('Удалено: '+(t||'строка без названия'));renderAll();toast('Мероприятие удалено','warn',{undo:true,sub:t||''});
+}
+function bulkDelete(){
+  if(RO()||!ui.sel.size)return;var n=ui.sel.size;
+  pushUndo('удаление '+n+' мероприятий');
+  state.plans[state.activeMonth]=rows().filter(function(r){return !ui.sel.has(r.id);});
+  ui.sel.clear();log('Массово удалено: '+n+' строк');renderAll();toast('Удалено мероприятий: '+n,'warn',{undo:true});
+}
+function bulkDup(){
+  if(RO()||!ui.sel.size)return;var list=rows(),copies=[];
+  list.forEach(function(r){if(ui.sel.has(r.id)){var c=clone(r);c.id=uid();c.created=Date.now();c.updated=Date.now();copies.push(c);}});
+  list.push.apply(list,copies);log('Продублировано: '+copies.length+' строк');renderAll();toast('Добавлено копий: '+copies.length,'ok');
+}
+function bulkApplyResp(mode,ids){
+  if(RO()||!ui.sel.size)return;
+  pushUndo('массовое назначение ответственных');
+  rows().forEach(function(r){if(ui.sel.has(r.id)){
+    r.resp=mode==='replace'?ids.slice():[...new Set(r.resp.concat(ids))];r.updated=Date.now();}});
+  closeFloat();log('Ответственные назначены: '+ui.sel.size+' строк');renderAll();
+  toast('Ответственные обновлены в '+ui.sel.size+' строках','ok',{undo:true});
+}
+function bulkApplyVenue(name){
+  if(RO()||!ui.sel.size||!name)return;
+  pushUndo('массовое назначение места');
+  var hit=state.venues.find(function(v){return v.name.toLowerCase()===name.toLowerCase();});
+  var canonical=hit?hit.name:normVenue(name);
+  rows().forEach(function(r){if(ui.sel.has(r.id)){r.venue=canonical;r.updated=Date.now();}});
+  closeFloat();log('Место «'+canonical+'» назначено: '+ui.sel.size+' строк');renderAll();
+  toast('Место обновлено в '+ui.sel.size+' строках','ok',{undo:true});
+}
+function copyRecurring(){
+  if(RO())return;
+  var src=null;
+  [12].concat(MORDER).some(function(m){var rec=state.plans[m].filter(function(r){return parseDate(r.date,m,MONTHS[m].year).type==='recurring';});
+    if(rec.length){src={m:m,rec:rec};return true;}return false;});
+  if(!src){toast('Еженедельные мероприятия не найдены','warn');return;}
+  var copies=src.rec.map(function(r){var c=clone(r);c.id=uid();c.created=Date.now();c.updated=Date.now();return c;});
+  rows().push.apply(rows(),copies);log('Перенесено еженедельных: '+copies.length);
+  renderAll();toast('Перенесено еженедельных мероприятий: '+copies.length,'ok');
+}
+function addPerson(name,role,kind){
+  name=name.trim();if(!name){toast('Введите имя или название группы','warn');return null;}
+  if(state.directory.some(function(p){return p.name.toLowerCase()===name.toLowerCase();})){toast('Такой ответственный уже есть','warn');return null;}
+  var p={id:uid(),name:name,role:(role||'').trim()||(kind==='group'?'группа':'сотрудник'),color:CAL_HUES[(state.directory.length+4)%CAL_HUES.length],kind:kind||'person'};
+  state.directory.push(p);log('Добавлен ответственный: '+name);
+  return p;
+}
+function delPerson(id){
+  if(RO())return Promise.resolve();
+  var p=person(id);if(!p)return Promise.resolve();
+  var used=0;MORDER.forEach(function(m){state.plans[m].forEach(function(r){if(r.resp.indexOf(id)>=0)used++;});});
+  var pr=used?confirmDlg('Удалить из справочника?','«'+p.name+'» используется в '+used+' строках. Он будет убран из этих строк, сами мероприятия сохранятся. Действие можно отменить.'):Promise.resolve(true);
+  return pr.then(function(ok){if(!ok)return;
+    pushUndo('удаление ответственного');
+    state.directory=state.directory.filter(function(x){return x.id!==id;});
+    MORDER.forEach(function(m){state.plans[m].forEach(function(r){r.resp=r.resp.filter(function(x){return x!==id;});});});
+    if(ui.person===id)ui.person='';
+    log('Удалён ответственный: '+p.name);renderAll();toast('Ответственный удалён: '+p.name,'warn',{undo:true});});
+}
+function delVenue(id){
+  if(RO())return;var v=state.venues.find(function(x){return x.id===id;});if(!v)return;
+  pushUndo('удаление места из справочника');
+  state.venues=state.venues.filter(function(x){return x.id!==id;});
+  log('Место убрано из справочника: '+v.name);renderAll();
+  toast('Убрано из справочника. Строки сохранили название как свободный ввод.','warn',{undo:true,sub:v.name});
+}
+function addVenue(name){
+  name=normVenue(name);if(!name){toast('Введите название места','warn');return;}
+  if(state.venues.some(function(v){return v.name.toLowerCase()===name.toLowerCase();})){toast('Такое место уже в справочнике','warn');return;}
+  state.venues.push({id:uid(),name:name});log('Добавлено место: '+name);renderAll();toast('Место добавлено: '+name,'ok');
+}
+function addBreak(){
+  if(RO())return;
+  var from=$('breakFrom').value,to=$('breakTo').value||from,name=$('breakName').trim()||'Каникулы';
+  if(!from){toast('Укажите дату начала периода','warn');return;}
+  if(to<from){toast('Дата конца раньше начала','bad');return;}
+  state.breaks.push({id:uid(),name:name,from:from,to:to});
+  $('breakName').value='';$('breakFrom').value='';$('breakTo').value='';
+  log('Добавлен период: '+name+' '+fmtIsoRu(from)+(to!==from?'–'+fmtIsoRu(to):''));
+  renderAll();toast('Период добавлен: '+name,'ok');
+}
+function delBreak(id){
+  if(RO())return;var p=state.breaks.find(function(x){return x.id===id;});if(!p)return;
+  pushUndo('удаление периода');state.breaks=state.breaks.filter(function(x){return x.id!==id;});
+  log('Период удалён: '+p.name);renderAll();toast('Период удалён: '+p.name,'warn',{undo:true});
+}
+function resetAll(){
+  confirmDlg('Сбросить к образцу?','Все месяцы, справочники, периоды и виды будут заменены исходным образцом. Действие можно отменить сразу после сброса.','Сбросить').then(function(ok){
+    if(!ok)return;
+    pushUndo('сброс к образцу');state=seed();
+    ui.q='';ui.person='';ui.venue='';ui.issuesOnly=false;ui.sort='date';ui.sel.clear();ui.activeView=null;closeDrawer();closeFloat();
+    renderAll();toast('Данные сброшены к образцу','ok',{undo:true});});
+}
+function materializeOrder(){
+  var ds=sortDerived(derive()).filter(matchFilters);
+  var visIds=ds.map(function(x){return x.r.id;}),list=rows();
+  var visRows=visIds.map(function(id){return list.find(function(r){return r.id===id;});});
+  var rest=list.filter(function(r){return visIds.indexOf(r.id)<0;});
+  state.plans[state.activeMonth]=visRows.concat(rest);
+}
+function randomPalette(){
+  if(RO())return;pushUndo('случайная палитра');
+  var h=Math.floor(Math.random()*360);
+  state.settings.colors={
+    headLight:hslHex(h,70,93),headDark:hslHex(h,62,62),study:hslHex(h,60,97),
+    weekend:hslHex((h+300)%360,72,95),breaks:hslHex((h+22)%360,74,72),
+    marker:hslHex((h+12)%360,78,48),tooltip:hslHex(h,35,16),legendBg:hslHex(h,50,99)};
+  state.settings.palette='custom';state.settings.paletteAuto=false;
+  log('Случайная палитра применена');renderAll();toast('Случайная палитра применена','fix',{undo:true});
+}
+function styleReset(){
+  if(RO())return;pushUndo('сброс оформления');
+  var s=seed();state.settings.geo=s.settings.geo;state.settings.blocks=s.settings.blocks;
+  state.settings.paletteAuto=true;state.settings.palette=state.activeMonth;state.settings.colors=clone(PALETTES[state.activeMonth]);
+  renderAll();toast('Оформление сброшено к палитре месяца','ok',{undo:true});
+}
+
+var dragId=null;
+function initDnD(){
+  var wrap=$('tableWrap');
+  wrap.addEventListener('dragstart',function(e){
+    var grip=e.target.closest?e.target.closest('[data-grip]'):null;
+    if(!grip||RO()){e.preventDefault();return;}
+    var tr=grip.closest('tr');dragId=tr.dataset.id;
+    e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';
+    requestAnimationFrame(function(){tr.classList.add('dragging');});
+  });
+  wrap.addEventListener('dragover',function(e){
+    if(!dragId)return;var tr=e.target.closest('tr.row');if(!tr||tr.dataset.id===dragId)return;
+    e.preventDefault();e.dataTransfer.dropEffect='move';
+    var r=tr.getBoundingClientRect(),before=(e.clientY-r.top)<r.height/2;
+    wrap.querySelectorAll('.drop-above,.drop-below').forEach(function(x){x.classList.remove('drop-above','drop-below');});
+    tr.classList.add(before?'drop-above':'drop-below');
+  });
+  wrap.addEventListener('drop',function(e){
+    if(!dragId)return;var tr=e.target.closest('tr.row');if(!tr)return;
+    e.preventDefault();
+    var targetId=tr.dataset.id;if(targetId===dragId)return;
+    var before=tr.classList.contains('drop-above');
+    if(ui.sort!=='manual'){materializeOrder();ui.sort='manual';$('sortSelect').value='manual';}
+    var list=rows(),from=list.findIndex(function(r){return r.id===dragId;});
+    var moved=list.splice(from,1)[0];
+    var to=list.findIndex(function(r){return r.id===targetId;});if(!before)to++;
+    list.splice(to,0,moved);
+    log('Порядок строк изменён вручную');renderAll();
+    toast('Порядок изменён · режим «Вручную»','ok',{sub:'вернуть сортировку по датам можно в тулбаре'});
+  });
+  wrap.addEventListener('dragend',function(){
+    dragId=null;
+    wrap.querySelectorAll('.dragging,.drop-above,.drop-below').forEach(function(x){x.classList.remove('dragging','drop-above','drop-below');});
+  });
+}
+
+var actions={
+  'month-chip':function(el){var m=+el.dataset.m;if(m===state.activeMonth)return;
+    state.activeMonth=m;ui.sel.clear();ui.q='';ui.person='';ui.venue='';ui.issuesOnly=false;ui.activeView=null;
+    closeDrawer();closeFloat();renderAll();
+    toast('План: '+MONTHS[m].name+' · палитра '+(state.settings.paletteAuto?PAL_META[m]:'сохранена'),'info');},
+  'legend-person':function(el){ui.person=el.dataset.id;ui.activeView=null;syncToolbar();renderTable();renderViews();
+    $('tableCard').scrollIntoView({behavior:'smooth',block:'start'});},
+  'add-row':function(){addRow();},
+  'copy-recurring':function(){copyRecurring();},
+  'clear-filters':function(){ui.q='';ui.person='';ui.venue='';ui.issuesOnly=false;ui.activeView=null;syncToolbar();renderTable();renderViews();},
+  'print':function(){window.print();},
+  'reset':function(){resetAll();},
+  'issues-toggle':function(){ui.issuesOnly=!ui.issuesOnly;ui.activeView=null;renderTable();renderViews();},
+  'goto-issues':function(){ui.issuesOnly=true;syncToolbar();renderTable();$('tableCard').scrollIntoView({behavior:'smooth'});},
+  'view-apply':function(el){var v=state.views.find(function(x){return x.id===el.dataset.id;});if(!v)return;
+    state.activeMonth=v.month;ui.q=v.f.q;ui.person=v.f.person;ui.venue=v.f.venue;ui.issuesOnly=v.f.issues;ui.sort=v.f.sort;
+    ui.activeView=v.id;ui.sel.clear();renderAll();},
+  'view-del':function(el){pushUndo('удаление вида');state.views=state.views.filter(function(x){return x.id!==el.dataset.id;});
+    if(ui.activeView===el.dataset.id)ui.activeView=null;renderViews();persist();toast('Вид удалён','warn',{undo:true});},
+  'view-save-open':function(el){openViewSave(el);},
+  'view-save-confirm':function(){var inp=$('viewName');var name=((inp?inp.value:'')||'').trim()||('Вид '+(state.views.length+1));
+    state.views.push({id:uid(),name:name,month:state.activeMonth,f:{q:ui.q,person:ui.person,venue:ui.venue,issues:ui.issuesOnly,sort:ui.sort}});
+    ui.activeView=state.views[state.views.length-1].id;closeFloat();log('Сохранён вид: '+name);renderViews();persist();toast('Вид сохранён: '+name,'ok');},
+  'log-toggle':function(){ui.logOpen=!ui.logOpen;renderActivity();},
+  'access':function(){state.settings.ro=!state.settings.ro;ui.sel.clear();closeFloat();
+    renderAll();toast(RO()?'Режим просмотра: правки отключены':'Режим редактора включён','info');},
+  'date-open':function(el){if(RO()&&el.dataset.ctx==='row')return;
+    var id=el.dataset.ctx==='row'?el.dataset.id:ui.drawerId;openDate(el,el.dataset.ctx,id);},
+  'time-open':function(el){if(RO()&&el.dataset.ctx==='row')return;
+    var id=el.dataset.ctx==='row'?el.dataset.id:ui.drawerId;openTime(el,el.dataset.ctx,id);},
+  'cal-nav':function(el){var fs=floatState;if(!fs)return;
+    fs.pickM+=+el.dataset.dir;fs.pending=null;
+    if(fs.pickM<1){fs.pickM=12;fs.pickY--;}if(fs.pickM>12){fs.pickM=1;fs.pickY++;}
+    buildDatePop();},
+  'cal-mode':function(el){var fs=floatState;if(!fs)return;fs.mode=el.dataset.mode;fs.pending=null;buildDatePop();},
+  'cal-day':function(el){var fs=floatState;if(!fs)return;var iso=el.dataset.iso;
+    if(fs.mode==='range'){
+      if(!fs.pending){fs.pending=iso;buildDatePop();}
+      else{var a=fs.pending,b=iso;if(a>b){var t=a;a=b;b=t;}
+        var c=ctx();var pd=parseDate(isoToRu(a)+'–'+isoToRu(b),c.m,c.y);
+        applyDateVal(pd.label);toast('Диапазон: '+pd.label,'fix');}
+    }else{applyDateVal(isoToRu(iso));toast('Дата: '+isoToRu(iso),'fix');}},
+  'cal-quick':function(el){var fs=floatState;if(!fs)return;var c=ctx();
+    if(el.dataset.q==='today'){var iso=dateToIso(new Date());applyDateVal(isoToRu(iso));toast('Дата: сегодня','fix');}
+    else{var last=dim(fs.pickM,fs.pickY);
+      var pd=parseDate('01.'+pad(fs.pickM)+'.'+fs.pickY+'–'+pad(last)+'.'+pad(fs.pickM)+'.'+fs.pickY,c.m,c.y);
+      applyDateVal(pd.label);toast('Диапазон: весь месяц','fix');}},
+  'time-pick':function(el){applyTimeVal(el.dataset.t);toast(el.dataset.t?'Время: '+el.dataset.t:'Время убрано','fix');},
+  'time-range':function(){var a=$('timeFrom').value,b=$('timeTo').value;
+    var pa=parseTime(a),pb=parseTime(b);
+    if(pa.mins>=pb.mins){toast('Конец диапазона должен быть позже начала','warn');return;}
+    applyTimeVal(pa.label+'–'+pb.label);toast('Время: '+pa.label+'–'+pb.label,'fix');},
+  'combo-open':function(el){var input=el.closest('.cell-in')?el.closest('.cell-in').querySelector('input'):$('dVenue');
+    if(RO()&&input.dataset.ctx==='row')return;openCombo(el,input);},
+  'combo-pick':function(el){applyCombo(el.dataset.name,false);},
+  'combo-add':function(el){applyCombo(el.dataset.name,true);},
+  'resp-open':function(el){var ctxType=el.dataset.ctx,id=ctxType==='row'?el.dataset.id:ui.drawerId;
+    if(RO()&&ctxType!=='bulk')return;openResp(el,ctxType,id);},
+  'pop-close':function(){closeFloat();},
+  'pop-quick-add':function(){var inp=$('popQuickName');var name=inp?inp.value:'';
+    var p=addPerson(name,'','person');if(!p)return;
+    if(floatState.ctx==='row'){var r=rowById(floatState.id);if(r){r.resp.push(p.id);r.updated=Date.now();}}
+    else if(floatState.ctx==='drawer'&&ui.draft){ui.draft.resp.push(p.id);$('dResp').innerHTML=chipsHtml(ui.draft.resp,6);drawerIssues();}
+    floatState.q='';buildRespPop();renderMast();renderTable();renderPeople();scheduleExport();persist();
+    toast('Добавлен и назначен: '+p.name,'ok');},
+  'row-open':function(el){openDrawer(el.dataset.id);},
+  'row-dup':function(el){dupRow(el.dataset.id);},
+  'row-del':function(el){delRow(el.dataset.id);},
+  'bulk-resp-open':function(el){openResp(el,'bulk',null);},
+  'bulk-venue-open':function(el){openBulkVenue(el);},
+  'bulk-venue-pick':function(el){bulkApplyVenue(el.dataset.name);},
+  'bulk-venue-custom':function(){var i=$('bulkVenueCustom');bulkApplyVenue(i?i.value:'');},
+  'bulk-apply':function(el){bulkApplyResp(el.dataset.mode,floatState?Array.from(floatState.staged):[]);},
+  'bulk-dup':function(){bulkDup();},
+  'bulk-del':function(){bulkDelete();},
+  'bulk-clear':function(){ui.sel.clear();renderTable();},
+  'person-preset':function(el){var p=person(el.dataset.id);if(!p||RO())return;
+    pushUndo('смена цвета');p.color=el.dataset.color;log('Цвет: '+p.name+' → '+p.color);renderAll();},
+  'person-del':function(el){delPerson(el.dataset.id);},
+  'person-add':function(){if(RO())return;
+    var p=addPerson($('personAddName').value,$('personAddRole').value,$('personAddKind').value);
+    if(p){renderAll();toast('Добавлен в справочник: '+p.name,'ok');}},
+  'palette-auto':function(){if(RO())return;pushUndo('календарные оттенки');
+    state.directory.forEach(function(p,i){p.color=CAL_HUES[(i+4)%CAL_HUES.length];});
+    log('Разданы календарные оттенки');renderAll();toast('Календарные оттенки розданы','fix',{undo:true});},
+  'palette-reset':function(){if(RO())return;pushUndo('цвета образца');
+    var s=seed(),map={};s.directory.forEach(function(p){map[p.id]=p.color;});
+    state.directory.forEach(function(p){if(map[p.id])p.color=map[p.id];});
+    renderAll();toast('Цвета образца восстановлены','ok',{undo:true});},
+  'venue-add':function(){if(RO())return;addVenue($('venueAddInput').value);$('venueAddInput').value='';},
+  'venue-preset':function(el){if(RO())return;addVenue(el.dataset.name);},
+  'venue-del':function(el){delVenue(el.dataset.id);},
+  'break-add':function(){addBreak();},
+  'break-del':function(el){delBreak(el.dataset.id);},
+  'palette-random':function(){randomPalette();},
+  'style-reset':function(){styleReset();},
+  'exp-copy':function(){var code=$('exportCode').value;
+    function done(){log('Код таблицы скопирован');persist();toast('Код скопирован · '+code.length.toLocaleString('ru-RU')+' символов','ok',{sub:'вставьте в HTML-блок страницы сайта'});}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,function(){fallbackCopy(code);done();});}
+    else{fallbackCopy(code);done();}},
+  'exp-download':function(){var M=MONTHS[state.activeMonth];
+    var blob=new Blob([buildFullDoc(buildFragment())],{type:'text/html;charset=utf-8'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='plan-'+M.short+'-'+M.year+'.html';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
+    log('Скачана страница плана (.html)');persist();toast('Файл плана скачан','ok');},
+  'device':function(el){var mob=el.dataset.dev==='mobile';
+    $('pvFrame').classList.toggle('mobile',mob);
+    $('devDesktop').classList.toggle('on',!mob);$('devMobile').classList.toggle('on',mob);},
+  'drawer-close':function(){closeDrawer();},
+  'drawer-save':function(){drawerSave();},
+  'drawer-del':function(){var id=ui.drawerId;closeDrawer();delRow(id);},
+  'drawer-dup':function(){var id=ui.drawerId;closeDrawer();dupRow(id);},
+  'drawer-up':function(){drawerMove(-1);},
+  'drawer-down':function(){drawerMove(1);},
+  'confirm-ok':function(){closeConfirm(true);},
+  'confirm-cancel':function(){closeConfirm(false);},
+  'toast-undo':function(el){var t=el.closest('.toast');if(t&&t._dismiss)t._dismiss();undo();},
+  'toast-close':function(el){var t=el.closest('.toast');if(t&&t._dismiss)t._dismiss();}
+};
+function fallbackCopy(code){var t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}t.remove();}
+
+document.addEventListener('click',function(e){
+  var actEl=e.target.closest?e.target.closest('[data-action]'):null;
+  if(floatState&&!e.target.closest('#floatLayer')&&!e.target.closest('[data-combo]')&&
+    !(actEl&&['resp-open','combo-open','bulk-resp-open','bulk-venue-open','view-save-open','date-open','time-open'].indexOf(actEl.dataset.action)>=0)){
+    closeFloat();
+  }
+  if(!actEl)return;
+  var fn=actions[actEl.dataset.action];
+  if(fn){if(actEl.tagName==='A'&&actEl.getAttribute('href'))return;e.preventDefault();fn(actEl);}
+});
+document.addEventListener('focusout',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.field&&t.closest&&t.closest('#tbody')){
+    var rt=e.relatedTarget;
+    if(rt&&rt.dataset&&rt.dataset.field&&rt.closest&&rt.closest('#tbody')){
+      var tr=rt.closest('tr');if(tr)ui.pendingFocus={id:tr.dataset.id,field:rt.dataset.field};
+    }
+    commitCell(t);return;
+  }
+  if(t.dataset&&t.dataset.personField){
+    var p=person(t.dataset.id);if(!p)return;
+    var f=t.dataset.personField,v=t.value.trim();
+    if(f==='name'){if(!v){t.value=p.name;toast('Имя не может быть пустым','warn');return;}
+      if(state.directory.some(function(x){return x.id!==p.id&&x.name.toLowerCase()===v.toLowerCase();})){t.value=p.name;toast('Такое имя уже есть в справочнике','warn');return;}}
+    if(v===p[f])return;p[f]=v;log('Справочник людей обновлён: '+p.name);renderAll();return;
+  }
+  if(t.hasAttribute&&t.hasAttribute('data-venue-field')){
+    var v2=state.venues.find(function(x){return x.id===t.dataset.id;});if(!v2)return;
+    var nv=normVenue(t.value);
+    if(!nv){t.value=v2.name;toast('Название места не может быть пустым','warn');return;}
+    if(state.venues.some(function(x){return x.id!==v2.id&&x.name.toLowerCase()===nv.toLowerCase();})){t.value=v2.name;toast('Такое место уже есть','warn');return;}
+    if(nv===v2.name)return;
+    var old=v2.name;v2.name=nv;
+    MORDER.forEach(function(m){state.plans[m].forEach(function(r){if(r.venue===old)r.venue=nv;});});
+    log('Место переименовано: '+old+' → '+nv);renderAll();return;
+  }
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.classList&&t.classList.contains('grow'))grow(t);
+  if(t.id==='searchInput'){ui.q=t.value;ui.activeView=null;renderTable();renderViews();return;}
+  if(t.dataset&&t.dataset.geoKey){var k=t.dataset.geoKey;state.settings.geo[k]=+t.value;
+    $('val-'+k).textContent=t.value;
+    applyVars();renderTable();renderSample();scheduleExport();persist();
+    if(floatState&&k==='tipW')FL.style.width=Math.max(tipW(),252)+'px';
+    return;}
+  if(t.dataset&&t.dataset.colorKey){state.settings.colors[t.dataset.colorKey]=t.value;state.settings.palette='custom';state.settings.paletteAuto=false;
+    $('paletteSelect').value='custom';$('paletteAuto').checked=false;
+    applyVars();renderTable();renderSample();renderBreaks();renderMast();scheduleExport();persist();
+    $('palPreview').innerHTML=['headLight','headDark','study','weekend','breaks','marker'].map(function(k2){return '<span style="background:'+state.settings.colors[k2]+'"></span>';}).join('');
+    if(floatState&&floatState.type==='date')buildDatePop();
+    return;}
+  if(t.dataset&&t.dataset.personColor){var p=person(t.dataset.personColor);if(!p)return;
+    p.color=t.value;
+    var card=document.querySelector('[data-pcard="'+p.id+'"]');
+    if(card){card.style.borderLeftColor=p.color;card.querySelector('.swatch').style.background=p.color;}
+    renderMast();renderTable();renderSample();scheduleExport();persist();return;}
+  if(t.dataset&&t.dataset.combo&&floatState&&floatState.type==='combo'&&floatState.input===t){
+    floatState.q=t.value;floatState.hl=-1;buildComboPop();return;}
+  if(t.id==='popSearch'&&floatState&&floatState.type==='resp'){floatState.q=t.value;buildRespPop();
+    var s=$('popSearch');s.focus();s.setSelectionRange(s.value.length,s.value.length);return;}
+  if(t.id==='dDate'||t.id==='dTime'){if(ui.draft){ui.draft[t.id==='dDate'?'date':'time']=t.value;drawerHints();drawerIssues();}return;}
+  if(t.id==='dTitle'&&ui.draft){ui.draft.title=t.value;drawerIssues();return;}
+  if(t.id==='dVenue'&&ui.draft){ui.draft.venue=t.value;drawerIssues();
+    if(floatState&&floatState.type==='combo'&&floatState.input===t){floatState.q=t.value;buildComboPop();}return;}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='checkAll'){var ds=sortDerived(derive()).filter(matchFilters);
+    ds.forEach(function(x){if(t.checked)ui.sel.add(x.r.id);else ui.sel.delete(x.r.id);});
+    renderTable();return;}
+  if(t.dataset&&t.dataset.rowcheck){var id=t.dataset.rowcheck;
+    if(t.checked)ui.sel.add(id);else ui.sel.delete(id);
+    var tr=t.closest('tr');if(tr)tr.classList.toggle('selected',t.checked);
+    renderBulk();var ca=$('checkAll');
+    var ds2=sortDerived(derive()).filter(matchFilters),sv=ds2.filter(function(x){return ui.sel.has(x.r.id);});
+    ca.checked=ds2.length>0&&sv.length===ds2.length;ca.indeterminate=sv.length>0&&sv.length<ds2.length;return;}
+  if(t.dataset&&t.dataset.popcheck&&floatState&&floatState.type==='resp'){
+    var pid=t.dataset.popcheck;
+    if(floatState.ctx==='bulk'){if(t.checked)floatState.staged.add(pid);else floatState.staged.delete(pid);buildRespPop();return;}
+    var ids=currentRespIds();
+    if(t.checked){if(ids.indexOf(pid)<0)ids.push(pid);}
+    else{var ix=ids.indexOf(pid);if(ix>=0)ids.splice(ix,1);}
+    if(floatState.ctx==='row'){var r=rowById(floatState.id);if(r)r.updated=Date.now();
+      renderMast();renderTable();renderPanel();scheduleExport();persist();}
+    else{$('dResp').innerHTML=chipsHtml(ui.draft.resp,6);drawerIssues();}
+    return;}
+  if(t.id==='sortSelect'){ui.sort=t.value;ui.activeView=null;renderTable();renderViews();return;}
+  if(t.id==='personFilter'){ui.person=t.value;ui.activeView=null;renderTable();renderViews();return;}
+  if(t.id==='venueFilter'){ui.venue=t.value;ui.activeView=null;renderTable();renderViews();return;}
+  if(t.id==='paletteSelect'){if(t.value==='custom')return;
+    pushUndo('смена палитры');var m=+t.value;
+    state.settings.palette=m;state.settings.paletteAuto=false;state.settings.colors=clone(PALETTES[m]);
+    log('Палитра: '+PAL_META[m]);renderAll();toast('Палитра «'+PAL_META[m]+'» применена к текущему месяцу','fix',{undo:true});return;}
+  if(t.id==='paletteAuto'){state.settings.paletteAuto=t.checked;
+    if(t.checked){state.settings.palette=state.activeMonth;state.settings.colors=clone(PALETTES[state.activeMonth]);}
+    renderAll();toast(t.checked?'Палитра снова следует за месяцем':'Палитра закреплена вручную','info');return;}
+  if(t.dataset&&t.dataset.blockKey){state.settings.blocks[t.dataset.blockKey]=t.checked;
+    renderTable();renderSample();scheduleExport();persist();return;}
+  if(t.id==='calRepeat'){var v=t.value;if(!v)return;
+    var map={mon:'Еженедельно по понедельникам',tue:'Еженедельно по вторникам',wed:'Еженедельно по средам',thu:'Еженедельно по четвергам',fri:'Еженедельно по пятницам',sat:'Еженедельно по субботам',sun:'Еженедельно по воскресеньям',daily:'Ежедневно'};
+    applyDateVal(map[v]);toast('Повтор: '+map[v],'fix');return;}
+  if(t.name==='expStyle'){state.settings.exp.style=t.value;renderExport();persist();return;}
+  var expMap={expColors:'colors',expSkip:'skip',expSignature:'signature'};
+  if(expMap[t.id]){state.settings.exp[expMap[t.id]]=t.checked;renderExport();persist();return;}
+  if(t.dataset&&t.dataset.personColor){renderAll();return;}
+});
+document.addEventListener('keydown',function(e){
+  var t=e.target,typing=/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+  if(e.key==='Escape'){
+    if($('confirmModal').classList.contains('open')){closeConfirm(false);return;}
+    if(floatState){closeFloat();return;}
+    if(ui.drawerId){closeDrawer();return;}
+    if(t.id==='searchInput'){ui.q='';t.value='';renderTable();t.blur();return;}
+    if(typing&&t.dataset&&t.dataset.field){var tr=t.closest('tr'),r=tr?rowById(tr.dataset.id):null;
+      if(r){t.value=r[t.dataset.field];t.blur();}return;}
+    return;
+  }
+  if(e.key==='/'&&!typing){e.preventDefault();$('searchInput').focus();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){e.preventDefault();undo();return;}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&ui.drawerId){e.preventDefault();drawerSave();return;}
+  if(e.key==='Enter'){
+    if(t.dataset&&t.dataset.field&&t.closest&&t.closest('#tbody')){
+      if(t.tagName==='TEXTAREA'&&e.shiftKey)return;
+      e.preventDefault();
+      if(t.dataset.combo&&floatState&&floatState.type==='combo'&&floatState.input===t){
+        var items=comboItems();
+        if(floatState.hl>=0&&items[floatState.hl]){applyCombo(items[floatState.hl].name,false);return;}
+        closeFloat();
+      }
+      t._enterNext=true;t.blur();return;
+    }
+    if(t.id==='dVenue'){e.preventDefault();closeFloat();return;}
+    if(t.id==='popQuickName'){e.preventDefault();actions['pop-quick-add']();return;}
+    if(t.id==='viewName'){e.preventDefault();actions['view-save-confirm']();return;}
+    if(t.id==='venueAddInput'){e.preventDefault();actions['venue-add']();return;}
+    if(t.id==='personAddName'||t.id==='personAddRole'){e.preventDefault();actions['person-add']();return;}
+    if(t.id==='bulkVenueCustom'){e.preventDefault();actions['bulk-venue-custom']();return;}
+    if(t.id==='breakName'){e.preventDefault();actions['break-add']();return;}
+  }
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&t.dataset&&t.dataset.combo&&floatState&&floatState.type==='combo'&&floatState.input===t){
+    e.preventDefault();var its=comboItems();if(!its.length)return;
+    floatState.hl=e.key==='ArrowDown'?Math.min(its.length-1,floatState.hl+1):Math.max(0,floatState.hl-1);
+    buildComboPop();
+    var hl=FL.querySelector('.pop-item.hl');if(hl)hl.scrollIntoView({block:'nearest'});
+  }
+});
+document.addEventListener('focusin',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.combo&&!RO()){
+    if(floatState&&floatState.type==='combo'&&floatState.input===t)return;
+    setTimeout(function(){if(document.activeElement===t)openCombo(t,t);},60);
+  }
+});
+FL.addEventListener('mouseover',function(e){
+  if(!floatState||floatState.type!=='date'||floatState.mode!=='range'||!floatState.pending)return;
+  var day=e.target.closest?e.target.closest('.cal-day'):null;if(!day)return;
+  var a=floatState.pending,b=day.dataset.iso;if(a>b){var t=a;a=b;b=t;}
+  FL.querySelectorAll('.cal-day').forEach(function(d){
+    d.classList.toggle('hov',d.dataset.iso>=a&&d.dataset.iso<=b&&d.dataset.iso!==floatState.pending);});
+});
+window.addEventListener('scroll',function(e){
+  if(floatState&&e.target instanceof Node&&FL.contains(e.target))return;
+  if(floatState)closeFloat();
+},true);
+window.addEventListener('resize',function(){closeFloat();});
+window.addEventListener('beforeunload',flushPersist);
+
+function initObservers(){
+  var links=[].slice.call(document.querySelectorAll('#navLinks a'));
+  if('IntersectionObserver' in window){
+    var secIO=new IntersectionObserver(function(es){es.forEach(function(en){
+      if(en.isIntersecting)links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id);});});
+    },{rootMargin:'-40% 0px -55% 0px'});
+    ['builder','people','places','breaks','export'].forEach(function(id){var el=$(id);if(el)secIO.observe(el);});
+    var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!reduced){
+      var revIO=new IntersectionObserver(function(es){es.forEach(function(en){
+        if(en.isIntersecting){en.target.classList.add('in');revIO.unobserve(en.target);}});},{threshold:.06});
+      document.querySelectorAll('.rv').forEach(function(el){el.classList.add('pre');revIO.observe(el);});
+    }
+  }
+}
+setInterval(function(){document.querySelectorAll('[data-rel]').forEach(function(el){el.textContent=rel(+el.dataset.rel);});},30000);
+
+function boot(){
+  applyVars();renderAll();initDnD();initObservers();
+  if(!state.flags.hintShown){
+    setTimeout(function(){toast('Пастель календаря и новый порядок строк','info',{sub:'сначала все мероприятия точной даты, затем диапазоны с этой даты; оттенки осветлены, светлота мягко чередуется'});
+      state.flags.hintShown=true;persist();},1400);
+  }
+}
+try{boot();}catch(err){
+  var b=$('bootBanner');if(b){b.style.display='block';b.textContent='Ошибка инициализации: '+err.message;}
+  if(window.console)console.error(err);
+}
+})();
+</script>
+</body>
+</html>
