@@ -2284,7 +2284,13 @@ function initObservers(){
   }
 }
 setInterval(function(){document.querySelectorAll('[data-rel]').forEach(function(el){el.textContent=rel(+el.dataset.rel);});},30000);
-
+if(window.SchoolSync){window.SchoolSync.register({
+key:'plan',
+read:function(){return state;},
+write:function(s){state=s;},
+render:function(){renderAll();},
+valid:function(s){return s&&s.version===4&&s.plans&&s.directory&&s.settings&&s.settings.colors;}
+});}
 function boot(){
   applyVars();renderAll();initDnD();initObservers();
   if(!state.flags.hintShown){
