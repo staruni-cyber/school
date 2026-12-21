@@ -1,15 +1,15 @@
 /* ============================================================
-   school-guard.js · версия 10
-   Вход + облачная синхронизация наборов localStorage.
-   Надёжная отправка (set + контроль результата), защита от
-   затирания старым устройством, догоняющее чтение, вкладки.
-   Подключение в <head>: <script src="school-guard.js?v=10"></script>
+   school-guard.js · версия 11
+   Замок раздела /school/ + облачная синхронизация.
+   Исправлено: ключи localStorage с точкой (schoolPlanDashboard.v4)
+   кодировались для Firebase неправильно — теперь план уходит в облако.
+   Подключение в <head>: <script src="school-guard.js?v=11"></script>
    ============================================================ */
 (function(){
 "use strict";
-if(window.__SG10__)return; window.__SG10__=true;
+if(window.__SG11__)return; window.__SG11__=true;
 
-var VERSION=10;
+var VERSION=11;
 var CFG={
   apiKey:"AIzaSyDw5h0p_wjurO6e4he6ykJyFaZvtNDp-E4",
   authDomain:"school-calendar-61b64.firebaseapp.com",
@@ -43,14 +43,14 @@ var learned=[];
 document.documentElement.classList.add("sg-lock");
 
 var device;
-try{device=sessionStorage.getItem('sg10-device');if(!device){device='d'+Math.random().toString(36).slice(2,10);sessionStorage.setItem('sg10-device',device);}}
+try{device=sessionStorage.getItem('sg11-device');if(!device){device='d'+Math.random().toString(36).slice(2,10);sessionStorage.setItem('sg11-device',device);}}
 catch(e){device='d'+Math.random().toString(36).slice(2,10);}
 
 var me=null,db=null,ref=null,presRef=null,presList=null,infoRef=null,bc=null;
 var connected=false,canWrite=true,open=false,applying=false;
 var meta={rev:0,ts:0},lastHash='',rightsMsg='',lastBy='',lastAt=0;
 var pushT=null,beat=null,toastT=null,reloadT=null,idleT=null,pullT=null,watchT=null,pending=null;
-var metaKey='sg10-meta-'+DOCKEY, appliedFlag='sg10-applied-'+DOCKEY;
+var metaKey='sg11-meta-'+DOCKEY, backKey='sg11-back-'+DOCKEY;
 
 var rawSet=Storage.prototype.setItem;
 var rawGet=Storage.prototype.getItem;
@@ -63,15 +63,22 @@ function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function hash(s){var h=5381,i=String(s).length;while(i)h=(h*33)^String(s).charCodeAt(--i);return (h>>>0).toString(36)+':'+String(s).length;}
 function typing(){var a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);}
-function overlays(){return !!document.querySelector('#mdl.on,#dr.on,.gsr.on,#drawer.open,.drawer.open,#confirmModal.open,#dw.open');}
+function overlays(){return !!document.querySelector('#mdl.on,#dr.on,.gsr.on,#drawer.open,.drawer.open,#confirmModal.open,#dw.open,#floatLayer.open');}
 function idle(){return !typing()&&!overlays();}
 function loadMeta(){try{var m=JSON.parse(lsGet(metaKey));if(m){meta.rev=m.rev||0;meta.ts=m.ts||0;}}catch(e){}}
 function saveMeta(){lsSet(metaKey,JSON.stringify(meta));}
 function excluded(k){for(var i=0;i<EXCLUDE.length;i++){var x=EXCLUDE[i];if(typeof x==='string'?k===x:x.test(k))return true;}return false;}
 function bundleKeys(){var b=(BUNDLES[DOCKEY]||[]).slice();learned.forEach(function(k){if(b.indexOf(k)<0)b.push(k);});return b;}
-function readBundle(){var ks=bundleKeys(),out={};ks.forEach(function(k){var v=lsGet(k);if(v!=null)out[k]=v;});return out;}
+function readBundle(){var out={};bundleKeys().forEach(function(k){var v=lsGet(k);if(v!=null)out[k]=v;});return out;}
 function bundleHash(keys){var ks=Object.keys(keys).sort(),acc='';ks.forEach(function(k){acc+=k+'\u0000'+keys[k]+'\u0001';});return hash(acc);}
 function looksLikeState(v){if(typeof v!=='string'||v.length<80)return false;var c=v.charAt(0);return c==='{'||c==='[';}
+
+/* Firebase запрещает . # $ / [ ] в ключах — кодируем обратимо */
+function encKey(k){return String(k).replace(/[.#$\/\[\]]/g,function(c){return '~'+c.charCodeAt(0).toString(16)+'~';});}
+function decKey(k){return String(k).replace(/~([0-9a-f]{1,2})~/g,function(_,h){return String.fromCharCode(parseInt(h,16));});}
+function encBundle(b){var o={};Object.keys(b).forEach(function(k){o[encKey(k)]=b[k];});return o;}
+function decBundle(b){var o={};Object.keys(b||{}).forEach(function(k){o[decKey(k)]=b[k];});return o;}
+
 function fillAll(){try{if(typeof fillInputs==="function")fillInputs();if(typeof fillSettings==="function")fillSettings();if(typeof fillThemeInputs==="function")fillThemeInputs();}catch(e){}}
 function redraw(){try{if(typeof refresh==="function")refresh();}catch(e){}}
 
@@ -87,6 +94,7 @@ st.textContent=
 "#sgCard .sub{font-size:13px;color:#68788a;margin-bottom:16px}"+
 "#sgCard label{display:block;font-size:12px;color:#68788a;margin:11px 0 4px}"+
 "#sgCard input{width:100%;font:inherit;font-size:14px;padding:11px 12px;border:1px solid #dfe6ec;border-radius:10px;background:#fbfcfe;color:#22313f}"+
+"#sgCard input:focus{outline:2px solid #3498db}"+
 "#sgGo{width:100%;margin-top:16px;font:inherit;font-size:15px;font-weight:700;padding:12px;border:none;border-radius:11px;cursor:pointer;background:linear-gradient(120deg,#1f6391,#2980b9);color:#fff}"+
 "#sgGo:disabled{opacity:.6}"+
 "#sgErr{display:none;margin-top:12px;background:#fdecea;border:1px solid #f5c6cb;color:#c0392b;border-radius:10px;padding:9px 12px;font-size:13px}"+
@@ -124,8 +132,9 @@ st.textContent=
 "body.sg-ro #themePanel input,body.sg-ro #themePanel select,body.sg-ro #themePanel textarea,body.sg-ro #themePanel button,"+
 "body.sg-ro #panel input,body.sg-ro #panel select,body.sg-ro #panel button,body.sg-ro #rail input,body.sg-ro #rail select,body.sg-ro #rail button,"+
 "body.sg-ro .jbtns,body.sg-ro .bulkbar,body.sg-ro .bulk,body.sg-ro #btnNew,body.sg-ro #catList,body.sg-ro #rangeList,"+
+"body.sg-ro table.plan input,body.sg-ro table.plan textarea,body.sg-ro .resp-cell,body.sg-ro .edit-only,"+
 "body.sg-ro [data-a='clear'],body.sg-ro [data-a='clear-j'],body.sg-ro [data-a='frm'],body.sg-ro [data-a='year-del'],"+
-"body.sg-ro [data-a='demo'],body.sg-ro .rfoot,body.sg-ro .stb,body.sg-ro .edit-only{pointer-events:none;opacity:.45}"+
+"body.sg-ro [data-a='demo'],body.sg-ro .rfoot,body.sg-ro .stbtn{pointer-events:none;opacity:.45}"+
 "#sgToast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,16px);z-index:10000;background:#20303f;color:#fff;border-radius:12px;padding:11px 15px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;max-width:min(560px,92vw)}"+
 "#sgToast.on{opacity:1;transform:translate(-50%,0)}"+
 "@media(max-width:720px){#sgDock{left:10px;bottom:10px}#sgChip b{max-width:110px}}";
@@ -142,7 +151,7 @@ function gate(){
   '<label>Электронная почта</label><input id="sgEmail" type="email" autocomplete="username" placeholder="name@school.ru">'+
   '<label>Пароль</label><input id="sgPass" type="password" autocomplete="current-password">'+
   '<button id="sgGo">Войти</button><div id="sgErr"></div>'+
-  '<div class="note">Одна учётная запись может работать с нескольких устройств одновременно: правки каждого уходят в облако и приходят остальным.</div></div>';
+  '<div class="note">Одна учётная запись работает с нескольких устройств. Правки уходят в облако и приходят коллегам автоматически.</div></div>';
   document.body.appendChild(g);
   $('sgGo').onclick=signIn;
   $('sgPass').addEventListener('keydown',function(e){if(e.key==='Enter')signIn();});
@@ -187,6 +196,12 @@ function panel(){
   '<div class="sgr"><button class="sgb" id="sgCheck" type="button">Проверить права</button>'+
   '<button class="sgb d" id="sgOut" type="button">Выйти</button></div>'+
   '<div class="sgr"><button class="sgb" id="sgApply" type="button" hidden>Применить правку коллеги</button></div>'+
+  '<details><summary>Резервные копии</summary><div class="sgr">'+
+  '<button class="sgb" id="sgDl" type="button">Скачать данные</button>'+
+  '<button class="sgb" id="sgUp" type="button">Загрузить данные</button>'+
+  '<button class="sgb" id="sgBack" type="button" hidden>Вернуть копию до синхронизации</button>'+
+  '<input type="file" id="sgFile" accept=".json,application/json" hidden></div>'+
+  '<div class="sgm">Файл содержит данные этого раздела. Загрузка отправляет их в облако всем.</div></details>'+
   '<details><summary>Правила базы: кому можно менять</summary><pre id="sgRules"></pre>'+
   '<div class="sgm">Authentication → Users → Add user. Rules: допишите почту в строку .write через || и нажмите Publish.</div></details>'+
   '<div class="sgm" style="margin-top:8px">Модуль v'+VERSION+' · раздел '+DOCKEY+'</div>';
@@ -195,7 +210,39 @@ function panel(){
   $('sgPush').onclick=function(){meta.ts=Date.now();saveMeta();push(true);};
   $('sgCheck').onclick=function(){check(true);};
   $('sgOut').onclick=function(){try{if(presRef)presRef.remove();}catch(e){}firebase.auth().signOut();};
-  $('sgApply').onclick=function(){if(pending){var d=pending;pending=null;$('sgApply').hidden=true;apply(d);}};
+  $('sgApply').onclick=function(){if(pending){var d=pending;pending=null;$('sgApply').hidden=true;apply(d,true);}};
+  $('sgDl').onclick=function(){
+    var blob=new Blob([JSON.stringify({doc:DOCKEY,ts:new Date().toISOString(),keys:readBundle()},null,1)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rezerv-'+DOCKEY+'.json';a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1200);toast('Резерв скачан');
+  };
+  $('sgUp').onclick=function(){if(!canWrite){toast('Нет прав на изменение');return;}$('sgFile').click();};
+  $('sgFile').onchange=function(){
+    var f=this.files[0];this.value='';if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var o=JSON.parse(r.result);
+        var keys=o&&o.keys?o.keys:o;
+        if(!keys||typeof keys!=='object')throw 0;
+        applying=true;
+        Object.keys(keys).forEach(function(k){if(typeof keys[k]==='string')lsSet(k,keys[k]);});
+        applying=false;
+        lastHash=bundleHash(readBundle());meta.ts=Date.now();saveMeta();
+        push(true);softReload();
+      }catch(e){applying=false;toast('Файл не распознан: нужен резерв этого конструктора');}
+    };
+    r.readAsText(f);
+  };
+  $('sgBack').onclick=function(){
+    var b=lsGet(backKey);if(!b){toast('Резервная копия не найдена');return;}
+    try{
+      var keys=JSON.parse(b);
+      applying=true;Object.keys(keys).forEach(function(k){lsSet(k,keys[k]);});applying=false;
+      lastHash=bundleHash(readBundle());meta.ts=Date.now();saveMeta();
+      push(true);softReload();
+    }catch(e){applying=false;toast('Не удалось восстановить копию');}
+  };
   $('sgRules').textContent='{ "rules": { "rooms": { "$room": {\n  ".read": "auth != null",\n  ".write": "auth != null && (auth.token.email === \'pochta1@school.ru\' || auth.token.email === \'pochta2@school.ru\')",\n  "presence": { ".write": "auth != null" }\n} } } }';
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&open){open=false;paint();}});
   document.addEventListener('click',function(e){if(open&&!e.target.closest('#sgDock')){open=false;paint();}});
@@ -204,14 +251,15 @@ function paint(){
   panel();$('sgPanel').classList.toggle('on',open);
   $('sgRoom').textContent=ROOM+' / '+DOCKEY;
   if(me)$('sgWho').innerHTML='Вы вошли как <b>'+esc(me.email)+'</b>. Режим: <b>'+(canWrite?'редактирование':'только чтение')+'</b>.';
-  var kk=$('sgKeys');if(kk)kk.innerHTML='Синхронизируемые ключи: '+bundleKeys().map(function(k){return '<b>'+esc(k)+'</b>';}).join(', ');
+  var kk=$('sgKeys');if(kk)kk.innerHTML='Ключи: '+bundleKeys().map(function(k){return '<b>'+esc(k)+'</b>';}).join(', ');
+  var bb=$('sgBack');if(bb)bb.hidden=!lsGet(backKey);
   var w=$('sgWhy');
   if(canWrite){w.className='sgok';w.innerHTML=rightsMsg||'Правки уходят в облако автоматически. Устройство со старой копией не затрёт новую: оно сначала заберёт данные коллеги.';}
   else{w.className='sgbad';w.innerHTML='<b>Сервер запретил изменение.</b> '+esc(rightsMsg)+'<br>1. Rules → нажата кнопка <b>Publish</b>.<br>2. В строке .write стоит именно эта почта.<br>3. Вы вошли этой почтой. Затем «Проверить права».';}
   var l=$('sgLast');if(l)l.textContent=lastBy?('Последняя правка: '+lastBy+' · '+new Date(lastAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})):'Правок пока не было';
 }
 function stat(k,t){
-  var m={wait:['#e0a53a','Подключение…'],ok:['#3fa66b','В сети · синхронно'],save:['#e0a53a','Отправка…'],off:['#8a94a0','Нет сети · локально'],err:['#d94f3d','Ошибка'],ro:['#d94f3d','Только чтение']}[k]||['#8a94a0','…'];
+  var m={wait:['#e0a53a','Подключение…'],ok:['#3fa66b','В сети · синхронно'],save:['#e0a53a','Отправка…'],off:['#8a94a0','Нет сети · локально'],err:['#d94f3d','Ошибка'],ro:['#d94f3d','Только чтения'],empty:['#3d8bd4','Облако пусто']}[k]||['#8a94a0','…'];
   var e=$('sgStat');if(e){e.textContent=t||m[1];e.style.background=m[0];}
 }
 function ini(n){return (n||'?').split(/[@\s.]+/).filter(Boolean).map(function(w){return w[0];}).join('').slice(0,2).toUpperCase();}
@@ -219,83 +267,91 @@ function hue(n){var h=0;for(var i=0;i<(n||'').length;i++)h=(h*31+n.charCodeAt(i)
 function pres(v){var b=$('sgPres');if(!b)return;var cut=Date.now()-45000,l=[];if(v)for(var k in v)if(v[k]&&v[k].ts>cut)l.push(v[k]);
   b.innerHTML=l.length?l.map(function(p){return '<span class="sgav" style="background:hsl('+hue(p.name)+',52%,42%)" title="'+esc(p.name)+'">'+esc(ini(p.name))+'</span>';}).join(''):'<span class="sgm">никого в сети</span>';}
 
-/* ---------- применение данных ---------- */
+/* ---------- применение ---------- */
+function stash(){var b=readBundle();if(Object.keys(b).length)lsSet(backKey,JSON.stringify(b));}
 function tryHot(keys){
   var ks=Object.keys(keys);
-  if(window.SchoolSync&&window.SchoolSync.__bridge&&ks.length){
-    try{var v=JSON.parse(keys[ks[0]]);var br=window.SchoolSync.__bridge;
-      if(br.valid&&!br.valid(v))return false;br.write(v);br.render();return true;}catch(e){return false;}
-  }
   if(ks.length===1){
-    try{if(typeof state!=="undefined"){state=JSON.parse(keys[ks[0]]);fillAll();redraw();return true;}}catch(e){}
+    try{
+      if(typeof state!=="undefined"){
+        state=JSON.parse(keys[ks[0]]);
+        fillAll();redraw();return true;
+      }
+    }catch(e){}
   }
   return false;
 }
 function softReload(){
-  try{sessionStorage.setItem(appliedFlag,lastHash);sessionStorage.setItem('sg10-scroll',String(window.pageYOffset));sessionStorage.setItem('sg10-reload','1');}catch(e){}
+  try{sessionStorage.setItem('sg11-scroll',String(window.pageYOffset));sessionStorage.setItem('sg11-reload','1');}catch(e){}
   location.reload();
 }
 function apply(doc,force){
-  var h=bundleHash(doc.keys);
+  var keys=doc.keys||{},h=bundleHash(keys);
   if(!force&&h===lastHash){meta.rev=doc.rev||meta.rev;saveMeta();return;}
   applying=true;
   try{
-    Object.keys(doc.keys).forEach(function(k){lsSet(k,doc.keys[k]);});
-    bundleKeys().forEach(function(k){if(doc.keys[k]===undefined&&((BUNDLES[DOCKEY]||[]).indexOf(k)>=0))lsDel(k);});
-    lastHash=h;meta.rev=doc.rev||meta.rev;meta.ts=doc.updatedAt||Date.now();saveMeta();
+    Object.keys(keys).forEach(function(k){lsSet(k,keys[k]);});
+    bundleKeys().forEach(function(k){if(keys[k]===undefined&&((BUNDLES[DOCKEY]||[]).indexOf(k)>=0))lsDel(k);});
+    lastHash=h;meta.rev=doc.rev||0;meta.ts=doc.updatedAt||Date.now();saveMeta();
     lastBy=doc.by||'коллега';lastAt=meta.ts;
-    if(!tryHot(doc.keys))softReload();else{stat('ok');paint();toast('Обновлено: '+(doc.by||'коллега'));}
+    if(!tryHot(keys))softReload();else{stat('ok');paint();toast('Обновлено: '+(doc.by||'коллега'));}
   }finally{applying=false;}
 }
 function queueApply(doc){
   if(idle())apply(doc,false);
-  else{pending=doc;stat('wait','Правка коллеги отложена');var b=$('sgApply');if(b)b.hidden=false;paint();
-    clearInterval(idleT);idleT=setInterval(function(){if(idle()&&pending){var d=pending;pending=null;var b2=$('sgApply');if(b2)b2.hidden=true;clearInterval(idleT);apply(d,false);}},1500);}
+  else{
+    pending=doc;stat('wait','Правка коллеги отложена');var b=$('sgApply');if(b)b.hidden=false;paint();
+    clearInterval(idleT);idleT=setInterval(function(){
+      if(idle()&&pending){var d=pending;pending=null;var b2=$('sgApply');if(b2)b2.hidden=true;clearInterval(idleT);apply(d,false);}
+    },1500);
+  }
 }
-document.addEventListener('focusout',function(){if(pending&&idle()){var d=pending;pending=null;var b=$('sgApply');if(b)b.hidden=true;apply(d,false);}});
+document.addEventListener('focusout',function(){
+  if(pending&&idle()){var d=pending;pending=null;var b=$('sgApply');if(b)b.hidden=true;apply(d,false);}
+});
 
-/* ---------- отправка с контролем результата ---------- */
+/* ---------- отправка ---------- */
 function push(force){
   if(IS_HUB||!connected||!ref){stat('err','Нет подключения к облаку');return;}
-  if(!canWrite){stat('ro');toast('Нет прав на изменение: сервер отклонит запись.');return;}
-  var keys=readBundle();
-  if(!Object.keys(keys).length){stat('ok');toast('Отправлять нечего: локальных данных нет.');return;}
-  var myHash=bundleHash(keys);
+  if(!canWrite){stat('ro');toast('Нет прав на изменение: сервер отклонит запись');return;}
+  var raw=readBundle();
+  if(!Object.keys(raw).length){stat('ok');toast('Отправлять нечего: локальных данных нет');return;}
+  var myHash=bundleHash(raw);
   stat('save');
   clearTimeout(watchT);
-  watchT=setTimeout(function(){stat('err','Сервер не ответил за 12 секунд');toast('Отправка не завершилась: проверьте сеть и повторите.');},12000);
+  watchT=setTimeout(function(){stat('err','Сервер не ответил за 12 секунд');toast('Отправка не завершилась: проверьте сеть и повторите');},12000);
   ref.once('value').then(function(snap){
     var doc=snap.val();
     if(doc&&doc.keys){
-      var cloudHash=bundleHash(doc.keys);
-      if(cloudHash===myHash){clearTimeout(watchT);meta.rev=doc.rev||meta.rev;lastHash=myHash;saveMeta();stat('ok');paint();return;}
+      var cloudRaw=decBundle(doc.keys),ch=bundleHash(cloudRaw);
+      if(ch===myHash){
+        clearTimeout(watchT);meta.rev=doc.rev||meta.rev;meta.ts=doc.updatedAt||meta.ts;lastHash=myHash;saveMeta();
+        rightsMsg='Данные в облаке совпадают с вашими.';stat('ok');paint();return;
+      }
       if(!force&&(doc.updatedAt||0)>meta.ts&&doc.device!==device){
         clearTimeout(watchT);
-        apply(doc,false);
-        toast('В облаке данные новее ваших: загружена версия коллеги.');
-        return;
+        apply({keys:cloudRaw,rev:doc.rev,updatedAt:doc.updatedAt,by:doc.by,device:doc.device},true);
+        toast('В облаке данные новее ваших: загружена версия коллеги');return;
       }
     }
-    var rev=(doc&&doc.rev)||0;if(meta.rev>rev)rev=meta.rev;
-    var ts=meta.ts||Date.now();
-    return ref.set({keys:keys,rev:rev+1,updatedAt:ts,by:me?me.email:'?',device:device}).then(function(){
+    var rev=Math.max((doc&&doc.rev)||0,meta.rev||0)+1,ts=meta.ts||Date.now();
+    return ref.set({keys:encBundle(raw),rev:rev,updatedAt:ts,by:me?me.email:'?',device:device}).then(function(){
       clearTimeout(watchT);
-      meta.rev=rev+1;meta.ts=ts;lastHash=myHash;saveMeta();
+      meta.rev=rev;meta.ts=ts;lastHash=myHash;saveMeta();
       lastBy=(me?me.email:'вы')+' (вы)';lastAt=ts;
+      rightsMsg='Сервер подтвердил право изменения для '+(me?me.email:'')+'.';
       stat('ok');paint();toast('Отправлено в облако: '+DOCKEY);
       if(bc)try{bc.postMessage({h:myHash});}catch(e){}
-    }).catch(function(err){
-      clearTimeout(watchT);
-      var m=(err&&err.code?err.code+': ':'')+((err&&err.message)||'отказ');
-      if(/permission/i.test(m)){canWrite=false;rightsMsg=m;document.body.classList.add('sg-ro');chip();paint();stat('ro');}
-      else{rightsMsg='Ошибка отправки: '+m;paint();stat('err');}
-      toast('Ошибка отправки: '+m);
     });
   }).catch(function(err){
-    clearTimeout(watchT);stat('err','Не удалось прочитать облако');toast('Ошибка чтения облака: '+((err&&err.message)||''));
+    clearTimeout(watchT);
+    var m=(err&&err.code?err.code+': ':'')+((err&&err.message)||'отказ');
+    if(/permission/i.test(m)){canWrite=false;rightsMsg=m;document.body.classList.add('sg-ro');chip();paint();stat('ro');toast('Сервер запретил запись: адрес не в списке редакторов');}
+    else{rightsMsg='Ошибка отправки: '+m;paint();stat('err');toast('Ошибка отправки: '+m);}
   });
 }
 function onLocalWrite(){
+  if(applying)return;
   var h=bundleHash(readBundle());
   if(h===lastHash)return;
   lastHash=h;meta.ts=Date.now();saveMeta();
@@ -311,26 +367,44 @@ Storage.prototype.setItem=function(k,v){
     onLocalWrite();
   }catch(e){}
 };
+Storage.prototype.removeItem=function(k){
+  rawDel.call(this,k);
+  try{if(!IS_HUB&&this===localStorage&&!excluded(k)&&bundleKeys().indexOf(k)>=0)onLocalWrite();}catch(e){}
+};
 function onRemote(doc){
   if(IS_HUB)return;
-  if(!doc||!doc.keys){if(canWrite&&Object.keys(readBundle()).length)push(false);return;}
-  if(doc.device===device){meta.rev=doc.rev||meta.rev;lastHash=bundleHash(doc.keys);saveMeta();stat('ok');return;}
-  var h=bundleHash(doc.keys);
+  if(!doc||!doc.keys){
+    if(meta.rev>0&&canWrite&&Object.keys(readBundle()).length){push(false);return;}
+    stat('empty');rightsMsg='В облаке пока нет данных этого раздела. На компьютере, где данные полные, нажмите «Отправить сейчас».';paint();return;
+  }
+  var raw=decBundle(doc.keys),h=bundleHash(raw);
+  if(doc.device===device){meta.rev=doc.rev||meta.rev;lastHash=h;saveMeta();stat('ok');return;}
   if(h===lastHash){meta.rev=doc.rev||meta.rev;saveMeta();stat(canWrite?'ok':'ro');return;}
-  if((doc.updatedAt||0)>=meta.ts)queueApply(doc);else push(false);
+  var d={keys:raw,rev:doc.rev,updatedAt:doc.updatedAt,by:doc.by,device:doc.device};
+  if(meta.rev===0){stash();apply(d,true);toast('Загружены общие данные. Прежняя локальная копия сохранена в резерве');return;}
+  if((doc.updatedAt||0)>=meta.ts)queueApply(d);else push(false);
 }
 function pull(manual){
-  if(!ref){if(manual)toast('Облако не подключено.');return;}
+  if(!ref){if(manual)toast('Облако не подключено');return;}
   if(manual)stat('save');
-  ref.once('value').then(function(snap){
-    var doc=snap.val();
-    if(!doc||!doc.keys){if(manual){stat('ok');toast('В облаке пока пусто.');}return;}
-    var h=bundleHash(doc.keys);
-    if(h===lastHash){meta.rev=doc.rev||meta.rev;saveMeta();stat('ok');if(manual)toast('У вас уже последняя версия.');return;}
-    if(manual|| (doc.updatedAt||0)>=meta.ts){apply(doc,manual);}
-    else if(manual){toast('Ваши локальные данные новее облака. Нажмите «Отправить сейчас», чтобы поделиться ими.');stat('ok');}
-  }).catch(function(e){stat('err');if(manual)toast('Ошибка чтения: '+((e&&e.message)||''));});
+  ref.once('value').then(function(s){
+    var doc=s.val();
+    if(!doc||!doc.keys){if(manual){stat('empty');toast('В облаке пока пусто. Нажмите «Отправить сейчас» на компьютере с полными данными');}return;}
+    var raw=decBundle(doc.keys),h=bundleHash(raw);
+    if(h===lastHash){meta.rev=doc.rev||meta.rev;saveMeta();stat('ok');if(manual)toast('У вас уже последняя версия');return;}
+    if(!manual&&meta.rev>0&&meta.ts>(doc.updatedAt||0)){push(false);return;}
+    if(manual&&meta.rev===0)stash();
+    apply({keys:raw,rev:doc.rev,updatedAt:doc.updatedAt,by:doc.by,device:doc.device},true);
+    if(manual)toast('Загружено из облака');
+  }).catch(function(e){stat('err');if(manual)toast('Ошибка чтения облака: '+((e&&e.message)||''));});
 }
+window.addEventListener('storage',function(e){
+  if(IS_HUB||applying||!e.key||bundleKeys().indexOf(e.key)<0)return;
+  var h=bundleHash(readBundle());
+  if(h===lastHash)return;
+  lastHash=h;
+  if(idle())softReload();else queueApply({keys:readBundle(),rev:meta.rev,updatedAt:Date.now(),by:'другая вкладка'});
+});
 
 /* ---------- Firebase ---------- */
 function load(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Не загрузился '+src));};document.head.appendChild(s);});}
@@ -340,10 +414,10 @@ function fb(){
   return load(b+'firebase-app-compat.js').then(function(){return load(b+'firebase-auth-compat.js');}).then(function(){return load(b+'firebase-database-compat.js');});
 }
 function check(manual){
-  if(!db||!me){rightsMsg='База не инициализирована.';paint();if(manual)toast(rightsMsg);return Promise.resolve();}
+  if(!db||!me){rightsMsg='База не инициализирована';paint();if(manual)toast(rightsMsg);return Promise.resolve();}
   var p=db.ref('rooms/'+ROOM+'/probe/'+me.uid);
   return p.set(Date.now()).then(function(){return p.remove().catch(function(){});})
-  .then(function(){canWrite=true;rightsMsg='Сервер подтвердил право изменения для '+me.email+'.';document.body.classList.remove('sg-ro');chip();paint();stat('ok');if(manual)toast('Права подтверждены: режим редактора.');})
+  .then(function(){canWrite=true;rightsMsg='Сервер подтвердил право изменения для '+me.email+'.';document.body.classList.remove('sg-ro');chip();paint();stat('ok');if(manual)toast('Права подтверждены: режим редактора');})
   .catch(function(err){
     var m=(err&&err.code?err.code+': ':'')+((err&&err.message)||'отказ');
     if(/permission/i.test(m)){canWrite=false;rightsMsg=m;document.body.classList.add('sg-ro');chip();paint();stat('ro');}
@@ -373,9 +447,9 @@ function attach(){
   ref.on('value',function(s){onRemote(s.val());},function(err){rightsMsg='Нет доступа к данным: '+((err&&err.message)||'отказ');paint();stat('err');});
   infoRef=db.ref('.info/connected');
   infoRef.on('value',function(s){stat(s.val()?(canWrite?'ok':'ro'):'off');});
-  pullT=setInterval(function(){if(connected&&!pending)pull(false);},20000);
+  pullT=setInterval(function(){if(connected&&!pending&&!applying)pull(false);},20000);
   try{
-    bc=new BroadcastChannel('sg10-'+DOCKEY);
+    bc=new BroadcastChannel('sg11-'+DOCKEY);
     bc.onmessage=function(e){
       var h=e.data&&e.data.h;if(!h||h===lastHash)return;
       lastHash=h;
@@ -389,13 +463,12 @@ function start(){
   loadMeta();gate();dock();homeBtn();
   lastHash=bundleHash(readBundle());
   try{
-    if(sessionStorage.getItem('sg10-reload')){
-      sessionStorage.removeItem('sg10-reload');
-      var y=parseInt(sessionStorage.getItem('sg10-scroll')||'0',10);
-      sessionStorage.removeItem('sg10-scroll');
+    if(sessionStorage.getItem('sg11-reload')){
+      sessionStorage.removeItem('sg11-reload');
+      var y=parseInt(sessionStorage.getItem('sg11-scroll')||'0',10);
+      sessionStorage.removeItem('sg11-scroll');
       setTimeout(function(){window.scrollTo(0,y);},120);
     }
-    sessionStorage.removeItem(appliedFlag);
   }catch(e){}
   fb().then(function(){
     if(!firebase.apps.length)firebase.initializeApp(CFG);
@@ -411,9 +484,10 @@ function start(){
       document.dispatchEvent(new CustomEvent('sg:ready',{detail:{email:me.email,canWrite:canWrite}}));
     });
   }).catch(function(e){gate();gerr(e.message||String(e));});
-  window.addEventListener('beforeunload',function(){if(connected&&canWrite&&!IS_HUB){var h=bundleHash(readBundle());if(h!==lastHash){lastHash=h;meta.ts=Date.now();saveMeta();push(false);}}});
+  window.addEventListener('beforeunload',function(){
+    if(!IS_HUB&&connected&&canWrite){var h=bundleHash(readBundle());if(h!==lastHash){lastHash=h;meta.ts=Date.now();saveMeta();push(false);}}
+  });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-window.SchoolGuard={version:VERSION,user:function(){return me;},canWrite:function(){return canWrite;},open:function(){open=true;paint();},pull:function(){pull(true);},push:function(){push(true);},check:function(){return check(true);}};
-window.SchoolSync={version:VERSION,register:function(o){window.SchoolSync.__bridge=o;}};
+window.SchoolGuard={version:VERSION,user:function(){return me;},canWrite:function(){return canWrite;},open:function(){open=true;paint();},pull:function(){pull(true);},push:function(){meta.ts=Date.now();saveMeta();push(true);},check:function(){return check(true);}};
 })();
