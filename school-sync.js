@@ -1,14 +1,15 @@
 /* ============================================================
-   school-sync.js · версия 16
+   school-sync.js · версия 17
    Замок раздела /school/ + явная публикация правок.
    Пишем в облако ТОЛЬКО по кнопке; приём — без эха и без циклов.
-   Подключение в <head>: <script src="school-sync.js?v=16"></script>
+   Слияние построчное и пополевое (справочники: роль/должность, имя, цвет).
+   Подключение в <head>: <script src="school-sync.js?v=17"></script>
    ============================================================ */
 (function(){
 "use strict";
-if(window.__SS16__)return; window.__SS16__=true;
+if(window.__SS17__)return; window.__SS17__=true;
 
-var VERSION=16;
+var VERSION=17;
 var CFG={
   apiKey:"AIzaSyDw5h0p_wjurO6e4he6ykJyFaZvtNDp-E4",
   authDomain:"school-calendar-61b64.firebaseapp.com",
@@ -53,13 +54,14 @@ window.SchoolSync={
 var me=null,db=null,ref=null,hist=null,infoRef=null;
 var connected=false,canWrite=true,localMode=false,busy=false,open=false;
 var meta={rev:0,ts:0},base=null,tomb={},lastSeen=0,pending=null,pendPull=null;
-var timer=null,idleT=null,beatT=null,toastT=null;
+var timer=null,idleT=null,toastT=null;
 var cfg={auto:true,every:30};
 var LOG=[];
 var MK='ss16-meta-'+DOC,BK='ss16-base-'+DOC,TK='ss16-tomb-'+DOC,CK='ss16-cfg';
 
 function $(i){return document.getElementById(i);}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','&#39;':'&#39;'}[c];});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function clone(o){return o==null?o:JSON.parse(JSON.stringify(o));}
 function stable(o){
   if(o===null||typeof o!=='object')return JSON.stringify(o==null?null:o);
@@ -122,19 +124,52 @@ function deletedMap(b,l,acc){
   if(isObj(b)&&isObj(l)){Object.keys(b).forEach(function(k){if(l[k]!==undefined)deletedMap(b[k],l[k],acc);});}
   return acc;
 }
-/* построчное слияние: добавления объединяются, спор решает время изменения строки,
-   удалённые строки не воскрешаются (надгробия) */
-function mergeRec(l,r,tm,tl,tr){
+/* выбор владельца значения: сначала метки строки, затем время публикации, при равенстве — облако */
+function pick(x,y,sx,sy,tl,tr){
+  if(sx&&sy)return sx>=sy?x:y;
+  if(sx)return x;
+  if(sy)return y;
+  if(tl!==tr)return tl>tr?x:y;
+  return y;
+}
+/* пополевое слияние записи: разные поля, изменённые на разных ПК, сохраняются оба */
+function mergeRow(a,c,bb,tm,tl,tr){
+  if(eq(a,c))return clone(a);
+  var sa=stamp(a),sc=stamp(c);
+  if(!bb)return clone(pick(a,c,sa,sc,tl,tr));
+  var o={},ks={};
+  Object.keys(a).forEach(function(k){ks[k]=1;});
+  Object.keys(c).forEach(function(k){ks[k]=1;});
+  Object.keys(bb).forEach(function(k){ks[k]=1;});
+  Object.keys(ks).forEach(function(k){
+    var va=a[k],vc=c[k],vb=bb[k];
+    if(va===undefined&&vc===undefined)return;
+    if(va===undefined){o[k]=clone(vc);return;}
+    if(vc===undefined){o[k]=clone(va);return;}
+    if(eq(va,vc)){o[k]=clone(va);return;}
+    if(vb!==undefined&&eq(va,vb)){o[k]=clone(vc);return;}
+    if(vb!==undefined&&eq(vc,vb)){o[k]=clone(va);return;}
+    o[k]=clone(pick(va,vc,sa,sc,tl,tr));
+  });
+  var s=Math.max(sa,sc);
+  if(s)o.updated=s;
+  return o;
+}
+/* построчное слияние: добавления объединяются, удаления не воскрешаются (надгробия) */
+function mergeRec(l,r,b,tm,tl,tr){
   if(eq(l,r))return clone(l);
   if(recArr(l)||recArr(r)){
-    var L={},R={},out=[],seen={};
+    var L={},R={},B={},out=[],seen={};
     (Array.isArray(l)?l:[]).forEach(function(x){if(isObj(x)&&x.id!=null)L[String(x.id)]=x;});
     (Array.isArray(r)?r:[]).forEach(function(x){if(isObj(x)&&x.id!=null)R[String(x.id)]=x;});
+    (Array.isArray(b)?b:[]).forEach(function(x){if(isObj(x)&&x.id!=null)B[String(x.id)]=x;});
     var order=(Array.isArray(r)?r:[]).map(function(x){return String(x.id);});
     (Array.isArray(l)?l:[]).forEach(function(x){var id=String(x.id);if(order.indexOf(id)<0)order.push(id);});
+    Object.keys(B).forEach(function(id){if(order.indexOf(id)<0)order.push(id);});
     order.forEach(function(id){
       if(seen[id])return;seen[id]=1;
-      var a=L[id],c=R[id],row=a&&c?(stamp(a)>=stamp(c)?a:c):(a||c);
+      var a=L[id],c=R[id],bb=B[id];
+      var row=a&&c?mergeRow(a,c,bb,tm,tl,tr):(a||c);
       if(!row)return;
       if((tm||{})[id]>=stamp(row))return;
       out.push(clone(row));
@@ -148,24 +183,38 @@ function mergeRec(l,r,tm,tl,tr){
     Object.keys(ks).forEach(function(k){
       if(l[k]===undefined){o[k]=clone(r[k]);return;}
       if(r[k]===undefined){o[k]=clone(l[k]);return;}
-      o[k]=mergeRec(l[k],r[k],tm,tl,tr);
+      o[k]=mergeRec(l[k],r[k],isObj(b)?b[k]:undefined,tm,tl,tr);
     });
     return o;
   }
-  return clone(tl>=tr?l:r);
+  return clone(pick(l,r,0,0,tl,tr));
 }
-function mergeMaps(L,R,tm,tl,tr){
+function mergeMaps(L,R,B,tm,tl,tr){
   var o={},ks={};
   Object.keys(L||{}).forEach(function(k){ks[k]=1;});
   Object.keys(R||{}).forEach(function(k){ks[k]=1;});
   Object.keys(ks).forEach(function(k){
-    var a=(L||{})[k],c=(R||{})[k];
+    var a=(L||{})[k],c=(R||{})[k],bb=(B||{})[k];
     if(a===undefined){o[k]=clone(c);return;}
     if(c===undefined){o[k]=clone(a);return;}
-    if(isObj(a)&&isObj(c)){o[k]=mergeRec(a,c,tm,tl,tr);return;}
+    if(isObj(a)&&isObj(c)){o[k]=mergeRec(a,c,bb,tm,tl,tr);return;}
     o[k]=clone(tl>=tr?a:c);
   });
   return o;
+}
+/* метки времени для записей, изменённых локально относительно базы (роли, имена, цвета и т.д.) */
+function stampChanged(b,l){
+  if(recArr(l)){
+    var bm={};
+    if(recArr(b))b.forEach(function(x){bm[String(x.id)]=x;});
+    l.forEach(function(x){
+      var id=String(x.id),bb=bm[id];
+      if(!bb){if(!stamp(x))x.updated=now();return;}
+      if(!eq(x,bb))x.updated=now();
+    });
+    return;
+  }
+  if(isObj(l)&&isObj(b)){Object.keys(l).forEach(function(k){if(b[k]!==undefined)stampChanged(b[k],l[k]);});}
 }
 function cloudMap(doc){
   var o={};
@@ -392,7 +441,7 @@ function buildPanel(){
     '<div class="ssRowCtl"><span>Автоприём чужих правок</span><label class="ssSw"><input type="checkbox" id="ssAuto"><i></i></label></div>'+
     '<div class="ssRowCtl"><span>Интервал автоприёма</span><select id="ssEvery">'+
     '<option value="15">15 сек</option><option value="30">30 сек</option><option value="60">60 сек</option><option value="120">2 мин</option></select></div>'+
-    '<div class="ssNote ok">Запись в облако — только по кнопке «Опубликовать». Добавления объединяются построчно, спор решает время изменения строки, удаления не воскрешаются.</div></div>'+
+    '<div class="ssNote ok">Запись в облако — только по кнопке «Опубликовать». Мероприятия сливаются построчно, справочники людей и мест — пополевo: роль, имя и цвет, изменённые на разных ПК, сохраняются оба. Удаления не воскрешаются.</div></div>'+
     (syncable()?'<div class="ssSec"><div class="ssT">Версии в облаке</div><div id="ssVers"><span class="ssKV">загрузка…</span></div></div>':'')+
     '<div class="ssSec"><div class="ssT">Журнал</div><div class="ssLog" id="ssLog"></div></div>';
   $('ssHide').onclick=function(){openPanel(false);};
@@ -503,10 +552,11 @@ function publish(){
   if(!Object.keys(localRaw).length)return toast('Нет данных для публикации');
   busy=true;setStat('save');paint();
   var L=stripMap(localRaw),at=now();
+  stampChanged(base,L);
   ref.once('value').then(function(s){
     var doc=s.val()||{},R=cloudMap(doc);
     var tm=mergeTomb(mergeTomb(tomb,doc.tomb||{}),deletedMap(base,L));
-    var M=mergeMaps(L,R,tm,meta.ts||at,doc.updatedAt||0);
+    var M=mergeMaps(L,R,base||{},tm,at,doc.updatedAt||0);
     var nr=(doc.rev||0)+1,keys={};
     Object.keys(M).forEach(function(k){keys[enc(k)]=JSON.stringify(M[k]);});
     return ref.set({keys:keys,tomb:tm,rev:nr,updatedAt:at,by:me.email}).then(function(){
@@ -545,7 +595,7 @@ function applyDoc(doc,manual){
   var localRaw=readLocalMap();
   if(!Object.keys(localRaw).length)return;
   var R=cloudMap(doc),tm=mergeTomb(tomb,doc.tomb||{});
-  var M=mergeMaps(stripMap(localRaw),R,tm,meta.ts||0,doc.updatedAt||0);
+  var M=mergeMaps(stripMap(localRaw),R,base||{},tm,meta.ts||0,doc.updatedAt||0);
   base=clone(M);save(BK,base);tomb=tm;save(TK,tomb);
   meta.rev=Math.max(meta.rev,doc.rev||0);save(MK,meta);lastSeen=doc.rev||0;
   var changed=applyMap(M,localRaw,'pull');
@@ -559,7 +609,7 @@ function restore(x,r){
   if(busy||!ref)return;
   busy=true;setStat('save');
   var localRaw=readLocalMap(),R=cloudMap(x),tm=mergeTomb(tomb,x.tomb||{});
-  var M=mergeMaps(stripMap(localRaw),R,tm,0,x.at||0);
+  var M=mergeMaps(stripMap(localRaw),R,base||{},tm,0,x.at||0);
   var at=now(),nr=(meta.rev||0)+1,keys={};
   Object.keys(M).forEach(function(k){keys[enc(k)]=JSON.stringify(M[k]);});
   ref.set({keys:keys,tomb:tm,rev:nr,updatedAt:at,by:me.email}).then(function(){
