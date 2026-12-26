@@ -1,15 +1,16 @@
 /* ============================================================
-   school-sync.js · версия 17
+   school-sync.js · версия 18
    Замок раздела /school/ + явная публикация правок.
    Пишем в облако ТОЛЬКО по кнопке; приём — без эха и без циклов.
    Слияние построчное и пополевое (справочники: роль/должность, имя, цвет).
-   Подключение в <head>: <script src="school-sync.js?v=17"></script>
+   Кнопка публикации: серая без правок, цветная со счётчиком при правках.
+   Подключение в <head>: <script src="school-sync.js?v=18"></script>
    ============================================================ */
 (function(){
 "use strict";
-if(window.__SS17__)return; window.__SS17__=true;
+if(window.__SS18__)return; window.__SS18__=true;
 
-var VERSION=17;
+var VERSION=18;
 var CFG={
   apiKey:"AIzaSyDw5h0p_wjurO6e4he6ykJyFaZvtNDp-E4",
   authDomain:"school-calendar-61b64.firebaseapp.com",
@@ -46,6 +47,8 @@ var adapters={};
 window.SchoolSync={
   version:VERSION,
   register:function(a){if(a&&a.key)adapters[a.key]=a;},
+  adapter:function(k){return adapters[k||DOC]||null;},
+  dirty:function(){return dirtyN;},
   sync:function(){publish();},
   pull:function(){pull(true);},
   open:function(){openPanel(true);}
@@ -54,8 +57,9 @@ window.SchoolSync={
 var me=null,db=null,ref=null,hist=null,infoRef=null;
 var connected=false,canWrite=true,localMode=false,busy=false,open=false;
 var meta={rev:0,ts:0},base=null,tomb={},lastSeen=0,pending=null,pendPull=null;
-var timer=null,idleT=null,toastT=null;
+var timer=null,idleT=null,toastT=null,dirtyT=null;
 var cfg={auto:true,every:30};
+var dirtyN=0,prevDirty=0,suppressUnload=false,baseTitle='';
 var LOG=[];
 var MK='ss16-meta-'+DOC,BK='ss16-base-'+DOC,TK='ss16-tomb-'+DOC,CK='ss16-cfg';
 
@@ -124,7 +128,6 @@ function deletedMap(b,l,acc){
   if(isObj(b)&&isObj(l)){Object.keys(b).forEach(function(k){if(l[k]!==undefined)deletedMap(b[k],l[k],acc);});}
   return acc;
 }
-/* выбор владельца значения: сначала метки строки, затем время публикации, при равенстве — облако */
 function pick(x,y,sx,sy,tl,tr){
   if(sx&&sy)return sx>=sy?x:y;
   if(sx)return x;
@@ -132,7 +135,6 @@ function pick(x,y,sx,sy,tl,tr){
   if(tl!==tr)return tl>tr?x:y;
   return y;
 }
-/* пополевое слияние записи: разные поля, изменённые на разных ПК, сохраняются оба */
 function mergeRow(a,c,bb,tm,tl,tr){
   if(eq(a,c))return clone(a);
   var sa=stamp(a),sc=stamp(c);
@@ -155,7 +157,6 @@ function mergeRow(a,c,bb,tm,tl,tr){
   if(s)o.updated=s;
   return o;
 }
-/* построчное слияние: добавления объединяются, удаления не воскрешаются (надгробия) */
 function mergeRec(l,r,b,tm,tl,tr){
   if(eq(l,r))return clone(l);
   if(recArr(l)||recArr(r)){
@@ -202,7 +203,6 @@ function mergeMaps(L,R,B,tm,tl,tr){
   });
   return o;
 }
-/* метки времени для записей, изменённых локально относительно базы (роли, имена, цвета и т.д.) */
 function stampChanged(b,l){
   if(recArr(l)){
     var bm={};
@@ -227,13 +227,77 @@ function cloudMap(doc){
 function idle(){
   var a=document.activeElement;
   if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return false;
-  return !document.querySelector('.open,#floatLayer.open,#drawer.open,#confirmModal.open');
+  return !document.querySelector('.open,#floatLayer.open,#drawer.open,#confirmModal.open,#pcModal.on');
 }
 function baseUrl(){
   var s=document.querySelector('script[src*="school-sync.js"]');
   if(s&&s.src)return s.src.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
   return location.origin+'/school/';
 }
+
+/* ---------- счётчик неопубликованных правок ---------- */
+function diffCount(l,b){
+  if(eq(l,b))return 0;
+  if(b===undefined||b===null){
+    if(recArr(l))return l.length;
+    if(isObj(l)){var s=0;Object.keys(l).forEach(function(k){s+=diffCount(l[k],undefined);});return s||1;}
+    return 1;
+  }
+  if(recArr(l)&&recArr(b)){
+    var B={},L={},n=0;
+    b.forEach(function(x){B[String(x.id)]=x;});
+    l.forEach(function(x){L[String(x.id)]=x;});
+    Object.keys(L).forEach(function(id){
+      if(!B[id])n++;
+      else if(!eq(L[id],B[id]))n++;
+    });
+    Object.keys(B).forEach(function(id){if(!L[id])n++;});
+    return n;
+  }
+  if(isObj(l)&&isObj(b)){
+    var ks={},t=0;
+    Object.keys(l).forEach(function(k){ks[k]=1;});
+    Object.keys(b).forEach(function(k){ks[k]=1;});
+    Object.keys(ks).forEach(function(k){t+=diffCount(l[k],b[k]);});
+    return t;
+  }
+  return 1;
+}
+function computeDirty(){
+  if(!syncable()){setDirty(0);return;}
+  var L=stripMap(readLocalMap());
+  setDirty(diffCount(L,base||null));
+}
+function scheduleDirty(){clearTimeout(dirtyT);dirtyT=setTimeout(computeDirty,350);}
+function setDirty(n){
+  dirtyN=n;
+  var pub=$('ssPub'),ps=$('ssSync'),badge=$('ssPubN'),line=$('ssDirty');
+  var active=n>0&&!localMode;
+  if(pub){
+    pub.disabled=!active;
+    pub.classList.toggle('dirty',active);
+    pub.classList.toggle('clean',!active);
+    pub.title=active?('Неопубликованных правок: '+n+' — нажмите, чтобы передать в общий доступ'):'Нет неопубликованных правок';
+  }
+  if(ps){ps.disabled=!active;ps.classList.toggle('p',active);}
+  if(badge){badge.textContent=n>0?String(n):'';badge.style.display=n>0?'inline-block':'none';}
+  if(line)line.innerHTML=n>0
+    ?('Неопубликованных правок: <b>'+n+'</b>. Нажмите «Опубликовать», чтобы коллеги их увидят.')
+    :'Все правки опубликованы — облако и этот браузер совпадают.';
+  if(baseTitle)document.title=(n>0?'● ':'')+baseTitle;
+  if(n>0&&prevDirty===0&&!localMode)toast('Есть неопубликованные правки — нажмите «Опубликовать в общий доступ»');
+  prevDirty=n;
+}
+var rawSet=Storage.prototype.setItem;
+Storage.prototype.setItem=function(k,v){
+  rawSet.call(this,k,v);
+  try{
+    if(this===localStorage&&bundleKeys().indexOf(k)>=0&&!suppressUnload)scheduleDirty();
+  }catch(e){}
+};
+window.addEventListener('beforeunload',function(e){
+  if(dirtyN>0&&!suppressUnload){e.preventDefault();e.returnValue='';return '';}
+});
 
 /* ---------- визуальный язык ---------- */
 var st=document.createElement('style');
@@ -295,9 +359,14 @@ st.textContent=
  "background:var(--sf);color:var(--t2);cursor:pointer}"+
 "#ssDock button:hover{border-color:var(--a1);color:var(--a1)}"+
 "#ssDock button:active{transform:scale(.97)}"+
-"#ssDock button.pub{background:linear-gradient(120deg,var(--a1),var(--a3));border:none;color:#04211C;font-weight:700;"+
- "box-shadow:0 10px 26px rgba(46,211,183,.25)}"+
-"#ssDock button.pub:hover{color:#04211C;filter:brightness(1.06)}"+
+"#ssDock button.pub{border:none;font-weight:700;display:inline-flex;align-items:center;gap:6px}"+
+"#ssDock button.pub.clean{background:#374746;color:#7f9291;box-shadow:none;cursor:default;border:1px solid var(--ln)}"+
+"#ssDock button.pub.clean:hover{color:#7f9291;border-color:var(--ln)}"+
+"#ssDock button.pub.dirty{background:linear-gradient(120deg,var(--a2),var(--a4));color:#2A1B00;"+
+ "box-shadow:0 10px 26px rgba(242,169,59,.3);animation:ssPub 1.7s ease-in-out infinite}"+
+"#ssDock button.pub.dirty:hover{color:#2A1B00;filter:brightness(1.07)}"+
+"@keyframes ssPub{50%{box-shadow:0 0 0 9px rgba(242,169,59,.13)}}"+
+"#ssPubN{display:none;font:700 10.5px var(--m);background:rgba(42,27,0,.28);color:#2A1B00;border-radius:999px;padding:2px 8px}"+
 "#ssDock button.warn{border-color:rgba(242,169,59,.5);color:var(--a2)}"+
 "#ssPanel{display:none;width:min(400px,94vw);max-height:min(72vh,620px);overflow:auto;"+
  "background:linear-gradient(165deg,var(--sf),var(--dom));border:1px solid var(--ln);border-radius:18px;padding:15px 17px;"+
@@ -322,6 +391,7 @@ st.textContent=
 ".ssBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}"+
 ".ssB{font:600 12px var(--f);border-radius:9px;padding:7px 11px;cursor:pointer;border:1px solid var(--ln);background:var(--dom2);color:var(--t2)}"+
 ".ssB:hover{border-color:var(--a1);color:var(--a1)}"+
+".ssB:disabled{opacity:.45;cursor:default}"+
 ".ssB.p{background:linear-gradient(120deg,var(--a1),var(--a3));border-color:transparent;color:#04211C;font-weight:700}"+
 ".ssB.d{border-color:rgba(255,92,92,.45);color:#FFB3B3}"+
 ".ssRowCtl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font:12.5px var(--f);color:var(--t2)}"+
@@ -346,7 +416,7 @@ st.textContent=
 "body.ss-ro #ssDock button,body.ss-ro #ssDock input,body.ss-ro #ssDock select,body.ss-ro #ssGate input,body.ss-ro #ssGate button{opacity:1;pointer-events:auto}"+
 "@media(max-width:720px){#ssDock{left:10px;bottom:10px}#ssChip b{max-width:96px}#ssToast{bottom:130px}}"+
 "@media(prefers-reduced-motion:reduce){#ssCard,#ssPanel,#ssToast,.ssSw i,.ssSw i:after{animation:none;transition:none}"+
- "#ssChip .dot.ok{animation:none}#ssSpin b{animation-duration:1.6s}}";
+ "#ssChip .dot.ok,#ssDock button.pub.dirty{animation:none}#ssSpin b{animation-duration:1.6s}}";
 document.head.appendChild(st);
 
 /* ---------- замок входа ---------- */
@@ -373,7 +443,7 @@ function gate(mode,msg){
   $('ssGo').onclick=signIn;
   $('ssOff').onclick=function(){
     localMode=true;unlock();g.remove();buildDock();
-    setStat('bad','Локальный режим');
+    setStat('bad','Локальный режим');setDirty(0);
     log('локальный режим');toast('Синхронизация отключена: данные только в этом браузере');
   };
   $('ssPass').addEventListener('keydown',function(e){if(e.key==='Enter')signIn();});
@@ -410,8 +480,9 @@ function buildDock(){
   chip.onclick=function(){openPanel(!open);};
   row.appendChild(chip);
   if(syncable()){
-    var pub=document.createElement('button');pub.type='button';pub.className='pub';pub.id='ssPub';
-    pub.textContent='Опубликовать в общий доступ';pub.onclick=function(){publish();};
+    var pub=document.createElement('button');pub.type='button';pub.className='pub clean';pub.id='ssPub';
+    pub.innerHTML='Опубликовать в общий доступ<span id="ssPubN"></span>';
+    pub.onclick=function(){publish();};
     row.appendChild(pub);
     var pl=document.createElement('button');pl.type='button';pl.id='ssPull';pl.textContent='Получить';
     pl.onclick=function(){pull(true);};
@@ -424,12 +495,14 @@ function buildDock(){
   }
   buildPanel();
   paint();
+  computeDirty();
 }
 function buildPanel(){
   var p=$('ssPanel');if(!p)return;
   p.innerHTML='<h2>Синхронизация<button id="ssHide" type="button">скрыть</button></h2>'+
     '<div class="ssSec"><div class="ssKV"><span class="ssPill" id="ssStat">…</span><span id="ssRoom"></span></div>'+
     '<div class="ssKV" style="margin-top:6px" id="ssWho"></div><div id="ssNote"></div>'+
+    '<div class="ssKV" style="margin-top:6px" id="ssDirty"></div>'+
     '<div class="ssKV" style="margin-top:6px" id="ssLast"></div></div>'+
     '<div class="ssSec"><div class="ssT">Управление</div><div class="ssBtns">'+
     (syncable()?'<button class="ssB p" id="ssSync" type="button">Опубликовать</button>'+
@@ -471,7 +544,7 @@ function buildPanel(){
 function openPanel(on){
   open=!!on;
   var p=$('ssPanel');if(p)p.classList.toggle('on',open);
-  if(open){paint();loadVers();cloudInfo();}
+  if(open){paint();loadVers();cloudInfo();computeDirty();}
 }
 function setStat(k,t){
   var m={ok:['ok','В сети · общее принято'],save:['save','Обмен…'],wait:['save','Подключение…'],
@@ -537,6 +610,7 @@ function applyMap(M,localRaw,reason){
     }else{
       Object.keys(merged).forEach(function(k){try{localStorage.setItem(k,JSON.stringify(merged[k]));}catch(e){}});
       if(idle()){
+        suppressUnload=true;
         try{sessionStorage.setItem('ss16-scroll',String(window.pageYOffset||0));}catch(e){}
         location.reload();
       }else{pending=function(){applyMap(M,localRaw,reason);};}
@@ -548,6 +622,7 @@ function publish(){
   if(localMode||!me||!ref)return toast('Сначала войдите в общий доступ');
   if(!canWrite)return toast('Сервер запретил запись: почта не в списке редакторов');
   if(busy)return;
+  if(dirtyN===0)return toast('Нечего публиковать: правок нет');
   var localRaw=readLocalMap();
   if(!Object.keys(localRaw).length)return toast('Нет данных для публикации');
   busy=true;setStat('save');paint();
@@ -569,7 +644,7 @@ function publish(){
       meta={rev:nr,ts:at};save(MK,meta);
       base=clone(M);save(BK,base);tomb=tm;save(TK,tomb);lastSeen=nr;
       applyMap(M,localRaw,'publish');
-      busy=false;setStat(canWrite?'ok':'ro');paint();
+      busy=false;setStat(canWrite?'ok':'ro');paint();computeDirty();
       log('опубликовано, ред. '+nr);toast('Опубликовано в общий доступ · ред. '+nr);
       cloudInfo();
     });
@@ -599,7 +674,7 @@ function applyDoc(doc,manual){
   base=clone(M);save(BK,base);tomb=tm;save(TK,tomb);
   meta.rev=Math.max(meta.rev,doc.rev||0);save(MK,meta);lastSeen=doc.rev||0;
   var changed=applyMap(M,localRaw,'pull');
-  setStat(canWrite?'ok':'ro');paint();
+  setStat(canWrite?'ok':'ro');paint();computeDirty();
   log((manual?'получено':'принято из общего')+', ред. '+doc.rev);
   toast((manual?'Получено из общего доступа':'Обновлено из общего доступа')+' · ред. '+doc.rev+(changed?'':' · без изменений'));
   cloudInfo();
@@ -616,7 +691,7 @@ function restore(x,r){
     if(hist)hist.child(String(nr)).set({keys:keys,tomb:tm,by:me.email,at:at}).catch(function(){});
     meta={rev:nr,ts:at};save(MK,meta);base=clone(M);save(BK,base);tomb=tm;save(TK,tomb);lastSeen=nr;
     applyMap(M,localRaw,'restore');
-    busy=false;setStat('ok');paint();
+    busy=false;setStat('ok');paint();computeDirty();
     log('возврат версии '+r+', ред. '+nr);toast('Возвращена ред. '+r+' · новая ред. '+nr);
     loadVers();cloudInfo();
   }).catch(function(e){busy=false;setStat('bad');toast('Не удалось вернуть версию');});
@@ -658,6 +733,7 @@ function attachCloud(){
   idleT=setInterval(function(){
     if(pending&&idle()){var f=pending;pending=null;f();}
     if(pendPull&&idle()){var d=pendPull;pendPull=null;applyDoc(d,false);}
+    computeDirty();
   },2000);
   pull(false);
 }
@@ -669,6 +745,7 @@ function loadScript(src){
   });
 }
 function start(){
+  baseTitle=document.title;
   meta=load(MK,{rev:0,ts:0});base=load(BK,null);tomb=load(TK,{});cfg=load(CK,{auto:true,every:30});
   try{
     var y=parseInt(sessionStorage.getItem('ss16-scroll')||'0',10);
