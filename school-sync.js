@@ -1,17 +1,17 @@
 /* ============================================================
-   school-sync.js · версия 20
+   school-sync.js · версия 21
    Замок раздела /school/ + явная публикация правок.
    Пишем в облако ТОЛЬКО по кнопке; приём — без эха и без циклов.
    Слияние построчное и пополевое (справочники: роль/должность, имя, цвет).
    Кнопка публикации: серая без правок, цветная со счётчиком при правках.
    Разделы без адаптера: одна перезагрузка на ревизию, без циклов при входе.
-   Подключение в <head>: <script src="school-sync.js?v=20"></script>
+   Подключение в <head>: <script src="school-sync.js?v=21"></script>
    ============================================================ */
 (function(){
 "use strict";
-if(window.__SS20__)return; window.__SS20__=true;
+if(window.__SS21__)return; window.__SS21__=true;
 
-var VERSION=20;
+var VERSION=21;
 var CFG={
   apiKey:"AIzaSyDw5h0p_wjurO6e4he6ykJyFaZvtNDp-E4",
   authDomain:"school-calendar-61b64.firebaseapp.com",
@@ -37,7 +37,9 @@ var BUNDLES={
   attestation:['s630sT','s630dT'],
   attendance:[]
 };
-var PERSONAL=['pub','settings','ui','view','flags','activity','theme','prefs','personal'];
+var PERSONAL=['pub','settings','ui','view','flags','activity','theme','prefs','personal',
+  'colors','legend','palette','geo','blocks','exp','sort','filter','sel','drawer','hint',
+  'busy','saved','mem','activeMonth','month'];
 var VOLATILE={
   'schoolPlanDashboard.v4':['activeMonth','activity','flags','settings'],
   'audit-markov-v9':['ui','view','sel','drawer','hint','busy','saved'].concat(PERSONAL),
@@ -234,9 +236,12 @@ function cloudMap(doc){
   });
   return o;
 }
-function idle(){
+function isTyping(){
   var a=document.activeElement;
-  if(a&&(/INPUT|TEXTAREA/SELECT/.test(a.tagName)||a.isContentEditable))return false;
+  return !!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable));
+}
+function idle(){
+  if(isTyping())return false;
   return !document.querySelector('.open,#floatLayer.open,#drawer.open,#confirmModal.open,#pcModal.on');
 }
 function baseUrl(){
@@ -338,8 +343,9 @@ function setDirty(n){
   if(line)line.innerHTML=n>0
     ?('Неопубликованных правок: <b>'+n+'</b>. Нажмите «Опубликовать», чтобы коллеги их увидят.')
     :'Все правки опубликованы — облако и этот браузер совпадают.';
-  if(baseTitle)document.title=(n>0?'● ':'')+baseTitle;
-  if(n>0&&prevDirty===0&&!localMode)toast('Есть неопубликованные правки — нажмите «Опубликовать в общий доступ»');
+  var signed=!!me||localMode;
+  if(baseTitle)document.title=(n>0&&signed?'● ':'')+baseTitle;
+  if(n>0&&prevDirty===0&&!localMode&&me)toast('Есть неопубликованные правки — нажмите «Опубликовать в общий доступ»');
   prevDirty=n;
 }
 function rebaseline(){
@@ -355,7 +361,7 @@ Storage.prototype.setItem=function(k,v){
   }catch(e){}
 };
 window.addEventListener('beforeunload',function(e){
-  if(dirtyN>0&&!suppressUnload){e.preventDefault();e.returnValue='';return '';}
+  if(dirtyN>0&&!suppressUnload&&(me||localMode)){e.preventDefault();e.returnValue='';return '';}
 });
 
 /* ---------- визуальный язык ---------- */
@@ -682,7 +688,6 @@ function applyMap(M,localRaw,rev){
         try{sessionStorage.setItem('ss16-scroll',String(window.pageYOffset||0));}catch(e){}
         location.reload();
       }else if(guard===String(rev)){
-        /* эта ревизия уже применена и страница перезагружена: принимаем нормализацию приложения */
         base=clone(stripMap(readLocalMap()));
         save(BK,base);
         computeDirty();
@@ -699,8 +704,7 @@ function doPublish(force){
   if(!canWrite)return toast('Сервер запретил запись: почта не в списке редакторов');
   if(busy)return;
   if(!force&&dirtyN===0)return toast('Нечего публиковать: правок нет');
-  var a=document.activeElement;
-  if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){try{a.blur();}catch(e){}}
+  if(isTyping()){try{document.activeElement.blur();}catch(e){}}
   busy=true;setStat('save');paint();
   setTimeout(function(){
     var localRaw=readLocalMap();
