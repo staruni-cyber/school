@@ -1,17 +1,17 @@
 /* ============================================================
-   school-sync.js · версия 19
+   school-sync.js · версия 20
    Замок раздела /school/ + явная публикация правок.
    Пишем в облако ТОЛЬКО по кнопке; приём — без эха и без циклов.
    Слияние построчное и пополевое (справочники: роль/должность, имя, цвет).
    Кнопка публикации: серая без правок, цветная со счётчиком при правках.
-   Счётчик считается по содержанию; список правок и аварийные действия в панели.
-   Подключение в <head>: <script src="school-sync.js?v=19"></script>
+   Разделы без адаптера: одна перезагрузка на ревизию, без циклов при входе.
+   Подключение в <head>: <script src="school-sync.js?v=20"></script>
    ============================================================ */
 (function(){
 "use strict";
-if(window.__SS19__)return; window.__SS19__=true;
+if(window.__SS20__)return; window.__SS20__=true;
 
-var VERSION=19;
+var VERSION=20;
 var CFG={
   apiKey:"AIzaSyDw5h0p_wjurO6e4he6ykJyFaZvtNDp-E4",
   authDomain:"school-calendar-61b64.firebaseapp.com",
@@ -37,14 +37,16 @@ var BUNDLES={
   attestation:['s630sT','s630dT'],
   attendance:[]
 };
+var PERSONAL=['pub','settings','ui','view','flags','activity','theme','prefs','personal'];
 var VOLATILE={
   'schoolPlanDashboard.v4':['activeMonth','activity','flags','settings'],
-  'audit-markov-v9':['ui','view','sel','drawer','hint','busy','saved'],
-  's630sT':['mem'],
-  'diagcal-dashboard-v4':['pub'],
-  'school-events-v4':['pub']
+  'audit-markov-v9':['ui','view','sel','drawer','hint','busy','saved'].concat(PERSONAL),
+  's630sT':['mem'].concat(PERSONAL),
+  's630dT':PERSONAL.slice(),
+  'diagcal-dashboard-v4':PERSONAL.slice(),
+  'school-events-v4':PERSONAL.slice()
 };
-var PATHNAME={plans:'Месяц',directory:'Люди',venues:'Места',breaks:'Периоды',views:'Виды'};
+var PATHNAME={plans:'Месяц',directory:'Люди',venues:'Места',breaks:'Периоды',views:'Виды',events:'События',categories:'Категории'};
 var adapters={};
 window.SchoolSync={
   version:VERSION,
@@ -58,12 +60,12 @@ window.SchoolSync={
 
 var me=null,db=null,ref=null,hist=null,infoRef=null;
 var connected=false,canWrite=true,localMode=false,busy=false,open=false;
-var meta={rev:0,ts:0},base=null,tomb={},lastSeen=0,pending=null,pendPull=null;
+var meta={rev:0,ts:0,seen:0},base=null,tomb={},lastSeen=0,pending=null,pendPull=null;
 var timer=null,idleT=null,toastT=null,dirtyT=null;
 var cfg={auto:true,every:30};
 var dirtyN=0,prevDirty=0,suppressUnload=false,baseTitle='';
 var LOG=[];
-var MK='ss16-meta-'+DOC,BK='ss16-base-'+DOC,TK='ss16-tomb-'+DOC,CK='ss16-cfg';
+var MK='ss16-meta-'+DOC,BK='ss16-base-'+DOC,TK='ss16-tomb-'+DOC,CK='ss16-cfg',RK='ss20-reload-'+DOC;
 
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -78,7 +80,6 @@ function eq(a,b){return stable(a)===stable(b);}
 function isObj(x){return x&&typeof x==='object'&&!Array.isArray(x);}
 function recArr(a){return Array.isArray(a)&&a.length>0&&a.every(function(x){return isObj(x)&&x.id!=null;});}
 function stamp(x){return isObj(x)?(typeof x.updated==='number'?x.updated:(typeof x.created==='number'?x.created:0)):0;}
-/* копия без служебных меток времени — для сравнения содержания */
 function norm(o){
   if(Array.isArray(o))return o.map(norm);
   if(isObj(o)){var r={};Object.keys(o).forEach(function(k){if(k==='updated'||k==='created')return;r[k]=norm(o[k]);});return r;}
@@ -92,6 +93,7 @@ function dec(k){return String(k).replace(/~([0-9a-f]{1,2})~/g,function(_,h){retu
 function load(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function now(){return Date.now();}
+function saveMeta(){save(MK,meta);}
 function log(t){LOG.unshift({t:t,ts:now()});if(LOG.length>14)LOG.pop();paintLog();}
 function toast(m){
   var t=$('ssToast');
@@ -234,7 +236,7 @@ function cloudMap(doc){
 }
 function idle(){
   var a=document.activeElement;
-  if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return false;
+  if(a&&(/INPUT|TEXTAREA/SELECT/.test(a.tagName)||a.isContentEditable))return false;
   return !document.querySelector('.open,#floatLayer.open,#drawer.open,#confirmModal.open,#pcModal.on');
 }
 function baseUrl(){
@@ -617,7 +619,7 @@ function setStat(k,t){
 }
 function paint(){
   var p=$('ssPanel');if(!p)return;
-  $('ssRoom').textContent=ROOM+' / '+DOC+' · ред. '+meta.rev;
+  $('ssRoom').textContent=ROOM+' / '+DOC+' · ред. '+meta.rev+' · применено '+lastSeen;
   $('ssWho2').textContent=me?me.email:(localMode?'локально':'—');
   var r=$('ssRole');r.textContent=canWrite?'редактор':'чтение';r.className='r'+(canWrite?'':' ro');
   $('ssWho').innerHTML=me?('Вы вошли как <b>'+esc(me.email)+'</b>'):(localMode?'Вход не выполнен · локальный режим':'Вход не выполнен');
@@ -661,7 +663,7 @@ function loadVers(){
 }
 
 /* ---------- обмен ---------- */
-function applyMap(M,localRaw){
+function applyMap(M,localRaw,rev){
   var merged=attachVolatile(M,localRaw);
   var changed=!eq(stripMap(merged),stripMap(localRaw));
   if(changed){
@@ -672,11 +674,21 @@ function applyMap(M,localRaw){
       a.write(s);a.render();
     }else{
       Object.keys(merged).forEach(function(k){try{localStorage.setItem(k,JSON.stringify(merged[k]));}catch(e){}});
-      if(idle()){
+      var guard=null;
+      try{guard=sessionStorage.getItem(RK);}catch(e){}
+      if(idle()&&guard!==String(rev)){
+        try{sessionStorage.setItem(RK,String(rev));}catch(e){}
         suppressUnload=true;
         try{sessionStorage.setItem('ss16-scroll',String(window.pageYOffset||0));}catch(e){}
         location.reload();
-      }else{pending=function(){applyMap(M,localRaw);};}
+      }else if(guard===String(rev)){
+        /* эта ревизия уже применена и страница перезагружена: принимаем нормализацию приложения */
+        base=clone(stripMap(readLocalMap()));
+        save(BK,base);
+        computeDirty();
+      }else{
+        pending=function(){applyMap(M,localRaw,rev);};
+      }
     }
   }
   return changed;
@@ -708,9 +720,9 @@ function doPublish(force){
             while(kk.length>12)hist.child(String(kk.shift())).remove();
           }).catch(function(){});
         }).catch(function(){});
-        meta={rev:nr,ts:at};save(MK,meta);
+        meta={rev:nr,ts:at,seen:nr};saveMeta();
         tomb=tm;save(TK,tomb);lastSeen=nr;
-        var res=applyMap(M,localRaw);
+        var res=applyMap(M,localRaw,nr);
         if(res!=='blocked')rebaseline();else{base=clone(M);save(BK,base);computeDirty();}
         busy=false;setStat(canWrite?'ok':'ro');paint();
         log((force?'принудительно опубликовано':'опубликовано')+', ред. '+nr);
@@ -729,15 +741,15 @@ function doPublish(force){
 function acceptCloud(){
   if(localMode||!me||!ref)return toast('Сначала войдите в общий доступ');
   if(busy)return;
-  if(!window.confirm('Заменить локальные данные общими из облака? Неопубликованные правки будут потеряны (резерв можно скачать beforehand).'))return;
+  if(!window.confirm('Заменить локальные данные общими из облака? Неопубликованные правки будут потеряны (резерв можно скачать заранее).'))return;
   busy=true;setStat('save');
   ref.once('value').then(function(s){
     var doc=s.val();
     if(!doc||!doc.keys){busy=false;setStat('ok');return toast('В облаке пока пусто');}
     var localRaw=readLocalMap(),R=cloudMap(doc);
-    var res=applyMap(R,localRaw);
+    var res=applyMap(R,localRaw,doc.rev);
     tomb=mergeTomb(tomb,doc.tomb||{});save(TK,tomb);
-    meta.rev=Math.max(meta.rev,doc.rev||0);save(MK,meta);lastSeen=doc.rev||0;
+    meta.rev=Math.max(meta.rev,doc.rev||0);meta.seen=doc.rev||0;saveMeta();lastSeen=doc.rev||0;
     if(res!=='blocked')rebaseline();else computeDirty();
     busy=false;setStat(canWrite?'ok':'ro');paint();
     log('принято облако как есть, ред. '+doc.rev);
@@ -761,8 +773,8 @@ function applyDoc(doc,manual){
   var R=cloudMap(doc),tm=mergeTomb(tomb,doc.tomb||{});
   var M=mergeMaps(stripMap(localRaw),R,base||{},tm,meta.ts||0,doc.updatedAt||0);
   base=clone(M);save(BK,base);tomb=tm;save(TK,tomb);
-  meta.rev=Math.max(meta.rev,doc.rev||0);save(MK,meta);lastSeen=doc.rev||0;
-  var changed=applyMap(M,localRaw);
+  meta.rev=Math.max(meta.rev,doc.rev||0);meta.seen=doc.rev||0;saveMeta();lastSeen=doc.rev||0;
+  var changed=applyMap(M,localRaw,doc.rev);
   setStat(canWrite?'ok':'ro');paint();computeDirty();
   log((manual?'получено':'принято из общего')+', ред. '+doc.rev);
   toast((manual?'Получено из общего доступа':'Обновлено из общего доступа')+' · ред. '+doc.rev+(changed?'':' · без изменений'));
@@ -778,8 +790,8 @@ function restore(x,r){
   Object.keys(M).forEach(function(k){keys[enc(k)]=JSON.stringify(M[k]);});
   ref.set({keys:keys,tomb:tm,rev:nr,updatedAt:at,by:me.email}).then(function(){
     if(hist)hist.child(String(nr)).set({keys:keys,tomb:tm,by:me.email,at:at}).catch(function(){});
-    meta={rev:nr,ts:at};save(MK,meta);tomb=tm;save(TK,tomb);lastSeen=nr;
-    var res=applyMap(M,localRaw);
+    meta={rev:nr,ts:at,seen:nr};saveMeta();tomb=tm;save(TK,tomb);lastSeen=nr;
+    var res=applyMap(M,localRaw,nr);
     if(res!=='blocked')rebaseline();else{base=clone(M);save(BK,base);computeDirty();}
     busy=false;setStat('ok');paint();
     log('возврат версии '+r+', ред. '+nr);toast('Возвращена ред. '+r+' · новая ред. '+nr);
@@ -836,7 +848,10 @@ function loadScript(src){
 }
 function start(){
   baseTitle=document.title;
-  meta=load(MK,{rev:0,ts:0});base=load(BK,null);tomb=load(TK,{});cfg=load(CK,{auto:true,every:30});
+  meta=load(MK,{rev:0,ts:0,seen:0});
+  if(typeof meta.seen!=='number')meta.seen=meta.rev||0;
+  lastSeen=meta.seen||meta.rev||0;
+  base=load(BK,null);tomb=load(TK,{});cfg=load(CK,{auto:true,every:30});
   try{
     var y=parseInt(sessionStorage.getItem('ss16-scroll')||'0',10);
     sessionStorage.removeItem('ss16-scroll');
