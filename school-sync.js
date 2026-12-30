@@ -28,13 +28,15 @@ var DOC=/attest|reestr|630/.test(PAGE)?'attestation'
   :/audit|marks/.test(PAGE)?'audit'
   :/plan/.test(PAGE)?'plan'
   :/diagnost/.test(PAGE)?'diagnostics'
-  :/attend|propusk/.test(PAGE)?'attendance':'events';
+  :/attend|propusk/.test(PAGE)?'attendance':'events'
+  :/teachers|pedagog|mcio/.test(PAGE)?'teachers';
 var BUNDLES={
   events:['school-events-v4'],
   diagnostics:['diagcal-dashboard-v4'],
   plan:['schoolPlanDashboard.v4'],
   audit:['audit-markov-v9'],
   attestation:['s630sT','s630dT'],
+  teachers:['mc_diag_630_v1'],
   attendance:[]
 };
 var PERSONAL=['pub','settings','ui','view','flags','activity','theme','prefs','personal',
