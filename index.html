@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<script src="school-sync.js?v=21"></script>
-  <title>Рабочие инструменты школы</title>
+<script src="school-sync.js?v=22"></script>
+<title>Рабочие инструменты школы</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Caveat:wght@600;700&display=swap">
@@ -22,6 +22,7 @@
   --gw:linear-gradient(135deg,#E9A23B,#EF8354);
   --gg:linear-gradient(135deg,#4CAF6D,#3FB8A6);
   --gp:linear-gradient(135deg,#1B8298,#146C7E);
+  --gr:linear-gradient(135deg,#E07FA8,#A83E6E);
   --sh:0 10px 30px rgba(35,64,107,.08);
   --sh2:0 18px 44px rgba(35,64,107,.16);
   --fd:'Unbounded','Arial Black',sans-serif;
@@ -51,7 +52,7 @@ svg{display:block}
 .bg .g1{width:640px;height:640px;left:-190px;top:-230px;background:rgba(62,142,208,.20);animation:drift 32s ease-in-out infinite alternate}
 .bg .g2{width:600px;height:600px;right:-200px;top:-160px;background:rgba(228,96,109,.13);animation:drift 40s ease-in-out infinite alternate-reverse}
 .bg .g3{width:520px;height:520px;left:44%;top:52%;background:rgba(63,184,166,.14);animation:drift 46s ease-in-out infinite alternate}
-.bg .g4{width:420px;height:420px;right:8%;bottom:-180px;background:rgba(139,114,214,.12);animation:drift 38s ease-in-out infinite alternate-reverse}
+.bg .g4{width:420px;height:420px;right:8%;bottom:-180px;background:rgba(217,103,154,.13);animation:drift 38s ease-in-out infinite alternate-reverse}
 .bg::after{content:"";position:absolute;inset:0;opacity:.045;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E")}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,54px) scale(1.1)}}
@@ -230,7 +231,7 @@ kbd{font:700 10.5px var(--fm);background:var(--sur2);border:1px solid var(--line
 .alist i svg{width:14px;height:14px}
 .alist b{display:block;font-weight:700}
 .alist span{color:var(--faint)}
-.acode{padding:22px 24px;background:linear-gradient(160deg,#EAF3FC,#E6F6F3);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:11px}
+.acode{padding:22px 24px;background:linear-gradient(160deg,#EAF3FC,#FBEFF5);border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;gap:11px}
 .acode .lbl{font:700 10.5px var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .coderow{display:flex;align-items:center;gap:9px}
 code{font:700 16px var(--fm);color:var(--blue2);background:#fff;border:1px solid #BBD7EE;border-radius:11px;padding:9px 14px}
@@ -305,9 +306,9 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
     <div>
       <span class="eyebrow reveal"><i></i>ВСОКО · единый вход в раздел</span>
       <h1 class="reveal">Рабочие <span class="u">инструменты<svg viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M3,11 C46,4 150,3 197,8"/></svg></span><br>школы</h1>
-      <p class="lede reveal"><b>2026/2027 учебный год</b> · защищённый раздел · вход действует на все страницы. Календари, план работы, отчёты и аудит отметок собираются в браузере; из любого инструмента есть кнопка возврата на эту страницу.</p>
+      <p class="lede reveal"><b>2026/2027 учебный год</b> · защищённый раздел · вход действует на все страницы. Календари, план работы, отчёты, аудит отметок и диагностика педагогов собираются в браузере; из любого инструмента есть кнопка возврата на эту страницу.</p>
       <div class="facts reveal">
-        <span class="fact" style="--fc:#EAF3FC;--fcc:#2F6FB2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></i><span id="factTotal">6 дашбордов</span><span>в разделе</span></span>
+        <span class="fact" style="--fc:#EAF3FC;--fcc:#2F6FB2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></i><span id="factTotal">7 дашбордов</span><span>в разделе</span></span>
         <span class="fact" style="--fc:#E9F6F8;--fcc:#146C7E"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0113.7-5.6M20 12a8 8 0 01-13.7 5.6"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></i>Один вход<span>на все страницы</span></span>
         <span class="fact" style="--fc:#F1F8F2;--fcc:#1E6B34"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></i>Без установки<span>работает в браузере</span></span>
       </div>
@@ -336,6 +337,7 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
         <button class="lg" type="button" data-target="card-attestation" style="--lc:#3FB8A6"><i></i><span>Аттестация</span><em>04</em></button>
         <button class="lg" type="button" data-target="card-audit" style="--lc:#7D1128"><i></i><span>Аудит отметок</span><em>05</em></button>
         <button class="lg" type="button" data-target="card-plan" style="--lc:#146C7E"><i></i><span>План работы школы</span><em>06</em></button>
+        <button class="lg" type="button" data-target="card-teachers" style="--lc:#D9679A"><i></i><span>Диагностика педагогов</span><em>07</em></button>
       </div>
     </aside>
   </section>
@@ -345,7 +347,7 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
       <div class="crow">
         <label class="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-          <input class="inp" id="q" type="search" placeholder="Поиск: календарь, план, пропуски, аттестация, аудит…" autocomplete="off" aria-label="Поиск по инструментам">
+          <input class="inp" id="q" type="search" placeholder="Поиск: календарь, план, пропуски, аттестация, аудит, педагоги…" autocomplete="off" aria-label="Поиск по инструментам">
           <button class="clr" id="clr" type="button" aria-label="Очистить поиск"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </label>
         <select class="inp" id="sort" aria-label="Порядок карточек">
@@ -368,7 +370,7 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
     </div>
 
     <div class="resline">
-      <span class="dot"></span><span id="count" aria-live="polite">Показано 6 из 6</span>
+      <span class="dot"></span><span id="count" aria-live="polite">Показано 7 из 7</span>
       <span class="avail" id="avail" aria-live="polite">Проверяем файлы…</span>
       <span class="kbd"><kbd>/</kbd> поиск<kbd>Esc</kbd> сброс</span>
     </div>
@@ -473,6 +475,22 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
         </div>
       </article>
 
+      <article class="card" id="card-teachers" data-id="teachers" data-title="Диагностика педагогов" data-tags="Кадры,Мониторинг,Отчётность" data-files="teachers.html,diagnostika-pedagogov.html,teachers-diag.html,mcio.html" style="--hc:#D9679A;--hc2:#A83E6E">
+        <div class="ctop">
+          <span class="cico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M15.5 11.5l2 2 4-4"/></svg></span>
+          <span class="cnum">07</span><span class="status" data-status><i></i>проверка…</span>
+          <button class="pin" type="button" aria-pressed="false" aria-label="Добавить «Диагностика педагогов» в избранное"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9z"/></svg></button>
+        </div>
+        <h2><span class="ln">Диагностика педагогов</span></h2>
+        <p class="cdesc">МЦКО · еженедельный мониторинг: обязательные диагностики по должности и направлению, срок действия 3 года, план прохождения, второй иностранный, изменения между срезами и загрузка выгрузки ЕКИС.</p>
+        <div class="cchips"><span>Срезы ЕКИС</span><span>Загрузка Excel</span><span>План и сроки</span><span>Изменения недели</span></div>
+        <p class="cnote hide" data-note><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.5"/></svg><span data-note-text></span></p>
+        <div class="cfoot">
+          <a class="go" href="teachers.html">Открыть мониторинг<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></a>
+          <span class="stamp" data-stamp></span>
+        </div>
+      </article>
+
     </div>
 
     <div id="empty">
@@ -486,10 +504,10 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
   <section class="access reveal" id="access">
     <div class="amain">
       <h3>Доступ и общая работа</h3>
-      <p>Вход один на весь раздел: войдя здесь, вы открываете любой дашборд без повторного пароля. В каждом инструменте внизу слева есть кнопка «На главную». Календари синхронизируются через облако; план работы и аудит отметков считаются локально в браузере.</p>
+      <p>Вход один на весь раздел: войдя здесь, вы открываете любой дашборд без повторного пароля. В каждом инструменте внизу слева есть кнопка «На главную». Календари синхронизируются через облако; план работы, аудит отметок и диагностика педагогов хранят срезы в браузере и в общем разделе команды.</p>
       <ul class="alist">
         <li style="--ac:#EAF3FC;--acc:#2F6FB2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg></i><span><b>Единый вход</b><span>Один пароль открывает все страницы раздела.</span></span></li>
-        <li style="--ac:#E9F6F8;--acc:#146C7E"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 00.4-9A6 6 0 006.2 11 3.5 3.5 0 006.5 19z"/></svg></i><span><b>Облачная синхронизация</b><span>Календари видны коллегам сразу; выгрузки остаются на вашем компьютере.</span></span></li>
+        <li style="--ac:#E9F6F8;--acc:#146C7E"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 00.4-9A6 6 0 006.2 11 3.5 3.5 0 006.5 19z"/></svg></i><span><b>Облачная синхронизация</b><span>Правки коллег приходят сами; выгрузки остаются на вашем компьютере.</span></span></li>
         <li style="--ac:#FDF0F1;--acc:#7D1128"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V7z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg></i><span><b>Права по адресам</b><span>Редактирование — только для разрешённых учётных записей.</span></span></li>
       </ul>
     </div>
@@ -508,9 +526,9 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
       <b><i>1</i>Войдите один раз</b>
       <p>Пароль действует на все страницы раздела — повторно вводить его не нужно.</p>
     </article>
-    <article class="step reveal" style="--sc:linear-gradient(135deg,#1B8298,#146C7E)">
+    <article class="step reveal" style="--sc:linear-gradient(135deg,#E07FA8,#A83E6E)">
       <b><i>2</i>Откройте инструмент</b>
-      <p>Календари, план работы, пропуски, аттестация или аудит отметок. Возврат — кнопка «На главную» внизу слева.</p>
+      <p>Календари, план работы, пропуски, аттестация, аудит отметок или диагностика педагогов. Возврат — кнопка «На главную» внизу слева.</p>
     </article>
     <article class="step reveal" style="--sc:linear-gradient(135deg,#4CAF6D,#3FB8A6)">
       <b><i>3</i>Опубликуйте</b>
@@ -529,7 +547,7 @@ noscript .ns{display:block;margin:0 0 16px;background:#FDF6E7;border:1px solid #
 <script>
 (function () {
 'use strict';
-var LS='school-hub-v4';
+var LS='school-hub-v5';
 function $(s){return document.querySelector(s);}
 function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
 function norm(s){return String(s==null?'':s).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();}
@@ -550,7 +568,7 @@ cards.forEach(function(c,i){
 
 var state={q:'',tag:'Все',sort:'default',onlyPin:false,pins:[],last:{}};
 try{
-  var raw=localStorage.getItem(LS)||localStorage.getItem('school-hub-v3')||localStorage.getItem('school-hub-v2')||localStorage.getItem('school-hub-v1');
+  var raw=localStorage.getItem(LS)||localStorage.getItem('school-hub-v4')||localStorage.getItem('school-hub-v3')||localStorage.getItem('school-hub-v2')||localStorage.getItem('school-hub-v1');
   if(raw){var d=JSON.parse(raw);
     if(d&&typeof d==='object'){
       if(Array.isArray(d.pins))state.pins=d.pins.filter(function(id){return META[id];});
@@ -658,7 +676,7 @@ function renderRecent(){
   ids.sort(function(a,b){return lastOf(b)-lastOf(a);});
   if(!ids.length){recentBox.classList.remove('on');recentBox.innerHTML='';return;}
   recentBox.classList.add('on');
-  recentBox.innerHTML='<span class="rl">Недавние</span>'+ids.slice(0,6).map(function(id){
+  recentBox.innerHTML='<span class="rl">Недавние</span>'+ids.slice(0,7).map(function(id){
     var m=META[id];
     return '<a class="rchip" href="'+m.href+'" data-open="'+id+'" style="--hc:'+m.hue+'"><i></i>'+m.title+'<em>'+relTime(lastOf(id))+'</em></a>';
   }).join('');
