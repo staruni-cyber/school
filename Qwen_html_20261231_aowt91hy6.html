@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Диагностика педагогов · ГБОУ Школа № 630</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<style>
+:root{
+  --bg:#eef3fb; --bg2:#e3ebf8; --card:#ffffff; --line:#dfe7f4; --line2:#ccd9ee;
+  --ink:#1c2b45; --mut:#5b7291; --soft:#8aa2c4;
+  --blue:#2b6fd6; --blue2:#1e56b0; --sky:#5aa2e8;
+  --teal:#12a5a0; --green:#1fa97c; --amber:#f0a13a; --orange:#f2600c;
+  --red:#d63031; --dark:#8f1d2c; --purple:#8b5cf6; --slate:#7c93b8;
+  --grad-btn:linear-gradient(135deg,#3b82e6,#1e56b0);
+  --grad-head:linear-gradient(120deg,#2b6fd6 0%,#12a5a0 100%);
+  --shadow:0 10px 30px rgba(30,60,120,.09);
+  --shadow-lg:0 24px 60px rgba(20,45,100,.18);
+  --r:18px; --hdr:76px;
+  --sb-track:#e6ecf7; --sb-thumb:#9db8e0; --sb-hover:#5f86c6;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+  background:var(--bg); color:var(--ink); font-size:14px; line-height:1.45;
+  min-height:100vh; overflow-x:hidden;
+}
+body::before{content:'';position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(900px 480px at 8% -6%, rgba(43,111,214,.14), transparent 60%),
+    radial-gradient(820px 460px at 96% -4%, rgba(18,165,160,.13), transparent 60%),
+    radial-gradient(700px 500px at 50% 110%, rgba(139,92,246,.07), transparent 60%),
+    linear-gradient(180deg,#f2f6fd 0%,var(--bg) 40%,#e9f0fa 100%);
+}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background:
+    repeating-linear-gradient(0deg, rgba(43,111,214,.045) 0 1px, transparent 1px 26px),
+    repeating-linear-gradient(90deg, rgba(43,111,214,.045) 0 1px, transparent 1px 26px);
+  mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.35) 60%,transparent 100%);
+}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--sb-track);border-radius:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#a9c1e6,var(--sb-thumb));border-radius:8px;border:2px solid var(--sb-track)}
+::-webkit-scrollbar-thumb:hover{background:var(--sb-hover)}
+*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) var(--sb-track)}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
+a{color:var(--blue);text-decoration:none}
+svg{display:block}
+.ic{width:16px;height:16px;flex:none}
+
+/* ---------- HEADER ---------- */
+#hdr{position:fixed;top:0;left:0;right:0;height:var(--hdr);z-index:60;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);box-shadow:0 6px 24px rgba(30,60,120,.07)}
+#hdr::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--grad-head)}
+.hdr-in{max-width:1720px;margin:0 auto;height:100%;display:flex;align-items:center;gap:18px;padding:0 20px}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.logo{width:44px;height:44px;border-radius:50%;background:var(--grad-btn);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;
+  box-shadow:0 0 0 3px #fff,0 0 0 5px var(--red),0 8px 18px rgba(43,111,214,.35);letter-spacing:.02em}
+.brand h1{font-size:16px;font-weight:800;color:var(--blue2);letter-spacing:.04em}
+.brand small{display:block;font-size:9.5px;font-weight:600;color:var(--soft);letter-spacing:.18em;margin-top:1px}
+#nav{display:flex;gap:4px;margin-left:6px;overflow-x:auto;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+.nbtn{position:relative;padding:9px 14px;border-radius:12px;font-weight:600;font-size:13px;color:var(--mut);
+  white-space:nowrap;display:flex;align-items:center;gap:7px;transition:.18s}
+.nbtn:hover{background:#eef4fd;color:var(--blue2)}
+.nbtn.on{background:#fff;color:var(--blue2);box-shadow:0 4px 14px rgba(43,111,214,.18),inset 0 0 0 1.5px var(--sky)}
+.nbtn.on::after{content:'';position:absolute;left:14px;right:14px;bottom:4px;height:2.5px;border-radius:2px;background:var(--grad-btn)}
+.nbadge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--red);color:#fff;
+  font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nbadge.amber{background:var(--amber)}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+#snapWrap{position:relative}
+#snapBtn{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:14px;
+  background:linear-gradient(135deg,#f2f7ff,#e8f1fc);border:1.5px solid var(--line2);transition:.18s}
+#snapBtn:hover{border-color:var(--sky);box-shadow:0 6px 16px rgba(43,111,214,.15)}
+#snapBtn .cal{width:32px;height:32px;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;color:var(--blue);box-shadow:0 2px 6px rgba(43,111,214,.15)}
+#snapBtn .lbl{font-size:8.5px;font-weight:700;letter-spacing:.16em;color:var(--soft);text-align:left}
+#snapBtn .val{font-size:14px;font-weight:800;color:var(--blue2);text-align:left;font-variant-numeric:tabular-nums}
+.snap-chip{padding:3px 8px;border-radius:8px;background:#fff;border:1px solid var(--line2);font-size:10.5px;font-weight:700;color:var(--teal)}
+.menu{position:absolute;top:calc(100% + 8px);right:0;min-width:300px;background:#fff;border-radius:16px;
+  border:1px solid var(--line);box-shadow:var(--shadow-lg);padding:8px;z-index:80;animation:pop .18s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:11px;text-align:left;transition:.15s}
+.menu-item:hover{background:#eef4fd}
+.menu-item.on{background:linear-gradient(135deg,#eaf2fe,#e6f6f4);box-shadow:inset 0 0 0 1.5px var(--sky)}
+.menu-item b{font-size:13px;color:var(--ink)}
+.menu-item small{display:block;font-size:11px;color:var(--mut)}
+.menu-sep{height:1px;background:var(--line);margin:6px 4px}
+.hdr-stats{font-size:11.5px;color:var(--mut);font-weight:500;white-space:nowrap}
+.hdr-stats b{color:var(--blue2);font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;font-weight:600;font-size:13px;
+  background:#fff;border:1.5px solid var(--line2);color:var(--ink);transition:.18s;white-space:nowrap}
+.btn:hover{border-color:var(--sky);color:var(--blue2);box-shadow:0 6px 16px rgba(43,111,214,.14);transform:translateY(-1px)}
+.btn-primary{background:var(--grad-btn);color:#fff;border:none;box-shadow:0 8px 20px rgba(43,111,214,.35)}
+.btn-primary:hover{color:#fff;box-shadow:0 12px 26px rgba(43,111,214,.45);filter:brightness(1.06)}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn-danger{color:var(--red);border-color:#f2c6c6}
+.btn-danger:hover{border-color:var(--red);color:var(--red);box-shadow:0 6px 16px rgba(214,48,49,.18)}
+.btn-ghost{border-color:transparent;background:transparent}
+.expWrap{position:relative}
+
+/* ---------- SHELL ---------- */
+.shell{max-width:1720px;margin:0 auto;padding:calc(var(--hdr) + 18px) 20px 60px;display:flex;gap:20px;align-items:flex-start}
+#side{width:294px;flex:none;position:sticky;top:calc(var(--hdr) + 18px);max-height:calc(100vh - var(--hdr) - 36px);
+  overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:2px}
+#main{flex:1;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.side-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.side-title h3{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--blue2)}
+.icon-btn{width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--mut);background:#fff;transition:.15s}
+.icon-btn:hover{color:var(--blue);border-color:var(--sky);transform:rotate(-40deg)}
+.f-label{font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--soft);margin:13px 0 6px}
+.f-label:first-of-type{margin-top:0}
+.search-box{position:relative}
+.search-box .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--soft)}
+.search-box input{width:100%;padding:10px 12px 10px 34px;border-radius:11px;border:1.5px solid var(--line2);background:#fbfdff;transition:.15s}
+.search-box input:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(90,162,232,.18);background:#fff}
+select.fsel,input.finp{width:100%;padding:9px 11px;border-radius:11px;border:1.5px solid var(--line2);background:#fbfdff;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b7291' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
+input.finp{background-image:none;cursor:text}
+select.fsel:focus,input.finp:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(90,162,232,.18)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 11px;border-radius:20px;font-size:11.5px;font-weight:600;border:1.5px solid var(--line2);background:#fff;color:var(--mut);transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--sky);color:var(--blue2)}
+.chip.on{color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(30,60,120,.2)}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.tgl-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.tgl-row:last-child{border-bottom:none}
+.tgl-row span{font-size:12.5px;font-weight:500;color:var(--ink)}
+.tgl{width:40px;height:22px;border-radius:12px;background:#d5dfef;position:relative;transition:.2s;flex:none}
+.tgl::after{content:'';position:absolute;top:2.5px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:.2s}
+.tgl.on{background:var(--grad-btn)}
+.tgl.on::after{left:20px}
+.sort-row{display:flex;gap:8px}
+.sort-row select{flex:1}
+.view-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:9px;background:#eef4fd;border:1px solid var(--line2);font-size:11.5px;font-weight:600;color:var(--blue2)}
+.view-chip button{color:var(--soft);display:flex}
+.view-chip button:hover{color:var(--red)}
+.rules{background:linear-gradient(160deg,#f6f9ff,#eef7f6);border:1px solid var(--line)}
+.rules h4{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--blue2);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.rules li{list-style:none;display:flex;gap:9px;font-size:11.8px;color:var(--mut);padding:5px 0;line-height:1.4}
+.rules li .dot{width:9px;height:9px;border-radius:3px;flex:none;margin-top:3px}
+.rules li b{color:var(--ink)}
+.side-foot{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#1c2b45;border-radius:13px;color:#cfe0f5;font-size:11px;font-weight:500}
+.side-foot .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(31,169,124,.6);animation:pulse 2s infinite}
+.side-foot .ver{margin-left:auto;padding:2px 7px;border-radius:7px;background:rgba(255,255,255,.12);font-size:10px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,169,124,.55)}70%{box-shadow:0 0 0 8px rgba(31,169,124,0)}100%{box-shadow:0 0 0 0 rgba(31,169,124,0)}}
+
+/* ---------- PAGE HEAD ---------- */
+.page-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:4px;flex-wrap:wrap}
+.page-head h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
+.hand{font-family:'Caveat',cursive;font-size:21px;color:var(--red);transform:rotate(-2.5deg);font-weight:700;white-space:nowrap}
+.page-sub{font-size:12.5px;color:var(--mut);margin:4px 0 16px}
+.page-sub b{color:var(--blue2)}
+.head-rule{height:3px;border-radius:2px;background:var(--grad-head);margin-bottom:18px;position:relative;overflow:hidden}
+.head-rule::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-100%);animation:shine 3.2s infinite}
+@keyframes shine{60%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+#sideToggle{display:none}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:16px}
+.kpi{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 15px 13px;box-shadow:var(--shadow);
+  cursor:pointer;transition:.2s;overflow:hidden;text-align:left;animation:rise .5s backwards}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:var(--kc)}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(30,60,120,.16)}
+.kpi .k-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--kc);background:color-mix(in srgb,var(--kc) 12%,#fff);margin-bottom:10px}
+.kpi .k-num{font-size:32px;font-weight:800;color:var(--kc);line-height:1;font-variant-numeric:tabular-nums}
+.kpi .k-lbl{font-size:12px;font-weight:600;color:var(--ink);margin-top:7px}
+.kpi .k-sub{font-size:10.5px;color:var(--soft);margin-top:3px;font-family:ui-monospace,'Cascadia Mono',monospace}
+.kpi .hand{position:absolute;top:9px;right:11px;font-size:16px;transform:rotate(3deg)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kpi:nth-child(2){animation-delay:.05s}.kpi:nth-child(3){animation-delay:.1s}.kpi:nth-child(4){animation-delay:.15s}.kpi:nth-child(5){animation-delay:.2s}.kpi:nth-child(6){animation-delay:.25s}
+
+/* ---------- CHART GRID ---------- */
+.grid-ov{display:grid;grid-template-columns:1.9fr 1fr;gap:14px;margin-bottom:14px}
+.grid-ov3{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:14px;margin-bottom:14px}
+.sec-h{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.sec-h .sq{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.sec-h h3{font-size:11.5px;font-weight:700;letter-spacing:.13em;color:var(--blue2)}
+.sec-h .hint{margin-left:auto;font-size:10.5px;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:9px;margin:9px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--mut);font-weight:500}
+.legend i{width:9px;height:9px;border-radius:3px;flex:none}
+.chart-hit{cursor:pointer}
+.chart-hit:hover{opacity:.82}
+.donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;padding:6px 0}
+.donut-leg{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.donut-leg button{display:flex;align-items:center;gap:8px;font-size:11.8px;font-weight:500;color:var(--ink);padding:4px 8px;border-radius:8px;transition:.15s;text-align:left}
+.donut-leg button:hover{background:#eef4fd}
+.donut-leg i{width:10px;height:10px;border-radius:3px;flex:none}
+.donut-leg b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--blue2)}
+.weekly{background:linear-gradient(150deg,#fff 55%,#eef7f6)}
+.weekly .w-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+.weekly .w-row:last-of-type{border:none}
+.w-num{min-width:34px;height:26px;padding:0 7px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.attn-row{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:12px;transition:.15s;cursor:pointer;border-bottom:1px solid #f0f4fb}
+.attn-row:hover{background:#f4f8fe;transform:translateX(3px)}
+.attn-row:last-child{border:none}
+.avatar{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex:none;letter-spacing:.02em}
+.attn-row .a-name{font-weight:600;font-size:13px}
+.attn-row .a-role{font-size:10.5px;color:var(--soft)}
+.attn-row .a-right{margin-left:auto;text-align:right;display:flex;align-items:center;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:14px;font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap}
+.pill.soft{color:var(--pc);background:color-mix(in srgb,var(--pc) 13%,#fff);border:1px solid color-mix(in srgb,var(--pc) 35%,#fff)}
+.pill .pdot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.crit-pulse{animation:critglow 1.6s infinite}
+@keyframes critglow{0%,100%{box-shadow:0 0 0 0 rgba(242,96,12,.45)}55%{box-shadow:0 0 0 6px rgba(242,96,12,0)}}
+.days-badge{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
+
+/* ---------- TABLE ---------- */
+.tbl-card{padding:0;overflow:hidden}
+.tbl-head{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tbl-head h3{font-size:11.5px;font-weight:700;letter-spacing:.13em;color:var(--blue2)}
+.tbl-head .cnt{font-size:11px;color:var(--soft)}
+.trow{display:grid;grid-template-columns:36px minmax(200px,1.5fr) minmax(120px,.8fr) minmax(220px,1.6fr) 70px 118px 112px 128px;
+  gap:10px;align-items:center;padding:11px 18px;border-bottom:1px solid #f0f4fb;cursor:pointer;transition:.14s;animation:rise .4s backwards}
+.trow:hover{background:#f4f8fe}
+.trow.thead{cursor:default;background:#f7fafd;font-size:9.5px;font-weight:700;letter-spacing:.1em;color:var(--soft);position:sticky;top:0;z-index:2}
+.trow.thead:hover{background:#f7fafd}
+.tcell{min-width:0}
+.t-name{font-weight:600;font-size:13px;overflow-wrap:anywhere}
+.t-role{font-size:10.5px;color:var(--soft)}
+.t-dir{font-size:11.5px;color:var(--mut)}
+.subj-chips{display:flex;flex-wrap:wrap;gap:5px}
+.schip{display:inline-flex;align-items:center;gap:5px;padding:3.5px 8px;border-radius:9px;font-size:10.5px;font-weight:600;
+  background:color-mix(in srgb,var(--sc) 10%,#fff);color:color-mix(in srgb,var(--sc) 80%,#1c2b45);border:1px solid color-mix(in srgb,var(--sc) 30%,#fff)}
+.schip i{width:7px;height:7px;border-radius:50%;background:var(--sc);flex:none}
+.schip.extra{opacity:.6;border-style:dashed}
+.t-score{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.t-exp{font-size:11.5px;font-variant-numeric:tabular-nums;font-weight:600}
+.t-exp small{display:block;font-size:9.5px;color:var(--soft);font-weight:500}
+.plan-chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--teal);background:#e6f6f3;padding:4px 8px;border-radius:8px;border:1px solid #bfe6df}
+.check{width:17px;height:17px;border-radius:5px;border:1.8px solid var(--line2);background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;transition:.15s}
+.check.on{background:var(--grad-btn);border-color:transparent}
+.bulkbar{position:sticky;bottom:12px;margin:12px 18px;display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:14px;
+  background:#1c2b45;color:#fff;box-shadow:var(--shadow-lg);z-index:5;flex-wrap:wrap;animation:pop .2s}
+.bulkbar b{font-size:13px}
+.bulkbar input[type=date]{padding:6px 9px;border-radius:8px;border:none;background:rgba(255,255,255,.14);color:#fff;color-scheme:dark}
+.bulkbar .btn-sm{background:rgba(255,255,255,.12);border-color:transparent;color:#fff}
+.bulkbar .btn-sm:hover{background:rgba(255,255,255,.22);color:#fff}
+
+/* ---------- PLAN ---------- */
+.plan-sec{margin-bottom:16px;border-left:5px solid var(--pc);animation:rise .45s backwards}
+.plan-sec .ps-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ps-head h3{font-size:14px;font-weight:800;color:var(--pc)}
+.ps-head .cnt{padding:2px 9px;border-radius:10px;background:var(--pc);color:#fff;font-size:11px;font-weight:700}
+.ps-head .hand{font-size:18px}
+.prow{display:grid;grid-template-columns:minmax(190px,1.4fr) minmax(150px,1fr) 150px 100px 150px 32px;gap:10px;align-items:center;
+  padding:9px 10px;border-radius:11px;border-bottom:1px solid #f0f4fb;transition:.14s}
+.prow:hover{background:#f6f9fe}
+.prow:last-child{border:none}
+.prow input[type=date]{width:100%;padding:7px 9px;border-radius:9px;border:1.5px solid var(--line2);background:#fbfdff;font-size:12px}
+.prow input[type=date]:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(18,165,160,.15)}
+.prow input[type=date].has{border-color:var(--teal);background:#effaf7;font-weight:600;color:#0d7a6c}
+.p-fio{font-weight:600;font-size:12.5px;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.p-fio:hover{color:var(--blue)}
+.p-fio small{display:block;font-weight:400;font-size:10px;color:var(--soft)}
+.p-exp{font-size:11.5px;font-variant-numeric:tabular-nums}
+.p-exp small{display:block;color:var(--soft);font-size:9.5px}
+
+/* ---------- DIFF ---------- */
+.diff-ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.diff-ctl select{width:auto;min-width:190px}
+.diff-arrow{color:var(--blue);flex:none}
+.diff-sum{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.dsum{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px 13px;box-shadow:var(--shadow);cursor:pointer;transition:.16s;text-align:left;animation:rise .4s backwards}
+.dsum:hover{transform:translateY(-2px)}
+.dsum.on{box-shadow:inset 0 0 0 2px var(--dc),var(--shadow)}
+.dsum b{font-size:22px;font-weight:800;color:var(--dc);font-variant-numeric:tabular-nums}
+.dsum span{display:block;font-size:10.5px;font-weight:600;color:var(--mut);margin-top:2px}
+.dgroup{margin-bottom:12px;animation:rise .4s backwards}
+.dg-head{display:flex;align-items:center;gap:11px;padding-bottom:9px;border-bottom:1px solid var(--line);margin-bottom:8px;flex-wrap:wrap}
+.dg-head .p-fio{font-size:13.5px}
+.dg-badge{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:8px;letter-spacing:.05em}
+.dg-badge.up{background:#e6f6f3;color:#0d7a6c}
+.dg-badge.down{background:#fdeaea;color:var(--red)}
+.dline{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;font-size:12.3px;flex-wrap:wrap}
+.dline:hover{background:#f6f9fe}
+.dtag{font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:3.5px 8px;border-radius:7px;color:#fff;flex:none}
+.oldnew{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-weight:600}
+.oldnew .old{color:var(--soft);text-decoration:line-through;font-weight:500}
+.oldnew .arr{color:var(--blue)}
+.oldnew .new{color:var(--ink);font-weight:800}
+
+/* ---------- UPLOAD ---------- */
+.dropzone{border:2.5px dashed var(--sky);border-radius:20px;background:linear-gradient(150deg,#f4f8ff,#eef7f6);
+  padding:42px 24px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:16px}
+.dropzone:hover,.dropzone.drag{border-color:var(--blue);background:linear-gradient(150deg,#eaf2fe,#e2f4f1);transform:scale(1.005);box-shadow:0 16px 40px rgba(43,111,214,.15)}
+.dropzone .dz-ic{width:60px;height:60px;margin:0 auto 14px;border-radius:18px;background:var(--grad-btn);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(43,111,214,.35)}
+.dropzone h3{font-size:17px;font-weight:800;color:var(--blue2)}
+.dropzone p{font-size:12.5px;color:var(--mut);margin-top:6px}
+.up-preview{border:1.5px solid var(--teal);background:#f2fbf9}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.snap-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:13px}
+.snap-card{position:relative;border-top:5px solid var(--blue);animation:rise .4s backwards}
+.snap-card.cur{border-top-color:var(--teal);box-shadow:0 0 0 2px rgba(18,165,160,.25),var(--shadow)}
+.snap-card .sc-date{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.snap-card .sc-file{font-size:10px;color:var(--soft);font-family:ui-monospace,monospace;overflow-wrap:anywhere;margin:3px 0 8px}
+.snap-card .sc-meta{display:flex;gap:12px;font-size:11.5px;color:var(--mut);margin-bottom:11px}
+.snap-card .sc-meta b{color:var(--blue2)}
+.sc-actions{display:flex;gap:7px;flex-wrap:wrap}
+.cur-badge{position:absolute;top:11px;right:12px;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--teal);padding:3px 9px;border-radius:8px}
+.meter{height:9px;border-radius:5px;background:#e6ecf7;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .5s}
+.empty{text-align:center;padding:56px 24px}
+.empty .e-ic{width:70px;height:70px;margin:0 auto 16px;border-radius:20px;background:#eef4fd;color:var(--sky);display:flex;align-items:center;justify-content:center}
+.empty h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.empty p{color:var(--mut);font-size:13px;margin-bottom:18px}
+
+/* ---------- DRAWER ---------- */
+#scrim{position:fixed;inset:0;background:rgba(16,30,60,.45);backdrop-filter:blur(3px);z-index:88;animation:fade .2s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:520px;max-width:96vw;background:#fff;z-index:90;
+  box-shadow:-24px 0 70px rgba(15,35,80,.3);display:flex;flex-direction:column;animation:slidein .3s cubic-bezier(.2,.9,.25,1)}
+@keyframes slidein{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.dr-head{padding:20px 22px 16px;background:linear-gradient(135deg,#f2f7ff,#eaf6f4);border-bottom:1px solid var(--line);position:relative}
+.dr-head::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--grad-head)}
+.dr-body{flex:1;overflow-y:auto;padding:18px 22px 30px}
+.dr-close{position:absolute;top:14px;right:14px}
+.dr-sec{margin-bottom:20px}
+.dr-sec h4{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--blue2);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.req-row{border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin-bottom:9px;transition:.15s;border-left:4px solid var(--rc)}
+.req-row:hover{box-shadow:0 6px 18px rgba(30,60,120,.1)}
+.req-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.req-top b{font-size:13px}
+.req-top .icon-btn{width:24px;height:24px;margin-left:auto}
+.req-top .icon-btn:hover{transform:none;color:var(--red);border-color:var(--red)}
+.req-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:7px;font-variant-numeric:tabular-nums}
+.req-meta b{color:var(--ink)}
+.req-plan{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11px;color:var(--soft)}
+.req-plan input{flex:1;padding:6px 9px;border-radius:8px;border:1.5px solid var(--line2);font-size:12px}
+.req-plan input.has{border-color:var(--teal);background:#effaf7;color:#0d7a6c;font-weight:600}
+.hist-row{display:grid;grid-template-columns:86px 1fr 54px;gap:9px;padding:8px 9px;border-radius:10px;font-size:11.5px;border-bottom:1px solid #f0f4fb;align-items:center}
+.hist-row:hover{background:#f6f9fe}
+.hist-row .h-date{font-variant-numeric:tabular-nums;color:var(--mut);font-size:11px}
+.hist-row .h-subj{font-weight:600;font-size:12px}
+.hist-row .h-exam{font-size:9.5px;color:var(--soft)}
+.hist-row .h-res{text-align:right;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+.hist-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.htag{font-size:8.5px;font-weight:700;padding:2px 6px;border-radius:6px;letter-spacing:.04em}
+.htag.pub{background:#e6f6f3;color:#0d7a6c}
+.htag.unpub{background:#f3ecfe;color:#7a3ff0}
+.htag.train{background:#eef2f8;color:var(--slate)}
+.second-box{display:flex;gap:8px;flex-wrap:wrap}
+.second-box label{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1.5px solid var(--line2);border-radius:11px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;background:#fbfdff}
+.second-box label:hover{border-color:var(--sky)}
+.second-box label.on{border-color:var(--purple);background:#f6f1fe;color:#6d33d6}
+.second-box input{accent-color:var(--purple)}
+textarea.note{width:100%;min-height:74px;padding:11px;border-radius:12px;border:1.5px solid var(--line2);background:#fbfdff;resize:vertical;font-size:12.5px;line-height:1.5}
+textarea.note:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(90,162,232,.15)}
+.dr-foot{padding:13px 22px;border-top:1px solid var(--line);display:flex;gap:9px;background:#fbfdff}
+
+/* ---------- TOASTS / MODAL ---------- */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:130;display:flex;flex-direction:column;gap:10px;max-width:min(400px,92vw);pointer-events:none}
+.toast{display:flex;align-items:center;gap:11px;padding:13px 15px;border-radius:14px;background:#1c2b45;color:#fff;
+  box-shadow:var(--shadow-lg);font-size:12.8px;animation:toastin .3s cubic-bezier(.2,.9,.3,1.15);position:relative;overflow:hidden;pointer-events:auto}
+@keyframes toastin{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+.toast.out{transition:.3s;transform:translateX(60px);opacity:0}
+.toast .t-ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.toast.success .t-ic{background:rgba(31,169,124,.25);color:#5fe0b4}
+.toast.info .t-ic{background:rgba(90,162,232,.25);color:#9cc8f5}
+.toast.warn .t-ic{background:rgba(240,161,58,.25);color:#ffc978}
+.toast.danger .t-ic{background:rgba(214,48,49,.3);color:#ff9d9d}
+.toast button.t-act{margin-left:auto;padding:6px 12px;border-radius:9px;background:rgba(255,255,255,.15);font-weight:700;font-size:11.5px;color:#fff;flex:none}
+.toast button.t-act:hover{background:rgba(255,255,255,.28)}
+.toast .t-bar{position:absolute;bottom:0;left:0;height:2.5px;background:linear-gradient(90deg,var(--sky),var(--teal));animation:tbar linear forwards}
+@keyframes tbar{from{width:100%}to{width:0}}
+#modal{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-back{position:absolute;inset:0;background:rgba(16,30,60,.5);backdrop-filter:blur(4px);animation:fade .2s}
+.modal-card{position:relative;background:#fff;border-radius:20px;padding:26px;max-width:420px;width:100%;box-shadow:var(--shadow-lg);animation:pop .25s cubic-bezier(.2,.9,.3,1.2)}
+.modal-card h3{font-size:17px;font-weight:800;margin-bottom:8px}
+.modal-card p{font-size:13px;color:var(--mut);margin-bottom:18px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+
+@media (max-width:1500px){.kpis{grid-template-columns:repeat(3,1fr)}.diff-sum{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1280px){
+  .trow{grid-template-columns:36px minmax(180px,1.4fr) minmax(200px,1.6fr) 64px 112px 128px}
+  .t-dir,.trow .c-dir{display:none}
+  .grid-ov3{grid-template-columns:1fr 1fr}
+  .grid-ov3 .weekly{grid-column:1/-1}
+  .hdr-stats{display:none}
+}
+@media (max-width:1080px){
+  #side{position:fixed;left:0;top:var(--hdr);bottom:0;z-index:92;width:300px;background:var(--bg);padding:16px;
+    transform:translateX(-105%);transition:.28s cubic-bezier(.2,.9,.25,1);box-shadow:24px 0 60px rgba(15,35,80,.2);max-height:none}
+  #side.open{transform:none}
+  #sideToggle{display:inline-flex}
+  .grid-ov{grid-template-columns:1fr}
+  .brand small{display:none}
+}
+@media (max-width:900px){
+  :root{--hdr:118px}
+  .hdr-in{flex-wrap:wrap;height:auto;padding:10px 14px;gap:8px}
+  #hdr{height:auto;min-height:var(--hdr)}
+  #nav{order:3;width:100%;margin-left:0}
+  .hdr-right{gap:8px}
+  #snapBtn .lbl{display:none}
+  .trow{grid-template-columns:30px 1fr 110px;grid-template-areas:"chk name status" "chk chips chips" "chk meta meta";row-gap:6px}
+  .trow .c-chk{grid-area:chk}.trow .c-name{grid-area:name}.trow .c-chips{grid-area:chips}.trow .c-status{grid-area:status;justify-self:end}
+  .trow .c-score,.trow .c-exp,.trow .c-plan{display:none}
+  .trow .c-meta{grid-area:meta;display:flex!important;gap:12px;font-size:11px;color:var(--mut);flex-wrap:wrap}
+  .trow.thead{display:none}
+  .prow{grid-template-columns:1fr 1fr;grid-template-areas:"fio fio" "subj exp" "days days" "plan plan";row-gap:7px}
+  .prow .c-pfio{grid-area:fio}.prow .c-psubj{grid-area:subj}.prow .c-pexp{grid-area:exp}.prow .c-pdays{grid-area:days}.prow .c-pplan{grid-area:plan}
+  .prow .c-pdel{position:absolute;right:14px;margin-top:-64px}
+  .prow{position:relative}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .diff-sum{grid-template-columns:repeat(2,1fr)}
+  .grid-ov3{grid-template-columns:1fr}
+  .up-grid{grid-template-columns:1fr}
+  .page-head h2{font-size:21px}
+  .shell{padding-left:12px;padding-right:12px}
+  #drawer{width:100vw;max-width:100vw}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="#" data-act="tab" data-tab="ov">
+      <div class="logo">630</div>
+      <div><h1>ДИАГНОСТИКА ПЕДАГОГОВ</h1><small>МЦКО · ЕЖЕНЕДЕЛЬНЫЙ МОНИТОРИНГ</small></div>
+    </a>
+    <nav id="nav"></nav>
+    <div class="hdr-right">
+      <div id="snapWrap">
+        <button id="snapBtn" data-act="snap-open" aria-label="Выбор среза данных"></button>
+        <div id="snapMenu" class="menu" hidden></div>
+      </div>
+      <div class="hdr-stats" id="hdrStats"></div>
+      <div class="expWrap">
+        <button class="btn" data-act="export-open" id="expBtn"></button>
+        <div id="expMenu" class="menu" hidden></div>
+      </div>
+      <button class="btn btn-primary" data-act="upload-pick" id="upBtn"></button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+
+<div id="scrim" hidden></div>
+<aside id="drawer" hidden role="dialog" aria-modal="true"><div id="drawerBody" style="display:contents"></div></aside>
+<div id="toasts"></div>
+<div id="modal" hidden></div>
+<input type="file" id="fileXlsx" accept=".xlsx,.xls" hidden>
+<input type="file" id="fileJson" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ================= КОНСТАНТЫ ================= */
+const LS_KEY='mc_diag_630_v1';
+const EXAM=['Комплексная диагностика ЕГЭ','Предметная и метапредметная диагностика','Комплексная диагностика НОО','Комплексная диагностика ОГЭ','Диагностика ЕГЭ','Комплексная диагностика ЕГЭ для кандидатов в члены ПК','Ознакомительный тренинг с предметным и метапредметным содержанием','Комплексный тренинг НОО','Комплексный тренинг ОГЭ для кандидатов в члены ПК','Онлайн-диагностика в формате ЕГЭ','Комплексная диагностика ЕГЭ (29.11.2025 - 13.12.2025)'];
+const LV=['Ниже базового','Базовый','Высокий','Экспертный'];
+const LVC=['#d63031','#f0a13a','#2b6fd6','#12a5a0'];
+const ST=['Работа','Отпуск неоплачиваемый по разрешению работодателя','Болезнь','Отпуск основной'];
+const SUBJ={rus:'Русский язык',lit:'Литература',math:'Математика (проф.)',eng:'Английский язык',fra:'Французский язык',deu:'Немецкий язык',phy:'Физика',chem:'Химия',bio:'Биология',geo:'География',hist:'История',soc:'Обществознание',inf:'Информатика',noo:'Метапредметные умения (НОО)',vosp:'Проф. компетенции воспитателей',aoop:'Проф. компетенции педагогов АООП',log:'Логопедия',psy:'Психология',def:'Дефектология',fk:'Физическая культура',tech:'Технология',izo:'Изобразительное искусство',mus:'Музыка',obzr:'ОБЗР / ОБЖ'};
+const SUBJ_SHORT={rus:'Русский',lit:'Литература',math:'Математика',eng:'Английский',fra:'Французский',deu:'Немецкий',phy:'Физика',chem:'Химия',bio:'Биология',geo:'География',hist:'История',soc:'Обществозн.',inf:'Информатика',noo:'НОО',vosp:'Воспитатели',aoop:'АООП',log:'Логопедия',psy:'Психология',def:'Дефектология',fk:'Физкультура',tech:'Технология',izo:'ИЗО',mus:'Музыка',obzr:'ОБЗР'};
+const SM={
+  ok:{c:'#1fa97c',l:'Действует',rank:5},
+  warning:{c:'#f0a13a',l:'≤ 3 мес',rank:4},
+  critical:{c:'#f2600c',l:'≤ 1 мес',rank:2},
+  expired:{c:'#d63031',l:'Просрочена',rank:0},
+  missing:{c:'#8f1d2c',l:'Не пройдена',rank:1},
+  pending:{c:'#8b5cf6',l:'Не опубликована',rank:3},
+  na:{c:'#7c93b8',l:'Не назначена',rank:6}
+};
+const RANK_ORDER=['expired','missing','critical','pending','warning','ok','na'];
+const ICONS={
+  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  chart:'<path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="12" y="6" width="3" height="12"/><rect x="17" y="13" width="3" height="5"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+  alert:'<path d="m10.3 3.9-8.5 14.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  filter:'<path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/>',
+  chev:'<path d="m6 9 6 6 6-6"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  save:'<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  lang:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/>',
+  diff:'<path d="M12 3v18M5 8l-3 3 3 3M19 8l3 3-3 3M2 11h7M15 11h7"/>'
+};
+function icon(n,s=16){return '<svg class="ic" style="width:'+s+'px;height:'+s+'px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS[n]+'</svg>';}
+
+/* ================= ДЕМО-ДАННЫЕ (3 реальных среза) ================= */
+const SEED=[
+{s:'027-762-808 76',n:'Авдеева Наталья Ивановна',h:'2017-09-01',r:'учитель',d:'биологии',p:[0,2],rec:[['60760337','2025-04-09',0,'bio',0,null,84,2,1,'2025-04-18',0,2]]},
+{s:'021-626-252 10',n:'Аверьянова Елена Геннадьевна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['87385222','2023-12-06',6,'vosp',0,19,79,2,1,'2023-12-07',0,0],['73196359','2023-12-27',1,'vosp',0,19,79,2,1,'2023-12-28',0,1],['55998411','2026-12-23',1,'vosp',0,29,73,2,1,'2026-12-24',2,2]]},
+{s:'100-843-022 95',n:'Алексеева Алла Николаевна',h:'2014-11-01',r:'тьютор',d:'',p:[0,2],rec:[['55140901','2024-02-28',1,'vosp',0,20,83,2,1,'2024-02-29',0,2]]},
+{s:'115-173-668 42',n:'Аль Шиххи Ирина Николаевна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['22466905','2024-04-15',1,'vosp',0,18,75,2,1,'2024-08-22',0,2]]},
+{s:'148-545-862 03',n:'Аляутдинова Наталья Владиславовна',h:'2026-11-16',r:'учитель',d:'технологии',p:[1,2],rec:[['96473586','2026-10-19',1,'tech',0,12,52,1,0,null,1,2],['55935716','2026-10-21',1,'tech',0,18,78,2,1,'2026-10-26',1,2]]},
+{s:'019-178-167 65',n:'Амплеев Виталий Валерьевич',h:'2014-11-01',r:'учитель',d:'физической культуры',p:[0,2],rec:[['19095036','2026-06-03',1,'fk',0,12,43,0,0,null,0,2],['31475240','2026-06-16',1,'fk',0,17,81,2,1,'2026-11-06',0,2,{0:{r:61,l:1,u:0,ud:null}}]]},
+{s:'086-209-462 79',n:'Анохина Ольга Сергеевна',h:'2016-12-05',r:'педагог-библиотекарь',d:'',p:[0,2],rec:[]},
+{s:'036-279-624 74',n:'Антипов Сергей Николаевич',h:'2017-09-01',r:'учитель',d:'географии',p:[0,2],rec:[['25186095','2024-11-02',0,'geo',0,null,87,3,1,'2024-11-12',0,2]]},
+{s:'024-288-396 60',n:'Афанасьева Ирина Анатольевна',h:'2015-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['57799612','2025-06-05',2,'noo',0,null,73,2,1,'2025-06-06',0,2]]},
+{s:'051-177-066 33',n:'Афанасьева Наталья Александровна',h:'1996-08-15',r:'учитель',d:'физики',p:[0,2],rec:[['82432883','2024-06-27',0,'phy',0,null,85,3,1,'2024-07-03',0,2]]},
+{s:'124-697-475 92',n:'Афонина Наталья Анатольевна',h:'2026-08-26',r:'учитель',d:'информатики',p:[0,2],rec:[['25779642','2024-03-15',3,'inf',0,null,79,2,1,'2024-06-27',0,2],['71883058','2024-05-27',3,'inf',0,null,71,2,0,null,0,2],['67582876','2024-06-18',3,'inf',0,null,78,2,1,'2024-06-27',0,2],['33017009','2024-08-20',3,'inf',0,null,66,1,0,null,0,2],['16087890','2025-11-28',0,'inf',0,null,80,2,1,'2025-12-03',0,2]]},
+{s:'056-554-936 91',n:'Бабенко Светлана Владимировна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['52461317','2023-12-27',1,'vosp',0,22,92,3,1,'2023-12-28',0,1]]},
+{s:'017-536-216 39',n:'Бадалова Лидия Павловна',h:'2017-09-01',r:'учитель',d:'биологии',p:[0,2],rec:[['85898748','2024-01-09',4,'bio',0,48,81,2,1,'2024-01-17',0,2],['49032695','2026-12-18',0,'bio',0,null,67,1,0,null,2,2]]},
+{s:'004-839-321 40',n:'Банникова Виктория Михайловна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['74860208','2024-01-10',1,'vosp',0,17,71,2,1,'2024-01-11',0,2]]},
+{s:'004-668-762 60',n:'Баранова Светлана Сергеевна',h:'2009-08-24',r:'учитель',d:'русского языка',p:[0,2],rec:[['92220557','2024-01-29',0,'rus',0,null,94,3,1,'2024-02-06',0,2],['73697454','2024-07-01',0,'lit',0,null,88,3,1,'2024-07-11',0,2]]},
+{s:'014-084-972 34',n:'Белоконева Марина Федоровна',h:'2013-09-16',r:'учитель',d:'русского языка',p:[0,2],rec:[['95190154','2026-06-19',0,'rus',0,null,88,3,1,'2026-06-29',0,2],['60172130','2026-10-30',0,'lit',0,null,85,3,1,'2026-11-09',1,2]]},
+{s:'138-761-001 65',n:'Белоусова Екатерина Сергеевна',h:'2014-11-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['37999325','2026-02-17',1,'def',0,17,68,1,1,'2026-02-18',0,2],['31081886','2026-12-08',2,'noo',1,null,96,3,1,'2026-12-09',2,2]]},
+{s:'213-163-886 40',n:'Берняцкая Наталья Юрьевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['07533516','2025-12-15',2,'noo',0,null,79,2,1,'2025-12-16',0,2]]},
+{s:'015-542-673 35',n:'Бестаева Наджия Анверовна',h:'2014-11-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['78352054','2025-12-15',2,'noo',0,null,65,1,0,null,0,2],['77608880','2026-02-06',2,'noo',0,null,91,3,1,'2026-02-07',0,2]]},
+{s:'064-642-544 66',n:'Богданова Ирина Анатольевна',h:'2018-09-03',r:'учитель',d:'английского языка',p:[0,2],rec:[['87653846','2026-06-24',0,'eng',0,null,85,3,1,'2026-07-03',0,2]]},
+{s:'154-290-912 64',n:'Бодунова Дарья Владимировна',h:'2026-09-01',r:'учитель',d:'биологии',p:[0,2],rec:[['57458032','2025-03-20',0,'bio',0,null,86,3,1,'2025-10-16',0,2]]},
+{s:'175-589-459 35',n:'Болтасова София Александровна',h:'2024-09-02',r:'учитель',d:'начальных классов',p:[0,2],rec:[['33657380','2025-08-08',2,'noo',0,null,80,2,1,'2025-08-14',0,2],['20525100','2026-12-02',0,'eng',1,null,61,1,0,null,2,2]]},
+{s:'066-702-041 48',n:'Борзунова Юлия Александровна',h:'2017-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['38784174','2024-11-26',0,'math',0,null,53,1,0,null,0,2],['85375559','2026-10-06',0,'math',0,null,88,3,1,'2026-10-15',1,2]]},
+{s:'115-481-042 29',n:'Борисова Юлия Викторовна',h:'2017-09-01',r:'тьютор',d:'',p:[0,2],rec:[['82465331','2026-02-17',1,'log',0,22,88,3,1,'2026-02-18',0,2]]},
+{s:'128-706-228 64',n:'Быстрова Екатерина Петровна',h:'2014-11-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['66575915','2025-05-07',1,'noo',0,16,89,3,1,'2025-05-11',0,2],['62647968','2026-01-12',2,'noo',0,null,97,3,1,'2026-01-13',0,2]]},
+{s:'195-270-514 83',n:'Василькова Ирина Константиновна',h:'2016-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['81058669','2025-12-10',10,'eng',1,null,97,3,1,'2025-12-16',0,2],['77165569','2026-12-14',0,'deu',1,null,49,0,0,null,2,2]]},
+{s:'144-015-069 14',n:'Виноградова Анна Александровна',h:'2024-09-17',r:'учитель',d:'химии',p:[0,2],rec:[['91697586','2024-09-25',0,'chem',0,null,69,1,1,'2024-10-16',0,2],['83572734','2026-07-01',0,'chem',0,null,60,1,0,null,0,2],['56768607','2026-08-07',0,'chem',0,null,69,1,0,null,0,2],['03955068','2026-08-28',0,'chem',0,null,69,1,0,null,0,2],['59549481','2026-10-30',0,'chem',0,null,64,1,0,null,1,2],['07732451','2026-12-02',0,'chem',1,null,74,2,1,'2026-12-11',2,2]]},
+{s:'152-084-478 52',n:'Винокурова Екатерина Юрьевна',h:'2014-11-17',r:'учитель',d:'английского языка',p:[0,2],rec:[['48060206','2025-12-03',10,'eng',1,null,92,3,1,'2025-12-08',0,2]]},
+{s:'014-689-294 75',n:'Владимирова Любовь Николаевна',h:'2022-08-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['68135039','2026-06-19',1,'vosp',0,30,75,2,1,'2026-08-16',0,2]]},
+{s:'161-436-926 63',n:'Войталюк Екатерина Валерьевна',h:'2020-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['07752982','2025-11-12',0,'math',0,null,70,2,0,null,0,2],['76702078','2026-02-06',0,'math',0,null,83,2,1,'2026-02-17',0,2]]},
+{s:'159-412-768 89',n:'Волкова Кристина Викентьевна',h:'2025-09-01',r:'учитель',d:'изобразительного искусства',p:[0,2],st:[0,1,1],rec:[['92585571','2025-03-10',1,'izo',0,19,63,1,0,null,0,2],['83283496','2025-04-07',1,'izo',0,24,80,2,1,'2025-09-08',0,2],['12190338','2026-11-30',1,'tech',1,15,65,1,0,null,2,2]]},
+{s:'017-538-411 48',n:'Воронова Ольга Николаевна',h:'2020-10-19',r:'учитель',d:'начальных классов',p:[0,2],rec:[['17690706','2025-04-07',2,'noo',0,null,86,3,1,'2025-04-08',0,2]]},
+{s:'051-177-070 29',n:'Гаврилова Варвара Алексеевна',h:'1995-08-31',r:'учитель',d:'физической культуры',p:[0,2],rec:[['11954694','2024-10-30',1,'fk',0,14,70,2,0,null,0,2],['21715326','2024-12-23',1,'fk',0,17,81,2,1,'2025-09-09',0,2]]},
+{s:'129-424-267 62',n:'Газетова Анна Николаевна',h:'2014-11-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['13950969','2025-08-28',0,'eng',0,null,69,1,1,'2025-09-05',0,2],['59899030','2025-11-20',0,'eng',0,null,79,2,1,'2025-11-30',0,2]]},
+{s:'068-734-644 05',n:'Ганул Евгений Сергеевич',h:'2017-09-01',r:'учитель',d:'физики',p:[0,2],rec:[['07442324','2026-06-26',0,'phy',0,null,70,2,1,'2026-07-06',0,2],['64726380','2026-08-14',0,'math',0,null,72,2,1,'2026-08-21',0,2]]},
+{s:'141-947-514 70',n:'Гасанова Егана Гурбан Кызы',h:'2017-09-01',r:'учитель',d:'технологии',p:[0,2],rec:[['55596067','2025-11-28',1,'tech',0,14,61,1,1,'2025-11-29',0,2],['57255301','2025-12-19',1,'tech',0,15,65,1,1,'2026-05-12',0,2],['30480505','2026-01-30',1,'tech',0,14,61,1,0,null,0,2],['30975125','2026-02-19',1,'tech',0,15,65,1,0,null,0,2],['88867484','2026-03-05',1,'tech',0,13,57,1,0,null,0,2],['22785070','2026-03-26',1,'tech',0,15,65,1,0,null,0,2],['99829458','2026-04-16',1,'tech',0,15,65,1,0,null,0,2],['72859601','2026-05-07',1,'tech',0,15,65,1,0,null,0,2],['91832708','2026-06-01',1,'tech',0,14,61,1,0,null,0,2],['94916071','2026-06-10',1,'tech',0,12,52,1,0,null,0,2],['93435788','2026-06-17',1,'tech',0,17,74,2,1,'2026-06-18',0,2]]},
+{s:'119-110-449 19',n:'Георгинова Марина Анатольевна',h:'2014-12-04',r:'учитель',d:'музыки',p:[0,2],rec:[['50790703','2026-12-22',1,'mus',1,24,89,3,1,'2026-12-23',2,2]]},
+{s:'124-254-438 31',n:'Голикова Екатерина Александровна',h:'2018-02-14',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['14702762','2024-01-10',1,'vosp',0,19,79,2,1,'2024-01-11',0,2]]},
+{s:'201-086-857 29',n:'Голованова Мария Дмитриевна',h:'2025-12-08',r:'учитель',d:'начальных классов',p:[0,2],rec:[['28442618','2026-02-06',1,'aoop',0,24,96,3,1,'2026-02-09',0,2],['84373973','2026-04-29',2,'noo',0,null,89,3,1,'2026-04-30',0,2]]},
+{s:'129-380-882 87',n:'Гомоненко Мария Игоревна',h:'2020-10-05',r:'учитель',d:'математики',p:[0,2],rec:[['74247477','2024-01-31',5,'math',0,null,75,2,1,'2024-02-06',0,2],['31875510','2026-10-31',0,'math',0,null,94,3,1,'2026-11-10',1,2]]},
+{s:'186-584-993 47',n:'Грижневич Елена Сергеевна',h:'2019-11-06',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['15486775','2023-12-15',6,'vosp',0,23,96,3,1,'2023-12-19',0,1],['37191526','2026-12-15',1,'vosp',0,33,83,2,1,'2026-12-16',2,2],['63278173','2026-12-23',1,'vosp',0,36,90,3,1,'2026-12-24',2,2]]},
+{s:'017-536-214 37',n:'Гришина Алина Михайловна',h:'2017-09-01',r:'учитель',d:'изобразительного искусства',p:[0,2],rec:[['59340547','2024-06-25',1,'izo',0,27,90,3,1,'2024-06-26',0,2]]},
+{s:'070-188-398 68',n:'Грошкова Елена Викторовна',h:'1997-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[]},
+{s:'022-802-021 91',n:'Гутова Юлия Владимировна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['70062029','2026-07-01',2,'noo',0,null,94,3,1,'2026-07-03',0,2]]},
+{s:'104-102-659 88',n:'Гуцал Тамара Петровна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['91488984','2024-12-03',1,'vosp',0,36,90,3,1,'2024-12-04',0,2]]},
+{s:'069-651-603 96',n:'Давыдкина Валентина Викторовна',h:'2017-09-01',r:'учитель',d:'музыки',p:[0,2],rec:[['60431809','2026-11-30',1,'mus',1,22,81,2,1,'2026-12-01',1,2]]},
+{s:'055-197-403 68',n:'Дегтерева Анна Борисовна',h:'2019-04-09',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['67718717','2024-11-26',1,'vosp',0,28,70,2,1,'2024-11-27',0,2]]},
+{s:'193-986-556 49',n:'Демидов Дмитрий Вячеславович',h:'2023-09-01',r:'учитель',d:'физической культуры',p:[0,2],rec:[['08774678','2024-08-22',1,'fk',0,13,46,0,0,null,0,2],['01204195','2026-06-17',1,'fk',0,14,70,2,1,'2026-07-03',0,2]]},
+{s:'028-447-619 72',n:'Демьянова Анна Александровна',h:'2013-08-20',r:'учитель',d:'начальных классов',p:[0,2],rec:[['90701750','2024-07-05',2,'noo',0,null,94,3,1,'2024-07-06',0,2]]},
+{s:'141-774-143 54',n:'Дильдина Анна Сергеевна',h:'2020-03-02',r:'учитель',d:'начальных классов',p:[0,2],rec:[['06767566','2024-07-10',2,'noo',0,null,67,1,0,null,0,2],['05686512','2024-08-08',2,'noo',0,null,88,3,1,'2024-08-09',0,2]]},
+{s:'184-153-426 65',n:'Донгарова Елизавета Никитична',h:'2021-12-01',r:'учитель-логопед',d:'',p:[0,2],rec:[['06805845','2026-02-04',1,'log',0,22,88,3,1,'2026-02-09',0,2]]},
+{s:'156-163-936 77',n:'Дорофеева Светлана Андреевна',h:'2014-11-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['31952483','2026-06-19',0,'rus',0,null,87,3,1,'2026-06-29',0,2],['45091556','2026-11-06',0,'lit',0,null,90,3,1,'2026-11-16',1,2]]},
+{s:'001-621-338 80',n:'Дубровина Екатерина Сергеевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['07710521','2026-06-01',2,'noo',0,null,70,2,1,'2026-08-17',0,2]]},
+{s:'026-873-224 66',n:'Дугина Ольга Вячеславовна',h:'2017-09-01',r:'учитель-логопед',d:'',p:[0,2],rec:[['01097609','2026-01-29',1,'log',0,24,96,3,1,'2026-01-30',0,2]]},
+{s:'153-038-763 52',n:'Дьяконова Татьяна Валерьевна',h:'2024-10-04',r:'педагог-психолог',d:'',p:[0,2],rec:[['39173823','2026-02-04',1,'psy',0,19,76,2,1,'2026-02-09',0,2]]},
+{s:'184-918-098 16',n:'Евгеньева Дарья Владимировна',h:'2026-09-07',r:'учитель',d:'географии',p:[0,2],rec:[['13028740','2026-07-08',0,'geo',0,null,80,2,1,'2026-09-10',0,2]]},
+{s:'117-044-865 42',n:'Егорова Анна Николаевна',h:'2014-11-01',r:'учитель',d:'физики',p:[0,2],rec:[['42602897','2026-06-19',0,'phy',0,null,93,3,1,'2026-06-29',0,2]]},
+{s:'055-476-144 72',n:'Егорова Наталья Викторовна',h:'2017-09-01',r:'учитель',d:'физической культуры',p:[0,2],rec:[['40053873','2024-10-11',1,'fk',0,18,64,1,0,null,0,2],['48495871','2024-10-24',1,'fk',0,17,61,1,0,null,0,2],['37963744','2024-11-21',1,'fk',0,25,89,3,1,'2024-11-22',0,2]]},
+{s:'110-471-863 18',n:'Жукова Ольга Михайловна',h:'2017-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['79377939','2025-03-28',0,'eng',0,null,61,1,1,'2025-06-26',0,2],['99027903','2025-11-27',0,'eng',0,null,67,1,0,null,0,2],['41705212','2026-06-24',0,'eng',0,null,80,2,1,'2026-07-03',0,2]]},
+{s:'025-088-513 42',n:'Зайнетдинова Найля Яхиевна',h:'2017-09-01',r:'тьютор',d:'',p:[0,2],rec:[['26472071','2026-02-17',1,'aoop',0,16,64,1,1,'2026-05-28',0,2]]},
+{s:'022-582-622 31',n:'Зайцева Валерия Анатольевна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['96996147','2023-12-08',6,'vosp',0,23,96,3,1,'2023-12-09',0,0],['72926552','2026-12-04',1,'vosp',0,38,95,3,1,'2026-12-05',1,2]]},
+{s:'164-748-662 09',n:'Замятина Олеся Алексеевна',h:'2015-09-01',r:'учитель',d:'русского языка',p:[0,2],st:[0,1,1],rec:[['20002117','2025-01-09',5,'lit',0,null,92,3,1,'2025-01-17',0,2],['36957998','2024-03-15',3,'lit',0,null,72,2,1,'2024-03-21',0,2],['89514691','2026-09-18',0,'rus',0,null,76,2,0,null,0,2]]},
+{s:'072-387-802 81',n:'Звягинцева Анна Валерьевна',h:'2017-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['02375328','2024-07-29',4,'eng',0,81,99,3,1,'2024-08-06',0,2],['22679045','2024-07-15',0,'eng',0,null,79,2,0,null,0,2],['48078312','2024-08-06',0,'eng',0,null,89,3,1,'2024-08-14',0,2]]},
+{s:'078-220-553 61',n:'Зубова Василина Васильевна',h:'2017-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['86075729','2026-02-19',0,'math',0,null,84,2,1,'2026-02-28',0,2]]},
+{s:'151-037-806 28',n:'Иванова Анастасия Павловна',h:'2018-09-03',r:'учитель',d:'русского языка',p:[0,2],rec:[['44089215','2026-06-04',0,'rus',0,null,89,3,1,'2026-06-12',0,2],['45947314','2026-11-27',0,'lit',0,null,82,2,1,'2026-12-07',2,2]]},
+{s:'014-143-245 93',n:'Иванова Екатерина Михайловна',h:'2016-09-01',r:'учитель',d:'английского языка',p:[0,2],st:[0,2,0],rec:[['29353464','2025-09-25',0,'eng',0,null,83,2,1,'2025-12-26',0,2]]},
+{s:'173-296-065 83',n:'Игнатьева Дарья Александровна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['67052874','2023-12-13',6,'vosp',0,14,58,1,1,'2024-01-30',0,0],['74799697','2024-08-27',1,'vosp',0,18,75,2,1,'2024-08-28',0,2],['79140557','2026-08-28',1,'vosp',0,37,93,3,1,'2026-08-29',0,2]]},
+{s:'139-974-942 36',n:'Изотова Юлия Борисовна',h:'2014-11-17',r:'учитель',d:'начальных классов',p:[0,2],rec:[['66736643','2025-08-07',2,'noo',0,null,97,3,1,'2025-08-08',0,2]]},
+{s:'075-709-298 00',n:'Ищенко Лилия Васильевна',h:'2017-09-01',r:'учитель',d:'физической культуры',p:[0,2],rec:[['97060397','2026-01-23',1,'fk',0,18,64,1,1,'2026-01-28',0,2]]},
+{s:'191-013-227 21',n:'Кантуев Семён Владимирович',h:'2025-09-01',r:'учитель',d:'истории',p:[0,2],rec:[['43508409','2025-06-17',0,'hist',0,null,91,3,1,'2025-06-27',0,2],['51943899','2025-07-16',0,'soc',0,null,77,2,1,'2025-07-24',0,2]]},
+{s:'070-188-395 65',n:'Картавова Светлана Анатольевна',h:'1997-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[]},
+{s:'144-811-760 58',n:'Кивачук Алина Сергеевна',h:'2008-10-13',r:'учитель',d:'английского языка',p:[0,2],rec:[['09136357','2025-11-24',5,'eng',0,null,94,3,1,'2025-12-02',0,2]]},
+{s:'023-381-172 17',n:'Киселева Марина Владимировна',h:'2017-09-01',r:'учитель',d:'физической культуры',p:[0,2],rec:[['42073830','2026-02-17',1,'fk',0,23,82,2,1,'2026-02-19',0,2]]},
+{s:'010-239-961 10',n:'Клепикова Виктория Валентиновна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['85705813','2024-12-12',1,'vosp',0,33,83,2,1,'2024-12-13',0,2]]},
+{s:'126-102-443 03',n:'Клочкова Ирина Константиновна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,1],st:[0,1,0],rec:[['90723026','2024-04-15',1,'vosp',0,10,42,0,0,null,0,1],['24712326','2026-02-16',1,'vosp',0,27,68,1,1,'2026-02-17',0,1]]},
+{s:'038-748-707 00',n:'Ковалевская Ольга Борисовна',h:'2017-09-01',r:'учитель-логопед',d:'',p:[0,2],rec:[['28204758','2025-06-09',1,'log',0,17,68,1,0,null,0,2],['11570514','2025-06-16',1,'log',0,17,68,1,0,null,0,2],['21671094','2025-07-17',1,'log',0,18,72,2,1,'2025-08-19',0,2]]},
+{s:'126-720-958 63',n:'Кованская Екатерина',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['35160848','2023-12-04',6,'vosp',0,22,92,3,1,'2023-12-05',0,0],['30214693','2026-11-16',1,'vosp',0,39,98,3,1,'2026-11-19',1,2]]},
+{s:'124-975-975 06',n:'Кожина Татьяна Николаевна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['13382678','2026-08-05',1,'vosp',0,38,95,3,1,'2026-08-06',0,2]]},
+{s:'026-069-669 62',n:'Козичева Наталья Викторовна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['13953033','2024-11-14',1,'vosp',0,37,93,3,1,'2024-11-15',0,2]]},
+{s:'020-877-317 44',n:'Козлова Надежда Ивановна',h:'2025-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['83911169','2024-12-03',1,'vosp',0,31,78,2,1,'2024-12-04',0,2]]},
+{s:'016-894-438 84',n:'Кокорева Галина Владимировна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['37063923','2024-01-16',1,'vosp',0,20,83,2,1,'2024-01-17',0,2],['58226428','2026-12-24',1,'vosp',0,35,88,3,1,'2026-12-25',2,2]]},
+{s:'162-427-118 45',n:'Колемагин Михаил Юрьевич',h:'2020-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['55908482','2025-07-25',0,'math',0,null,96,3,1,'2025-08-01',0,2]]},
+{s:'033-789-806 92',n:'Колтакова Ирина Павловна',h:'2017-09-01',r:'учитель',d:'информатики',p:[0,2],rec:[['08414065','2025-12-04',10,'inf',1,null,16,0,0,null,0,2]]},
+{s:'152-734-671 68',n:'Комарова Наталья Михайловна',h:'2014-11-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['97176789','2025-06-11',0,'eng',0,null,82,2,1,'2025-06-18',0,2],['88567816','2026-01-13',0,'eng',0,null,83,2,0,null,0,2]]},
+{s:'067-210-717 43',n:'Копылова Наталья Сергеевна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['61874844','2024-11-14',1,'vosp',0,30,75,2,1,'2024-11-15',0,2],['41796358','2026-07-17',1,'vosp',0,37,93,3,1,'2026-07-18',0,2]]},
+{s:'117-892-706 93',n:'Корнеева Елена Александровна',h:'2023-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['88517249','2023-11-23',7,'noo',0,null,79,2,1,'2023-11-29',0,0],['00303022','2026-12-23',2,'noo',1,null,82,2,1,'2026-12-24',2,2]]},
+{s:'055-855-725 97',n:'Костикова Алла Михайловна',h:'2017-09-01',r:'тьютор',d:'',p:[0,2],rec:[['99536483','2026-02-06',2,'noo',0,null,81,2,1,'2026-02-07',0,2]]},
+{s:'135-495-976 02',n:'Котова Карина Александровна',h:'2018-09-03',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['83280888','2024-12-02',1,'vosp',0,27,68,1,1,'2024-12-03',0,2],['92517744','2026-08-20',1,'vosp',0,35,88,3,1,'2026-08-21',0,2]]},
+{s:'053-850-302 44',n:'Котоменкова Светлана Васильевна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['61446927','2023-12-06',6,'vosp',0,10,42,0,0,null,0,0],['36345406','2024-12-25',1,'vosp',0,26,65,1,1,'2024-12-26',0,2]]},
+{s:'068-218-872 92',n:'Кошевая Людмила Алексеевна',h:'2017-09-01',r:'педагог-библиотекарь',d:'',p:[0,2],rec:[]},
+{s:'058-263-662 81',n:'Кошкина Ольга Владимировна',h:'2021-11-22',r:'музыкальный руководитель',d:'',p:[0,2],rec:[['71098004','2026-07-30',1,'mus',0,20,74,2,1,'2026-07-31',0,2]]},
+{s:'102-296-895 50',n:'Красилина Ольга Сергеевна',h:'2017-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['62427499','2024-06-21',0,'math',0,null,59,1,0,null,0,2],['79686784','2024-07-16',0,'math',0,null,84,2,1,'2024-07-23',0,2]]},
+{s:'184-428-736 99',n:'Краснов Виталий Алексеевич',h:'2025-09-01',r:'учитель',d:'истории',p:[0,2],rec:[['94747098','2024-08-09',0,'soc',0,null,69,1,0,null,0,2],['01727373','2024-12-04',0,'soc',0,null,66,1,0,null,0,2],['84871644','2025-02-13',0,'soc',0,null,53,1,0,null,0,2],['64001052','2025-07-30',0,'soc',0,null,76,2,1,'2025-09-02',0,2],['21284246','2026-08-06',0,'hist',0,null,92,3,1,'2026-08-15',0,2]]},
+{s:'165-963-342 05',n:'Кремнёв Егор Андреевич',h:'2023-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['98339049','2025-06-11',2,'noo',0,null,83,2,1,'2025-10-30',0,2]]},
+{s:'024-616-067 27',n:'Кудинова Елена Васильевна',h:'2008-08-25',r:'учитель',d:'математики',p:[0,2],rec:[['86302590','2023-12-15',4,'math',0,14,45,0,0,null,0,0],['14435160','2024-01-24',0,'math',0,null,73,2,1,'2024-01-30',0,2]]},
+{s:'023-582-715 42',n:'Кузенко Надежда Николаевна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['00427142','2024-11-19',1,'vosp',0,28,70,2,1,'2024-11-20',0,2]]},
+{s:'076-703-113 59',n:'Кузнецова Диана Гярусо',h:'2014-11-05',r:'методист',d:'',p:[0,2],rec:[['78877656','2024-11-26',1,'vosp',0,29,73,2,1,'2024-11-27',0,2],['10185767','2026-08-13',1,'vosp',0,37,93,3,1,'2026-08-14',0,2]]},
+{s:'184-119-757 85',n:'Кузнецова Екатерина Александровна',h:'2025-11-17',r:'учитель',d:'математики',p:[0,2],st:[0,2,0],rec:[['94248957','2024-02-07',3,'math',1,null,87,3,1,'2024-08-26',0,2],['97433477','2025-10-16',0,'math',1,null,82,2,1,'2025-10-23',0,2],['01342978','2025-11-27',0,'math',0,null,85,3,1,'2026-02-09',0,2]]},
+{s:'017-536-198 54',n:'Кунилова Ирина Николаевна',h:'2017-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['75972887','2024-12-12',5,'rus',0,null,85,3,1,'2024-12-21',0,2],['60479829','2026-10-31',0,'lit',0,null,86,3,1,'2026-11-10',1,2]]},
+{s:'169-658-735 43',n:'Курбанова Алёна Викторовна',h:'2021-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['29957743','2025-12-11',10,'rus',1,null,73,2,1,'2025-12-21',0,2],['65772767','2026-10-31',0,'lit',0,null,78,2,1,'2026-11-11',1,2]]},
+{s:'024-707-446 39',n:'Курзанова Зинаида Юрьевна',h:'2025-09-01',r:'учитель',d:'музыки',p:[0,2],rec:[['77313697','2025-03-03',1,'mus',0,19,70,2,1,'2025-03-05',0,2],['10173853','2026-12-11',1,'mus',0,25,93,3,1,'2026-12-15',2,2]]},
+{s:'118-379-861 98',n:'Курочкина Светлана Анатольевна',h:'2014-11-01',r:'учитель',d:'географии',p:[0,2],rec:[['31958266','2025-04-08',0,'geo',1,null,80,2,1,'2025-04-18',0,2]]},
+{s:'158-233-133 55',n:'Курчашов Никита Денисович',h:'2026-09-03',r:'учитель',d:'истории',p:[0,2],rec:[['72846899','2026-05-22',0,'hist',0,null,82,2,1,'2026-09-10',0,2],['11280629','2026-12-03',0,'soc',0,null,71,2,1,'2026-12-14',2,2]]},
+{s:'055-482-026 56',n:'Кушнеренко Болеслав Григорьевич',h:'2014-11-17',r:'учитель',d:'обществознания',p:[0,2],rec:[['67326106','2026-05-27',0,'soc',0,null,72,2,1,'2026-06-05',0,2]]},
+{s:'024-007-624 98',n:'Лапина Ольга Викторовна',h:'2025-09-01',r:'учитель',d:'английского языка',p:[0,2],st:[0,2,0],rec:[['01375254','2024-10-14',1,'def',0,11,44,0,0,null,0,2],['23542517','2025-04-24',1,'psy',0,19,76,2,1,'2025-04-25',0,2],['20059822','2025-04-28',1,'psy',0,22,88,3,1,'2025-04-29',0,2],['00925668','2025-11-14',0,'eng',0,null,72,2,1,'2025-12-09',0,2],['93126383','2025-12-09',10,'eng',1,null,81,2,1,'2025-12-15',0,2]]},
+{s:'127-239-285 63',n:'Лапуста Юлия Сергеевна',h:'2014-11-01',r:'тьютор',d:'',p:[0,2],rec:[['47754356','2026-02-20',1,'vosp',0,27,68,1,1,'2026-02-21',0,2]]},
+{s:'159-433-865 02',n:'Ларина Надежда Алексеевна',h:'2024-11-21',r:'учитель',d:'физики',p:[0,2],rec:[['71853224','2025-02-03',0,'phy',0,null,37,0,0,null,0,2],['53010052','2025-12-03',10,'phy',1,null,50,1,0,null,0,2],['16764011','2026-07-07',0,'phy',0,null,60,1,0,null,0,2],['44070245','2026-08-26',0,'phy',0,null,62,1,0,null,0,2],['60492536','2026-11-30',0,'phy',0,null,70,2,1,'2026-12-09',1,2]]},
+{s:'149-253-513 72',n:'Лебедева Анна Александровна',h:'2017-08-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['37194649','2024-12-20',1,'vosp',0,20,50,1,1,'2024-12-21',0,2]]},
+{s:'161-276-982 79',n:'Лебединский Александр Евгеньевич',h:'2017-09-11',r:'учитель',d:'физической культуры',p:[0,2],rec:[['12951403','2026-06-17',1,'fk',0,18,84,2,1,'2026-07-10',0,2]]},
+{s:'146-136-041 36',n:'Левитина Анастасия Ильинична',h:'2014-11-17',r:'учитель',d:'физической культуры',p:[0,2],rec:[['34973272','2026-06-08',1,'fk',0,19,68,1,0,null,0,2],['99609702','2026-06-17',1,'fk',0,21,75,2,1,'2026-11-06',0,2,{0:{u:0,ud:null}}]]},
+{s:'108-962-254 76',n:'Левочкина Светлана Анатольевна',h:'2017-08-15',r:'тьютор',d:'',p:[1,2],rec:[]},
+{s:'138-589-414 11',n:'Леманн Мария Геннадьевна',h:'2017-09-01',r:'учитель',d:'информатики',p:[0,2],rec:[['50266163','2024-08-27',0,'inf',0,null,59,1,1,'2025-11-06',0,2],['16946487','2025-12-24',0,'inf',0,null,83,2,1,'2025-12-29',0,2]]},
+{s:'186-114-157 61',n:'Леонтьева Мария Евгеньевна',h:'2025-12-01',r:'учитель',d:'начальных классов',p:[0,2],ro:[[0,'тьютор','']],rec:[['90489758','2026-05-19',1,'def',0,18,72,2,1,'2026-09-24',0,2],['61557819','2026-12-08',2,'noo',1,null,93,3,1,'2026-12-09',2,2]]},
+{s:'001-624-436 93',n:'Луканина Ирина Геннадиевна',h:'2003-08-20',r:'тьютор',d:'',p:[0,2],rec:[['33441158','2024-01-22',0,'geo',0,null,51,1,0,null,0,2],['53848286','2024-02-26',0,'geo',0,null,65,1,1,'2024-07-24',0,2],['89356117','2026-06-22',0,'geo',0,null,65,1,0,null,0,2]]},
+{s:'189-357-337 27',n:'Лукинская Маргарита Игоревна',h:'2026-09-01',r:'педагог-психолог',d:'',p:[0,2],rec:[]},
+{s:'155-235-832 62',n:'Лупанова Екатерина Юрьевна',h:'2022-10-04',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['81939536','2024-12-02',1,'vosp',0,25,63,1,1,'2024-12-03',0,2],['30561718','2026-06-24',1,'vosp',0,37,93,3,1,'2026-06-25',0,2]]},
+{s:'159-352-710 85',n:'Лысак Тамара Васильевна',h:'2023-01-09',r:'учитель',d:'русского языка',p:[0,2],rec:[['77803012','2025-12-16',0,'rus',0,null,58,1,0,null,0,2],['07784858','2026-01-13',0,'rus',0,null,67,1,0,null,0,2],['15597721','2026-04-21',0,'rus',0,null,63,1,0,null,0,2],['31714695','2026-04-23',0,'rus',1,null,71,2,1,'2026-04-30',0,2],['06008915','2026-11-25',0,'lit',0,null,68,1,0,null,1,2]]},
+{s:'188-904-169 21',n:'Лысова Наталия Сергеевна',h:'2022-09-01',r:'инструктор по физической культуре',d:'',p:[0,2],rec:[['20896585','2026-06-03',1,'fk',0,21,75,2,1,'2026-06-04',0,2]]},
+{s:'176-126-403 61',n:'Мазунин Михаил Васильевич',h:'2026-01-15',r:'учитель',d:'математики',p:[0,2],rec:[['93489323','2026-01-13',0,'math',0,null,48,0,0,null,0,2],['83570142','2026-02-13',0,'math',0,null,48,0,0,null,0,2],['24995120','2026-02-26',0,'math',0,null,64,1,0,null,0,2],['03585778','2026-05-04',0,'math',0,null,76,2,1,'2026-05-14',0,2]]},
+{s:'023-583-531 40',n:'Макарова Светлана Анатольевна',h:'1998-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['21647609','2025-12-24',2,'noo',0,null,79,2,0,null,0,2],['80889910','2025-12-29',2,'noo',0,null,95,3,1,'2025-12-30',0,2]]},
+{s:'067-435-813 84',n:'Максимова Ольга Валерьевна',h:'2025-09-01',r:'учитель',d:'информатики',p:[0,0],rec:[['95855275','2025-08-01',0,'inf',0,null,76,2,0,null,0,0],['00203534','2025-10-02',0,'inf',0,null,77,2,0,null,0,0],['56566778','2025-12-25',0,'inf',0,null,87,3,1,'2025-12-27',0,0]]},
+{s:'019-463-301 46',n:'Максимов Максим Владимирович',h:'1994-11-14',r:'учитель',d:'технологии',p:[0,2],rec:[['21768085','2024-04-15',3,'inf',0,null,86,3,1,'2024-04-26',0,2],['76892981','2025-12-04',10,'inf',1,null,28,0,0,null,0,2],['99571178','2026-12-08',0,'inf',0,null,54,1,0,null,2,2],['24710649','2026-12-21',1,'tech',0,15,65,1,0,null,2,2]]},
+{s:'069-164-887 08',n:'Макуева Карима Абдуллаевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['97981839','2024-08-22',2,'noo',0,null,84,2,0,null,0,2],['63023848','2024-08-27',2,'noo',0,null,88,3,1,'2024-08-28',0,2]]},
+{s:'057-149-826 84',n:'Мамрюк Надежда Вячеславовна',h:'2014-11-01',r:'педагог-организатор',d:'',p:[0,2],rec:[['23993489','2024-03-13',1,'vosp',0,21,88,3,1,'2024-03-14',0,2]]},
+{s:'028-221-405 14',n:'Маслова Наталья Евгеньевна',h:'2014-11-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[]},
+{s:'069-776-283 35',n:'Маслова Татьяна Александровна',h:'2017-09-01',r:'тьютор',d:'',p:[0,2],rec:[['47291141','2026-02-18',2,'noo',0,null,56,1,0,null,0,2]]},
+{s:'038-699-616 21',n:'Мацелик Наталия Николаевна',h:'2017-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['98188034','2025-12-09',10,'rus',1,null,75,2,1,'2025-12-15',0,2],['30627851','2026-12-02',0,'lit',1,null,43,0,0,null,2,2],['37283204','2026-12-11',0,'lit',0,null,61,1,0,null,2,2]]},
+{s:'129-425-298 73',n:'Машункина Елена Михайловна',h:'2008-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['73482488','2025-12-19',2,'noo',0,null,86,3,1,'2025-12-20',0,2]]},
+{s:'136-155-983 71',n:'Медведева Мария Валентиновна',h:'2017-09-01',r:'учитель',d:'информатики',p:[0,0],st:[3,0,0],rec:[['80019500','2025-12-24',0,'inf',0,null,81,2,1,'2025-12-26',0,0]]},
+{s:'106-369-442 56',n:'Мельникова Людмила Николаевна',h:'2014-11-17',r:'учитель',d:'технологии',p:[0,2],rec:[['75391898','2024-06-19',1,'izo',0,20,67,1,0,null,0,2],['88625021','2024-07-10',1,'izo',0,17,57,1,0,null,0,2],['60748292','2026-07-06',1,'izo',0,18,60,1,0,null,0,2],['37970845','2026-07-22',1,'tech',0,11,48,0,0,null,0,2],['94170387','2026-07-23',1,'izo',0,21,70,2,1,'2026-07-24',0,2],['59919030','2026-08-03',1,'tech',0,15,65,1,0,null,0,2]]},
+{s:'072-704-514 48',n:'Мельник Оксана Евгеньевна',h:'2014-11-01',r:'учитель',d:'биологии',p:[0,2],rec:[['81701013','2024-02-13',0,'geo',0,null,67,1,0,null,0,2],['50545024','2024-04-23',0,'geo',0,null,84,2,1,'2024-05-03',0,2],['04788439','2026-10-31',0,'bio',0,null,76,2,1,'2026-11-11',1,2]]},
+{s:'162-706-125 48',n:'Меркурова Анастасия Аркадьевна',h:'2020-09-01',r:'педагог-психолог',d:'',p:[0,2],rec:[['08877757','2026-02-04',1,'psy',0,18,72,2,1,'2026-02-05',0,2]]},
+{s:'036-592-642 76',n:'Миличенко Оксана Владимировна',h:'2014-11-01',r:'инструктор по физической культуре',d:'',p:[0,2],rec:[['02809918','2023-12-13',6,'vosp',0,16,67,1,0,null,0,0],['75801235','2024-03-05',1,'vosp',0,21,88,3,1,'2024-03-06',0,2]]},
+{s:'065-048-514 55',n:'Миронова Татьяна Александровна',h:'2014-11-01',r:'учитель-логопед',d:'',p:[0,2],rec:[['13171772','2024-02-06',1,'psy',0,10,40,0,0,null,0,2],['61803705','2024-02-26',1,'psy',0,14,56,1,1,'2024-02-27',0,2],['86042337','2026-02-09',1,'log',0,12,48,0,0,null,0,2],['06691833','2026-02-13',1,'log',0,18,72,2,1,'2026-02-14',0,2]]},
+{s:'097-275-832 18',n:'Митюшкина Юлия Вячеславовна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['21927543','2024-12-27',1,'vosp',0,24,60,1,1,'2024-12-27',0,2]]},
+{s:'026-628-198 64',n:'Михайлова Елена Николаевна',h:'2017-09-01',r:'учитель',d:'истории',p:[0,2],rec:[['86442803','2026-06-30',0,'hist',0,null,87,3,1,'2026-07-10',0,2]]},
+{s:'001-890-644 29',n:'Мовсесянц Людмила Сергеевна',h:'2017-09-01',r:'педагог-библиотекарь',d:'',p:[0,2],rec:[]},
+{s:'001-542-401 78',n:'Молонова Оксана Борисовна',h:'2018-09-03',r:'учитель',d:'начальных классов',p:[0,2],rec:[['16496846','2024-07-22',2,'noo',0,null,85,3,1,'2024-07-23',0,2],['64380435','2026-07-30',2,'noo',0,null,54,1,0,null,0,2]]},
+{s:'188-408-672 17',n:'Мошкова Карина Олеговна',h:'2022-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['43294747','2026-03-13',1,'def',0,15,60,1,0,null,0,2],['60618824','2026-05-04',2,'noo',0,null,85,3,1,'2026-05-05',0,2]]},
+{s:'066-701-471 62',n:'Муравьева Елена Дмитриевна',h:'2014-11-17',r:'учитель',d:'информатики',p:[0,2],rec:[['41905091','2024-02-16',3,'inf',0,null,90,3,1,'2024-02-24',0,2],['38325804','2024-08-27',0,'inf',0,null,80,2,1,'2024-12-02',0,2]]},
+{s:'067-964-964 38',n:'Мусаева Нажабат Абдулрапиковна',h:'2017-09-01',r:'учитель',d:'английского языка',p:[0,0],rec:[['22297325','2024-12-03',5,'eng',0,null,86,3,1,'2024-12-11',0,0]]},
+{s:'001-890-649 34',n:'Мякишева Вера Алексеевна',h:'2017-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['12374199','2025-07-31',0,'rus',0,null,61,1,0,null,0,2],['86723385','2025-08-25',0,'rus',0,null,81,2,1,'2025-09-05',0,2],['06711749','2026-11-13',0,'lit',0,null,91,3,1,'2026-11-23',1,2]]},
+{s:'042-714-005 13',n:'Насонова Диана Николаевна',h:'2017-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['74810231','2025-04-17',0,'eng',0,null,82,2,1,'2025-06-29',0,2]]},
+{s:'001-170-049 65',n:'Наумова Ирина Геннадьевна',h:'2025-09-01',r:'учитель',d:'технологии',p:[0,2],rec:[['94827496','2024-02-14',1,'izo',1,25,83,2,1,'2024-03-03',0,2],['64332648','2026-12-07',1,'tech',1,22,96,3,1,'2026-12-08',2,2]]},
+{s:'006-288-567 59',n:'Незаметдинова Марина Анатольевна',h:'2014-11-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['47310571','2024-12-05',2,'noo',0,null,69,1,0,null,0,2],['28572648','2025-02-03',2,'noo',0,null,92,3,1,'2025-02-04',0,2]]},
+{s:'190-486-833 00',n:'Незаметдинов Руслан Хафизович',h:'2026-09-01',r:'учитель',d:'истории',p:[0,2],rec:[['59400012','2026-05-27',0,'hist',0,null,72,2,1,'2026-07-05',0,2],['35967532','2026-10-26',0,'soc',0,null,62,1,0,null,1,2],['51926692','2026-11-19',0,'soc',0,null,60,1,0,null,1,2],['23239707','2026-12-07',0,'soc',0,null,70,2,1,'2026-12-16',2,2]]},
+{s:'073-385-593 90',n:'Неофитова Марина Михайловна',h:'2020-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['37406581','2026-12-01',2,'noo',1,null,88,3,1,'2026-12-10',2,2]]},
+{s:'117-044-864 41',n:'Нижегородцева Наталья Александровна',h:'2014-11-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['27305813','2025-09-05',2,'noo',0,null,89,3,1,'2025-09-06',0,2]]},
+{s:'027-736-389 79',n:'Панферова Анна Владимировна',h:'2014-11-17',r:'учитель',d:'начальных классов',p:[0,2],rec:[['72436925','2025-01-16',2,'noo',0,null,88,3,1,'2025-01-17',0,2]]},
+{s:'115-421-516 12',n:'Пархоменко Алекс Георгиевич',h:'2026-09-16',r:'старший воспитатель',d:'',p:[0,2],rec:[['76067068','2026-10-27',1,'obzr',0,18,60,1,0,null,1,2],['23144417','2026-11-10',1,'obzr',0,18,60,1,0,null,1,2]]},
+{s:'130-644-108 15',n:'Пащак Надежда Васильевна',h:'2017-09-01',r:'педагог-библиотекарь',d:'',p:[0,2],rec:[]},
+{s:'001-890-614 23',n:'Пеккер Татьяна Викторовна',h:'2017-09-01',r:'учитель',d:'физической культуры',p:[0,2],rec:[['73447866','2026-02-17',1,'fk',0,22,79,2,1,'2026-02-19',0,2]]},
+{s:'185-618-349 05',n:'Перепелкина Екатерина Евгеньевна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['97116825','2023-11-20',1,'vosp',0,14,58,1,0,null,0,1],['40523334','2023-12-04',1,'vosp',0,23,96,3,1,'2023-12-05',0,1],['27548530','2026-12-10',1,'vosp',0,35,88,3,1,'2026-12-11',2,2]]},
+{s:'011-867-995 70',n:'Перепёлкина Ирина Александровна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],st:[0,2,0],rec:[['87254445','2023-11-22',6,'vosp',0,21,88,3,1,'2023-11-23',0,1],['82601982','2026-11-20',1,'vosp',0,37,93,3,1,'2026-11-21',2,2]]},
+{s:'108-792-186 84',n:'Перова Марина Алексеевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['09558511','2025-06-16',2,'noo',0,null,89,3,1,'2025-06-17',0,2]]},
+{s:'001-890-633 26',n:'Петровская Елена Михайловна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['59963370','2025-01-14',2,'noo',0,null,88,3,1,'2025-01-15',0,2]]},
+{s:'115-343-424 21',n:'Печерская Ирина Владимировна',h:'2014-11-01',r:'учитель-логопед',d:'',p:[0,2],rec:[['65425974','2026-02-20',1,'log',0,10,40,0,0,null,0,2]]},
+{s:'042-930-865 55',n:'Пирогова Светлана Альфредовна',h:'2017-09-01',r:'учитель',d:'истории',p:[0,2],rec:[['00974114','2026-03-19',5,'hist',0,null,80,2,1,'2026-03-28',0,2],['67856040','2026-03-25',5,'soc',0,null,72,2,1,'2026-04-03',0,2],['85509733','2026-04-03',5,'soc',0,null,73,2,0,null,0,2],['09075007','2026-01-16',0,'soc',0,null,64,1,0,null,0,2]]},
+{s:'038-750-397 80',n:'Пичугина Наталья Викторовна',h:'2014-11-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['37618797','2025-06-18',0,'rus',0,null,89,3,1,'2025-06-25',0,2],['53648160','2026-07-07',0,'lit',0,null,79,2,1,'2026-07-16',0,2]]},
+{s:'136-934-228 77',n:'Плужников Аркадий Олегович',h:'2023-09-01',r:'учитель',d:'биологии',p:[0,2],rec:[['12072613','2026-05-27',0,'bio',0,null,94,3,1,'2026-06-05',0,2]]},
+{s:'138-586-931 15',n:'Полторацкая Ольга Игоревна',h:'2010-08-24',r:'учитель',d:'начальных классов',p:[0,2],rec:[['34348547','2025-12-19',2,'noo',0,null,70,2,1,'2026-05-27',0,2]]},
+{s:'137-814-855 89',n:'Полякова Ольга Дмитриевна',h:'2026-09-01',r:'педагог-психолог',d:'',p:[0,0],rec:[['17140653','2024-01-18',1,'psy',0,19,76,2,1,'2024-01-19',0,0]]},
+{s:'189-070-657 04',n:'Попов Сергей Александрович',h:'2023-01-30',r:'учитель',d:'истории',p:[0,2],rec:[['43669993','2024-02-22',4,'soc',0,34,59,1,0,null,0,2],['67278624','2026-11-26',0,'hist',0,null,79,2,1,'2026-12-04',1,2],['02071523','2026-12-09',0,'soc',1,null,53,1,0,null,2,2]]},
+{s:'186-571-256 04',n:'Потапенкова Валерия Николаевна',h:'2023-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['65516569','2026-08-28',0,'eng',0,null,79,2,1,'2026-09-07',0,2]]},
+{s:'184-735-098 02',n:'Проскурнина Ирина Владимировна',h:'2022-11-14',r:'учитель',d:'английского языка',p:[0,2],rec:[['07252662','2024-07-16',0,'eng',0,null,90,3,1,'2024-08-21',0,2],['40245089','2026-07-16',0,'eng',0,null,92,3,1,'2026-09-07',0,2],['23200751','2026-12-16',0,'fra',1,null,82,2,0,null,2,2]]},
+{s:'113-260-306 95',n:'Пряхина Татьяна Николаевна',h:'2014-11-17',r:'учитель',d:'русского языка',p:[0,2],rec:[['23024118','2024-09-23',0,'rus',0,null,90,3,1,'2024-10-03',0,2],['85026398','2026-11-06',0,'lit',0,null,71,2,1,'2026-11-23',1,2]]},
+{s:'141-841-942 56',n:'Пышкина Надежда Валентиновна',h:'2024-02-05',r:'педагог-психолог',d:'',p:[0,2],rec:[['11690984','2024-02-08',1,'psy',0,11,44,0,0,null,0,2],['07813456','2024-07-01',1,'psy',0,14,56,1,1,'2025-03-10',0,2],['78084647','2026-03-13',0,'hist',0,null,62,1,0,null,0,2],['69996884','2026-06-19',0,'hist',0,null,73,2,1,'2026-07-03',0,2]]},
+{s:'172-748-750 02',n:'Разумнова Светлана Валентиновна',h:'2022-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['20960215','2025-09-26',1,'vosp',0,38,95,3,1,'2025-09-27',0,2]]},
+{s:'075-709-291 93',n:'Разумовская Екатерина Валерьевна',h:'2017-09-01',r:'педагог дополнительного образования',d:'',p:[0,2],rec:[]},
+{s:'113-293-043 17',n:'Рамзина Алевтина Геннадьевна',h:'2024-09-02',r:'учитель',d:'химии',p:[0,2],rec:[['20005053','2024-04-25',0,'chem',0,null,76,2,0,null,0,2],['51935887','2024-05-23',0,'chem',0,null,86,3,1,'2024-09-02',0,2]]},
+{s:'227-053-244 37',n:'Рашидова Зульфия Гасратовна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['79719853','2024-12-05',1,'vosp',0,22,55,1,1,'2024-12-06',0,2],['39636564','2026-08-18',1,'vosp',0,31,78,2,1,'2026-08-19',0,2],['87401429','2026-09-04',1,'vosp',0,34,85,3,1,'2026-09-05',0,2]]},
+{s:'069-054-973 95',n:'Реброва Татьяна Анатольевна',h:'1986-11-10',r:'учитель',d:'химии',p:[0,2],rec:[['87402080','2024-12-09',5,'chem',0,null,92,3,1,'2024-12-17',0,2]]},
+{s:'169-663-756 33',n:'Рожкова Ирина Евгеньевна',h:'2026-09-14',r:'учитель',d:'математики',p:[0,2],rec:[['11809972','2026-09-21',0,'math',0,null,82,2,1,'2026-09-30',0,2]]},
+{s:'024-206-649 14',n:'Русанова Елена Николаевна',h:'2019-09-02',r:'учитель',d:'начальных классов',p:[0,2],rec:[['61371408','2024-06-17',2,'noo',0,null,92,3,1,'2024-06-19',0,2],['93019557','2026-06-22',2,'noo',0,null,89,3,0,null,0,2]]},
+{s:'022-106-751 92',n:'Руссова Елена Юрьевна',h:'2015-08-17',r:'учитель',d:'начальных классов',p:[0,2],rec:[['50626507','2024-06-19',2,'noo',0,null,87,3,1,'2024-08-28',0,2]]},
+{s:'140-049-913 28',n:'Рыбина Лариса Викторовна',h:'2017-09-01',r:'учитель-логопед',d:'',p:[0,2],rec:[['52460412','2026-12-22',1,'log',1,16,64,1,0,null,2,2]]},
+{s:'132-901-801 29',n:'Сабирова Юлия Игоревна',h:'2025-12-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['70667091','2024-07-30',4,'eng',0,60,73,2,1,'2024-08-21',0,2]]},
+{s:'184-729-849 28',n:'Савенкова Евгения Алексеевна',h:'2025-09-08',r:'учитель',d:'английского языка',p:[0,2],rec:[['26759193','2025-07-17',0,'eng',0,null,89,3,1,'2025-09-08',0,2]]},
+{s:'068-773-134 04',n:'Савина Ольга Сергеевна',h:'2014-11-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['16558845','2025-12-04',10,'eng',1,null,74,2,1,'2025-12-14',0,2]]},
+{s:'038-262-818 63',n:'Салтыкова Ирина Петровна',h:'2017-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['06718669','2025-04-08',0,'math',1,null,59,1,0,null,0,2],['15225792','2025-12-02',10,'math',1,null,63,1,0,null,0,2],['92759859','2026-01-29',0,'math',0,null,85,3,1,'2026-02-09',0,2]]},
+{s:'074-040-594 40',n:'Саматова Татьяна Петровна',h:'2019-09-23',r:'педагог-библиотекарь',d:'',p:[0,2],rec:[]},
+{s:'109-691-924 91',n:'Самбурова Ольга Вячеславовна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['61092717','2024-12-05',1,'vosp',0,26,65,1,1,'2024-12-08',0,2]]},
+{s:'178-474-187 20',n:'Саморукова Лариса Александровна',h:'2025-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['39382395','2025-06-11',2,'noo',0,null,65,1,0,null,0,2],['11451331','2025-08-19',2,'noo',0,null,81,2,1,'2025-09-03',0,2]]},
+{s:'069-054-971 93',n:'Саркисян Анаида Романовна',h:'1996-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['73082208','2025-12-24',2,'noo',0,null,66,1,0,null,0,2],['29593606','2026-01-20',2,'noo',0,null,69,1,0,null,0,2]]},
+{s:'072-207-724 38',n:'Сауткина Алина Викторовна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['44267438','2024-11-20',1,'vosp',0,32,80,2,1,'2024-11-21',0,2]]},
+{s:'001-604-102 64',n:'Сафонова Ольга Александровна',h:'2017-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['09353446','2025-12-09',10,'rus',1,null,79,2,1,'2025-12-16',0,2],['00162909','2026-12-09',0,'lit',1,null,91,3,1,'2026-12-18',2,2]]},
+{s:'125-177-134 41',n:'Седова Анастасия Владимировна',h:'2016-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['06487132','2025-12-04',10,'eng',1,null,91,3,1,'2025-12-08',0,2]]},
+{s:'129-328-468 79',n:'Селезнева Вера Сергеевна',h:'2017-09-01',r:'учитель',d:'английского языка',p:[0,2],rec:[['88735762','2023-12-07',8,'eng',0,null,99,3,1,'2023-12-14',0,0],['55564572','2024-07-09',0,'eng',0,null,83,2,1,'2024-07-12',0,2]]},
+{s:'037-039-510 40',n:'Сильянова Надежда Алексеевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['62921194','2025-03-14',2,'noo',0,null,93,3,1,'2025-03-17',0,2]]},
+{s:'001-387-204 02',n:'Скальская Наталья Николаевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['16691730','2025-03-14',2,'noo',0,null,74,2,1,'2025-05-15',0,2]]},
+{s:'024-615-943 42',n:'Скрейдель Наталья Евгеньевна',h:'2000-10-02',r:'учитель',d:'физической культуры',p:[0,2],rec:[['18125089','2026-09-01',1,'fk',0,24,100,3,1,'2026-09-02',0,2]]},
+{s:'018-962-163 73',n:'Смирнова Ирина Евгеньевна',h:'2018-09-03',r:'учитель',d:'начальных классов',p:[0,2],rec:[['57252624','2024-05-23',1,'noo',0,16,89,3,1,'2024-05-31',0,2]]},
+{s:'017-536-175 47',n:'Соколова Елена Михайловна',h:'2017-09-01',r:'учитель',d:'географии',p:[0,2],rec:[['68555891','2026-03-12',0,'geo',0,null,78,2,1,'2026-03-24',0,2]]},
+{s:'076-702-505 67',n:'Соколова Ольга Александровна',h:'2025-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['33750043','2026-02-19',0,'math',0,null,77,2,1,'2026-02-28',0,2]]},
+{s:'133-497-712 75',n:'Соловьева Ольга Николаевна',h:'2017-09-01',r:'социальный педагог',d:'',p:[0,2],rec:[]},
+{s:'180-699-374 15',n:'Спиридонов Сергей Сергеевич',h:'2021-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['40488641','2024-12-18',0,'rus',0,null,79,2,1,'2024-12-25',0,2],['08570349','2026-06-29',0,'rus',0,null,77,2,1,'2026-07-09',0,2],['47419064','2026-12-16',0,'lit',0,null,57,1,1,'2026-12-25',2,2]]},
+{s:'017-534-620 39',n:'Старченко Наталья Егоровна',h:'2025-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['14274419','2026-07-09',1,'vosp',0,37,93,3,1,'2026-07-10',0,2]]},
+{s:'001-056-521 76',n:'Старченко Юлия Евгеньевна',h:'2014-11-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['95962745','2026-06-11',1,'vosp',0,37,93,3,1,'2026-06-12',0,2]]},
+{s:'039-405-952 69',n:'Степаненко Екатерина Анатольевна',h:'2017-09-01',r:'педагог-библиотекарь',d:'',p:[0,2],rec:[]},
+{s:'212-989-936 07',n:'Тарабрина Любовь Викторовна',h:'2017-08-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['89159180','2024-11-15',1,'vosp',0,21,53,1,1,'2024-11-18',0,2]]},
+{s:'042-930-869 59',n:'Тарасова Мария Викторовна',h:'2017-09-01',r:'учитель',d:'истории',p:[0,2],rec:[['26178910','2026-06-23',0,'hist',0,null,84,2,1,'2026-07-05',0,2],['73593852','2026-11-30',0,'soc',0,null,77,2,1,'2026-12-09',1,2]]},
+{s:'008-851-919 70',n:'Терешенкова Ирина Валентиновна',h:'2017-09-01',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['00128124','2024-11-14',1,'vosp',0,33,83,2,1,'2024-11-15',0,2]]},
+{s:'001-519-689 20',n:'Тимакова Елена Павловна',h:'2016-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['69546017','2026-06-19',0,'math',0,null,85,3,1,'2026-07-03',0,2]]},
+{s:'191-881-311 91',n:'Толоконникова Анна Игоревна',h:'2024-09-02',r:'учитель',d:'русского языка',p:[0,2],rec:[['58993261','2024-08-26',4,'rus',0,39,78,2,1,'2024-09-05',0,2],['48913716','2024-08-28',4,'lit',0,42,88,3,1,'2024-09-05',0,2],['29337043','2025-07-28',0,'rus',0,null,87,3,1,'2025-08-27',0,2],['48620699','2026-07-27',0,'lit',0,null,91,3,1,'2026-08-03',0,2]]},
+{s:'186-114-252 59',n:'Тронова Вероника Алексеевна',h:'2026-09-10',r:'учитель-логопед',d:'',p:[0,2],rec:[['93647437','2026-07-22',1,'log',0,22,88,3,1,'2026-10-07',0,2]]},
+{s:'192-279-707 04',n:'Уварова Дарья Павловна',h:'2024-04-24',r:'учитель',d:'русского языка',p:[0,2],rec:[['44172975','2024-04-03',4,'rus',0,39,78,2,1,'2024-04-16',0,2],['67876192','2026-10-31',0,'lit',0,null,86,3,1,'2026-11-10',1,2]]},
+{s:'055-759-281 00',n:'Ульянова Татьяна Валерьевна',h:'2026-03-10',r:'учитель',d:'начальных классов',p:[0,2],st:[0,2,0],rec:[['35974571','2024-06-10',2,'noo',0,null,83,2,1,'2024-06-11',0,2],['60500335','2024-07-08',2,'noo',0,null,77,2,0,null,0,2],['80065088','2024-07-31',2,'noo',0,null,78,2,0,null,0,2],['83773332','2025-06-06',2,'noo',0,null,90,3,1,'2025-06-07',0,2]]},
+{s:'163-871-083 83',n:'Фазлова Эльвира Рустямовна',h:'2015-09-07',r:'учитель',d:'начальных классов',p:[0,2],rec:[['19666958','2025-05-26',2,'noo',0,null,84,2,1,'2025-09-08',0,2]]},
+{s:'029-655-410 73',n:'Федоровская Ольга Николаевна',h:'2017-09-01',r:'музыкальный руководитель',d:'',p:[0,2],rec:[['72916897','2025-06-06',1,'mus',0,23,85,3,1,'2025-06-07',0,2],['31752834','2025-06-17',1,'vosp',0,30,75,2,0,null,0,2]]},
+{s:'123-478-160 51',n:'Феоктистова Юлия Александровна',h:'2024-09-02',r:'учитель',d:'математики',p:[0,2],rec:[['49510865','2024-07-17',4,'math',0,19,59,1,0,null,0,2],['44553953','2024-08-07',4,'math',0,21,66,1,0,null,0,2],['43178294','2024-08-23',4,'math',0,21,66,1,1,'2024-09-24',0,2],['59822944','2025-08-13',0,'math',0,null,94,3,1,'2025-08-22',0,2]]},
+{s:'055-759-897 25',n:'Фетисова Елена Александровна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['00909737','2025-10-08',2,'noo',0,null,66,1,0,null,0,2],['46668017','2025-10-29',2,'noo',0,null,82,2,1,'2025-10-30',0,2]]},
+{s:'138-334-821 66',n:'Фролкина Анастасия Владимировна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,0],rec:[['26981552','2025-12-15',2,'noo',0,null,84,2,1,'2025-12-16',0,0]]},
+{s:'011-682-106 07',n:'Хивук Людмила Викторовна',h:'2024-02-26',r:'педагог-психолог',d:'',p:[0,2],rec:[['28557322','2026-05-21',1,'psy',0,17,68,1,0,null,0,2]]},
+{s:'132-287-886 72',n:'Циблиев Иван Евгеньевич',h:'2024-10-01',r:'учитель',d:'математики',p:[0,2],rec:[['48648723','2025-08-22',0,'math',0,null,91,3,1,'2025-08-29',0,2]]},
+{s:'026-829-404 67',n:'Цокова Елена Михайловна',h:'1998-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['93079080','2025-12-24',2,'noo',0,null,70,2,1,'2025-12-25',0,2]]},
+{s:'118-062-232 24',n:'Чепинева Александра Сергеевна',h:'2014-11-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['44158424','2024-05-31',4,'rus',0,44,88,3,1,'2024-06-13',0,2],['73152875','2026-08-26',0,'lit',0,null,91,3,1,'2026-09-04',0,2],['38838072','2026-11-27',0,'rus',0,null,95,3,1,'2026-12-07',2,2]]},
+{s:'001-890-635 28',n:'Черемискина Наталья Евгеньевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['51932239','2025-04-07',1,'noo',0,17,94,3,1,'2025-04-08',0,2],['10857909','2025-12-18',2,'noo',0,null,89,3,1,'2025-12-20',0,2]]},
+{s:'027-736-613 68',n:'Черкасова Екатерина Викторовна',h:'2017-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['85446686','2024-06-21',0,'rus',0,null,70,2,1,'2024-09-17',0,2],['26010062','2026-10-31',0,'lit',0,null,79,2,1,'2026-11-14',1,2]]},
+{s:'047-066-117 46',n:'Черных Наталья Николаевна',h:'2025-08-04',r:'воспитатель',d:'группы полного дня',p:[0,2],rec:[['17042261','2024-12-26',1,'vosp',0,29,73,2,1,'2024-12-26',0,2]]},
+{s:'155-731-574 77',n:'Чувикова Виктория Константиновна',h:'2022-11-16',r:'тьютор',d:'',p:[0,2],rec:[['11703622','2026-02-04',1,'fk',0,13,46,0,0,null,0,2],['88982538','2026-02-17',1,'aoop',0,15,60,1,0,null,0,2]]},
+{s:'131-580-851 44',n:'Чурюкина Олеся Александровна',h:'2019-10-18',r:'учитель',d:'русского языка',p:[0,2],rec:[['96009147','2024-09-23',0,'rus',0,null,83,2,1,'2024-10-15',0,2],['28614441','2025-12-08',0,'lit',0,null,82,2,1,'2026-01-18',0,2]]},
+{s:'051-930-166 36',n:'Шавеко Наталья Геннадьевна',h:'2017-09-01',r:'учитель',d:'начальных классов',p:[0,2],rec:[['97264357','2026-02-17',1,'def',0,17,68,1,0,null,0,2],['00146796','2026-12-08',2,'noo',1,null,85,3,1,'2026-12-09',2,2]]},
+{s:'117-710-087 35',n:'Широбоков Борис Аркадьевич',h:'2022-09-01',r:'старший воспитатель',d:'',p:[0,2],rec:[['24127271','2024-07-08',1,'obzr',0,16,57,1,1,'2024-09-17',0,2]]},
+{s:'173-785-310 98',n:'Шишацкая Кира Игоревна',h:'2022-09-12',r:'учитель',d:'математики',p:[0,2],rec:[['95778868','2024-01-17',0,'math',0,null,41,0,0,null,0,2],['11960260','2024-01-29',0,'math',0,null,50,1,1,'2024-02-27',0,2],['89355459','2024-07-08',0,'math',0,null,48,0,0,null,0,2],['94274463','2025-11-20',0,'math',0,null,50,1,0,null,0,2],['96451903','2026-01-30',0,'math',0,null,52,1,0,null,0,2],['29373315','2026-02-25',0,'math',0,null,80,2,1,'2026-03-05',0,2]]},
+{s:'004-697-235 53',n:'Шубина Татьяна Владимировна',h:'2024-10-09',r:'тьютор',d:'',p:[0,2],rec:[['97640483','2026-02-17',1,'aoop',0,16,64,1,1,'2026-02-18',0,2]]},
+{s:'070-188-394 64',n:'Шульгина Ирина Андреевна',h:'1997-09-01',r:'учитель',d:'математики',p:[0,2],rec:[['06986868','2024-01-17',0,'math',0,null,85,3,1,'2024-01-26',0,2]]},
+{s:'100-593-903 25',n:'Щербенкова Валерия Владимировна',h:'2017-09-01',r:'учитель',d:'истории',p:[0,2],rec:[['04633219','2025-09-30',0,'soc',0,null,81,2,1,'2025-10-07',0,2],['59041769','2026-11-09',0,'hist',0,null,84,2,1,'2026-11-17',1,2]]},
+{s:'040-763-546 44',n:'Щербинина Елена Владимировна',h:'2017-09-01',r:'учитель',d:'русского языка',p:[0,2],rec:[['06475897','2026-06-29',0,'rus',0,null,90,3,1,'2026-07-09',0,2],['88565029','2026-10-31',0,'lit',0,null,87,3,1,'2026-11-10',1,2]]},
+{s:'165-684-818 16',n:'Яковлева Дарья Владимировна',h:'2017-09-01',r:'учитель',d:'информатики',p:[0,2],rec:[['89490144','2023-06-29',9,'phy',0,35,65,1,1,'2023-09-05',0,2],['93237283','2025-09-24',0,'inf',0,null,63,1,0,null,0,2],['87453686','2025-11-19',0,'inf',0,null,61,1,0,null,0,2],['42917396','2026-06-30',0,'inf',0,null,80,2,1,'2026-07-10',0,2],['32121772','2026-11-24',0,'phy',0,null,66,1,0,null,1,2],['98369118','2026-12-18',0,'phy',0,null,73,2,1,'2026-12-28',2,2]]},
+{s:'038-748-659 09',n:'Яковлева Екатерина Николаевна',h:'2010-11-01',r:'педагог-организатор',d:'',p:[0,2],rec:[]},
+{s:'046-202-981 37',n:'Ярченко Татьяна Викторовна',h:'2013-10-14',r:'учитель',d:'технологии',p:[0,2],rec:[['41055999','2026-04-13',1,'izo',0,20,67,1,0,null,0,2],['39204719','2026-05-05',1,'izo',0,23,77,2,1,'2026-05-11',0,2],['93194428','2026-05-28',1,'tech',0,16,70,2,1,'2026-05-29',0,2],['75658136','2026-06-08',1,'izo',0,25,83,2,1,'2026-06-09',0,2],['02449755','2026-07-03',1,'izo',0,25,83,2,0,null,0,2]]}
+];
+const SEED_META=[
+  {date:'2026-10-12',label:'Срез от 12.10.2026',file:'013758_NEW_pokazatel_attec_spravk_12102026.xlsx'},
+  {date:'2026-12-21',label:'Срез от 21.12.2026',file:'013758_NEW_pokazatel_attec_spravk_21122026.xlsx'},
+  {date:'2026-12-28',label:'Срез от 28.12.2026',file:'013758_NEW_pokazatel_attec_spravk_28122026.xlsx'}
+];
+
+/* ================= УТИЛИТЫ ================= */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pd(s){if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+function fd(d){if(!d)return '—';const x=(d instanceof Date)?d:pd(d);if(!x)return '—';return String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+x.getFullYear();}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function addMonths(d,m){const t=new Date(d.getFullYear(),d.getMonth()+m,1);const last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();t.setDate(Math.min(d.getDate(),last));return t;}
+const TODAY=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate());})();
+function daysTo(d){return Math.round((d-TODAY)/86400000);}
+function plural(n,a,b,c){n=Math.abs(n)%100;const n1=n%10;if(n>10&&n<20)return c;if(n1>1&&n1<5)return b;if(n1===1)return a;return c;}
+function uid(){return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+function download(name,content,mime){const b=new Blob([content],{type:mime||'application/octet-stream'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+function csvCell(v){v=String(v==null?'':v);return /[";\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+function csv(rows){return '\uFEFF'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');}
+function initials(n){const p=n.split(' ');return (p[0]||'').slice(0,1)+(p[1]||'').slice(0,1);}
+function avColor(n){let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;const cols=['#2b6fd6','#12a5a0','#8b5cf6','#f0a13a','#f2600c','#1fa97c','#5aa2e8','#7c93b8'];return cols[h%cols.length];}
+function cap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):'—';}
+function isTrain(e){return /тренинг/i.test(e||'');}
+
+/* ================= СОСТОЯНИЕ ================= */
+let S=null;
+function buildSeedSnaps(){
+  const snaps=SEED_META.map((m,i)=>({id:'seed'+i,date:m.date,label:m.label,file:m.file,added:pd(m.date).getTime(),T:{},R:[]}));
+  for(const t of SEED){
+    for(let i=t.p[0];i<=t.p[1];i++){
+      const ov=t.ro&&t.ro.find(x=>x[0]===i);
+      snaps[i].T[t.s]={n:t.n,h:t.h,r:ov?ov[1]:t.r,d:ov?ov[2]:t.d,st:t.st?ST[t.st[i]]:'Работа'};
+    }
+    for(const r of t.rec){
+      const[c,d,e,k,ap,pr,res,lv,pub,pdate,a,b,ov]=r;
+      for(let i=a;i<=b;i++){
+        const o=ov&&ov[i];
+        snaps[i].R.push({c,t:t.s,d,e:EXAM[e],k,ap,p:pr,r:(o&&'r'in o)?o.r:res,l:(o&&'l'in o)?o.l:lv,u:(o&&'u'in o)?o.u:pub,ud:(o&&'ud'in o)?o.ud:pdate});
+      }
+    }
+  }
+  return snaps;
+}
+function freshState(){
+  return {v:1,snaps:buildSeedSnaps(),cur:2,
+    settings:{second:{'195-270-514 83':['deu'],'184-735-098 02':['fra']},add:{},rem:{},plans:{},notes:{}},
+    views:[],ui:{tab:'ov',f:{q:'',role:'',dir:'',status:'',issues:false,second:false,sort:'risk',sd:1},cmpA:1,cmpB:2,diffType:'all',bulk:[],bulkDate:''}};
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,snaps:S.snaps,cur:S.cur,settings:S.settings,views:S.views}));}catch(e){}}
+function load(){
+  try{const raw=localStorage.getItem(LS_KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.snaps)&&p.snaps.length){S=freshState();S.snaps=p.snaps;S.cur=Math.min(p.cur||0,Math.max(0,p.snaps.length-1));S.settings=Object.assign({second:{},add:{},rem:{},plans:{},notes:{}},p.settings||{});S.views=p.views||[];S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;return;}}}catch(e){}
+  S=freshState();save();
+}
+function snap(i){return S.snaps[i==null?S.cur:i]||null;}
+function snapIdxByDate(date){return S.snaps.findIndex(s=>s.date===date);}
+
+/* ================= ДОМЕННАЯ ЛОГИКА ================= */
+function mapSubj(raw){
+  const s=String(raw||'').toLowerCase();
+  if(s.startsWith('русский'))return 'rus'; if(s.startsWith('литератур'))return 'lit';
+  if(s.startsWith('математ'))return 'math';
+  if(s.startsWith('английский'))return 'eng'; if(s.startsWith('французский'))return 'fra'; if(s.startsWith('немецкий'))return 'deu';
+  if(s.startsWith('физика'))return 'phy'; if(s.startsWith('химия'))return 'chem'; if(s.startsWith('биолог'))return 'bio'; if(s.startsWith('географ'))return 'geo';
+  if(s.startsWith('истор'))return 'hist'; if(s.startsWith('общество'))return 'soc'; if(s.startsWith('информат'))return 'inf';
+  if(s.startsWith('метапредметные'))return 'noo';
+  if(s.includes('воспитател'))return 'vosp'; if(s.includes('аооп'))return 'aoop';
+  if(s.startsWith('логопед'))return 'log'; if(s.startsWith('психолог'))return 'psy'; if(s.startsWith('дефектолог'))return 'def';
+  if(s.startsWith('физическая'))return 'fk'; if(s.startsWith('технолог'))return 'tech'; if(s.startsWith('изобразитель'))return 'izo'; if(s.startsWith('музык'))return 'mus';
+  if(s.startsWith('основы безопасности'))return 'obzr';
+  return null;
+}
+function inferReq(t,sn,fallback){
+  const seen=[];for(const r of sn.R){if(r.t===t.s&&!isTrain(r.e)&&SUBJ[r.k]&&!seen.includes(r.k))seen.push(r.k);}
+  return seen.length?seen:(fallback||[]);
+}
+function reqFor(t,sn){
+  const r=t.r,d=t.d;let base=[];
+  if(r==='учитель'){
+    const m={'русского языка':['rus','lit'],'английского языка':['eng'],'математики':['math'],'начальных классов':['noo'],'физики':['phy'],'химии':['chem'],'биологии':['bio'],'географии':['geo'],'истории':['hist','soc'],'обществознания':['soc'],'информатики':['inf'],'физической культуры':['fk'],'музыки':['mus'],'изобразительного искусства':['izo'],'технологии':['tech']};
+    base=m[d]?m[d].slice():inferReq(t,sn,[]);
+  }
+  else if(r==='воспитатель')base=['vosp'];
+  else if(r==='старший воспитатель')base=['obzr'];
+  else if(r==='учитель-логопед')base=['log'];
+  else if(r==='педагог-психолог')base=['psy'];
+  else if(r==='музыкальный руководитель')base=['mus'];
+  else if(r==='тьютор')base=inferReq(t,sn,['aoop']);
+  else if(r==='инструктор по физической культуре')base=inferReq(t,sn,['fk']);
+  else if(r==='методист'||r==='педагог-организатор')base=inferReq(t,sn,[]);
+  const sec=S.settings.second[t.s]||[];const add=S.settings.add[t.s]||[];const rem=S.settings.rem[t.s]||[];
+  const out=[];for(const k of base.concat(sec,add)){if(!out.includes(k)&&!rem.includes(k)&&SUBJ[k])out.push(k);}
+  return out;
+}
+function slotStat(t,k,sn){
+  const recs=sn.R.filter(r=>r.t===t.s&&r.k===k&&!isTrain(r.e)).sort((a,b)=>b.d.localeCompare(a.d)||b.r-a.r);
+  const pub=recs.find(r=>r.u);
+  if(pub){
+    const ex=addMonths(pd(pub.d),36);const dl=daysTo(ex);
+    const st=dl<0?'expired':dl<=31?'critical':dl<=92?'warning':'ok';
+    return {k,st,best:pub,ex,dl,recs,unpub:recs.find(r=>!r.u)||null};
+  }
+  if(recs.length)return {k,st:'pending',best:null,ex:null,dl:null,recs,unpub:recs[0]};
+  return {k,st:'missing',best:null,ex:null,dl:null,recs:[],unpub:null};
+}
+function statsFor(snils,snIdx){
+  const sn=snap(snIdx);if(!sn||!sn.T[snils])return null;
+  const t=Object.assign({s:snils},sn.T[snils]);
+  const req=reqFor(t,sn);
+  const slots=req.map(k=>slotStat(t,k,sn));
+  let overall='na';
+  if(slots.length){overall=slots.map(s=>s.st).sort((a,b)=>SM[a].rank-SM[b].rank)[0];}
+  const bests=slots.filter(s=>s.best);
+  const bestScore=bests.length?Math.max(...bests.map(s=>s.best.r)):null;
+  const minEx=bests.length?bests.map(s=>s.ex).sort((a,b)=>a-b)[0]:null;
+  const minDl=bests.length?Math.min(...bests.map(s=>s.dl)):null;
+  const reqKeys=req;
+  const extras=[];for(const r of sn.R){if(r.t===snils&&r.u&&!isTrain(r.e)&&SUBJ[r.k]&&!reqKeys.includes(r.k)&&!extras.includes(r.k))extras.push(r.k);}
+  const plans=slots.map(s=>S.settings.plans[snils+'|'+s.k]).filter(Boolean);
+  const nextPlan=plans.length?plans.map(p=>p.date).sort()[0]:null;
+  return {t,sn,snIdx:(snIdx==null?S.cur:snIdx),slots,overall,bestScore,minEx,minDl,extras,nextPlan,attempts:sn.R.filter(r=>r.t===snils)};
+}
+function allStats(snIdx){
+  const sn=snap(snIdx);if(!sn)return [];
+  return Object.keys(sn.T).map(s=>statsFor(s,snIdx)).filter(Boolean);
+}
+function filterStats(list){
+  const f=S.ui.f;const q=f.q.trim().toLowerCase();
+  let out=list.filter(x=>{
+    if(f.role&&x.t.r!==f.role)return false;
+    if(f.dir&&x.t.d!==f.dir)return false;
+    if(f.status&&x.overall!==f.status)return false;
+    if(f.issues&&!['expired','missing','critical','warning','pending'].includes(x.overall))return false;
+    if(f.second&&!(S.settings.second[x.t.s]||[]).length)return false;
+    if(q){
+      const hay=(x.t.n+' '+x.t.r+' '+x.t.d+' '+x.t.s+' '+x.slots.map(s=>SUBJ[s.k]).join(' ')).toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  const sd=f.sd;
+  out.sort((a,b)=>{
+    let v=0;
+    if(f.sort==='risk')v=(SM[a.overall].rank-SM[b.overall].rank)||((a.minDl==null?9999:a.minDl)-(b.minDl==null?9999:b.minDl));
+    else if(f.sort==='name')v=a.t.n.localeCompare(b.t.n,'ru');
+    else if(f.sort==='exp')v=((a.minEx?a.minEx.getTime():9e15)-(b.minEx?b.minEx.getTime():9e15));
+    else if(f.sort==='score')v=((b.bestScore==null?-1:b.bestScore)-(a.bestScore==null?-1:a.bestScore));
+    else if(f.sort==='plan')v=((a.nextPlan||'9999').localeCompare(b.nextPlan||'9999'));
+    return v*sd;
+  });
+  return out;
+}
+function suggestDate(slot){
+  if(slot.st==='critical'||slot.st==='expired')return iso(new Date(TODAY.getTime()+14*86400000));
+  if(slot.st==='warning')return iso(new Date(Math.max(TODAY.getTime()+7*86400000,slot.ex.getTime()-14*86400000)));
+  return iso(new Date(TODAY.getTime()+30*86400000));
+}
+function setPlan(snils,k,date,silent){
+  const key=snils+'|'+k;
+  if(date)S.settings.plans[key]={date,upd:Date.now()};else delete S.settings.plans[key];
+  save();if(!silent)rerender();
+}
+
+/* ================= DIFF ================= */
+function diffSnaps(ia,ib){
+  const A=snap(ia),B=snap(ib);
+  if(!A||!B||ia===ib)return null;
+  const entries=[];
+  const sa=Object.keys(A.T),sb=Object.keys(B.T);
+  for(const s of sb)if(!A.T[s])entries.push({type:'t-add',s,n:B.T[s].n,bucket:'hr'});
+  for(const s of sa)if(!B.T[s])entries.push({type:'t-del',s,n:A.T[s].n,bucket:'hr'});
+  for(const s of sb){
+    if(!A.T[s])continue;
+    if(A.T[s].st!==B.T[s].st)entries.push({type:'state',s,n:B.T[s].n,from:A.T[s].st,to:B.T[s].st,bucket:'hr'});
+    if(A.T[s].r!==B.T[s].r||A.T[s].d!==B.T[s].d)entries.push({type:'role',s,n:B.T[s].n,from:A.T[s].r+(A.T[s].d?' · '+A.T[s].d:''),to:B.T[s].r+(B.T[s].d?' · '+B.T[s].d:''),bucket:'hr'});
+  }
+  const ma={};A.R.forEach(r=>ma[r.c]=r);const mb={};B.R.forEach(r=>mb[r.c]=r);
+  for(const c in mb){
+    const r=mb[c];const name=(B.T[r.t]||A.T[r.t]||{n:'—'}).n;
+    if(!ma[c]){entries.push({type:'r-add',s:r.t,n:name,rec:r,bucket:r.u?'pubs':'new'});continue;}
+    const o=ma[c];const deltas=[];
+    if(o.r!==r.r)deltas.push({f:'res',a:o.r,b:r.r});
+    if(o.l!==r.l)deltas.push({f:'lv',a:o.l,b:r.l});
+    if(!o.u&&r.u)deltas.push({f:'pub',a:0,b:1,ud:r.ud});
+    if(o.u&&!r.u)deltas.push({f:'unpub',a:1,b:0});
+    if(deltas.length)entries.push({type:'r-chg',s:r.t,n:name,rec:r,deltas,bucket:deltas.some(d=>d.f==='pub')?'pubs':'chg'});
+  }
+  for(const c in ma){if(!mb[c]){const r=ma[c];entries.push({type:'r-del',s:r.t,n:(A.T[r.t]||{n:'—'}).n,rec:r,bucket:'del'});}}
+  const byT={};
+  for(const e of entries){(byT[e.s]=byT[e.s]||{n:e.n,items:[]}).items.push(e);}
+  const groups=Object.keys(byT).map(s=>{
+    const g=byT[s];g.s=s;
+    const sta=A.T[s]?statsFor(s,ia):null;const stb=B.T[s]?statsFor(s,ib):null;
+    g.trend=0;
+    if(sta&&stb){const ra=SM[sta.overall].rank,rb=SM[stb.overall].rank;if(rb>ra)g.trend=1;else if(rb<ra)g.trend=-1;g.stB=stb.overall;}
+    g.n=(B.T[s]||A.T[s]).n;
+    return g;
+  });
+  groups.sort((a,b)=>(b.trend-a.trend)||(b.items.length-a.items.length)||a.n.localeCompare(b.n,'ru'));
+  const cnt={all:entries.length,new:0,chg:0,pubs:0,del:0,hr:0,up:0};
+  entries.forEach(e=>cnt[e.bucket]++);
+  groups.forEach(g=>{if(g.trend>0)cnt.up++;});
+  return {A,B,ia,ib,entries,groups,cnt};
+}
+function latestDiff(){if(S.snaps.length<2)return null;return diffSnaps(Math.max(0,S.cur-1),S.cur);}
+
+/* ================= ТОСТЫ / UNDO / MODAL ================= */
+let toastN=0;const toastActs={};
+function toast(msg,type,actLabel,actFn,ms){
+  type=type||'info';ms=ms||(actLabel?7000:4500);
+  const id='t'+(++toastN);
+  const icn={success:'check',info:'bolt',warn:'alert',danger:'trash'}[type];
+  const el=document.createElement('div');el.className='toast '+type;el.id=id;
+  el.innerHTML='<div class="t-ic">'+icon(icn,15)+'</div><div>'+msg+'</div>'+(actLabel?'<button class="t-act" data-act="toast-act" data-tid="'+id+'">'+esc(actLabel)+'</button>':'')+'<div class="t-bar" style="animation-duration:'+ms+'ms"></div>';
+  if(actFn)toastActs[id]=actFn;
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>{el.remove();delete toastActs[id];},320);},ms);
+}
+function undoable(msg,undoFn){toast(msg,'warn','Отменить',undoFn);}
+function modalConfirm(title,text,okLabel,fn){
+  const m=$('#modal');m.hidden=false;
+  m.innerHTML='<div class="modal-back" data-act="modal-close"></div><div class="modal-card"><h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="modal-btns"><button class="btn" data-act="modal-close">Отмена</button><button class="btn btn-primary" id="modalOk" style="background:linear-gradient(135deg,#e05252,#b02525)">'+esc(okLabel)+'</button></div></div>';
+  $('#modalOk').onclick=()=>{m.hidden=true;m.innerHTML='';fn();};
+}
+function closeOverlays(){
+  $('#snapMenu').hidden=true;$('#expMenu').hidden=true;
+  if(!$('#drawer').hidden){$('#drawer').hidden=true;$('#drawerBody').innerHTML='';drawerCtx=null;}
+  $('#side').classList.remove('open');
+  $('#modal').hidden=true;$('#modal').innerHTML='';
+  $('#scrim').hidden=true;
+}
+function syncScrim(){
+  const need=!$('#drawer').hidden||$('#side').classList.contains('open');
+  $('#scrim').hidden=!need;
+}
+
+/* ================= ГРАФИКИ (SVG) ================= */
+function chartDirs(list){
+  const groups={};
+  list.forEach(x=>{const d=x.t.d||'без направления';groups[d]=groups[d]||{ok:0,warning:0,critical:0,expired:0,missing:0,pending:0};x.slots.forEach(s=>{groups[d][s.st]=(groups[d][s.st]||0)+1;});});
+  const rows=Object.keys(groups).map(d=>({d,g:groups[d],total:Object.values(groups[d]).reduce((a,b)=>a+b,0)})).filter(r=>r.total>0).sort((a,b)=>b.total-a.total).slice(0,11);
+  if(!rows.length)return '<div style="padding:24px;color:var(--soft);font-size:12px">Нет данных по текущим фильтрам</div>';
+  const max=Math.max(...rows.map(r=>r.total));
+  const W=640,rh=30,H=rows.length*rh+8,lw=168,bw=W-lw-46;
+  const order=['ok','warning','critical','pending','expired','missing'];
+  let y=6,body='';
+  rows.forEach(r=>{
+    let x=lw;
+    const lbl=r.d.length>24?r.d.slice(0,23)+'…':r.d;
+    body+='<text x="'+(lw-10)+'" y="'+(y+15)+'" text-anchor="end" font-size="11" fill="#5b7291">'+esc(cap(lbl))+'</text>';
+    order.forEach(st=>{
+      const v=r.g[st]||0;if(!v)return;
+      const w=Math.max(2,v/max*bw);
+      body+='<rect class="chart-hit" data-act="chart-dir" data-dir="'+esc(r.d==='без направления'?'':r.d)+'" x="'+x+'" y="'+y+'" width="'+w+'" height="19" rx="4" fill="'+SM[st].c+'"><title>'+esc(cap(r.d))+' — '+SM[st].l+': '+v+'</title></rect>';
+      if(w>18)body+='<text x="'+(x+w/2)+'" y="'+(y+13.5)+'" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" pointer-events="none">'+v+'</text>';
+      x+=w+2;
+    });
+    body+='<text x="'+(x+6)+'" y="'+(y+14)+'" font-size="11.5" font-weight="800" fill="#1c2b45">'+r.total+'</text>';
+    y+=rh;
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" font-family="Rubik,sans-serif">'+body+'</svg>';
+}
+function chartDonut(list){
+  const cnt={};RANK_ORDER.forEach(k=>cnt[k]=0);list.forEach(x=>cnt[x.overall]++);
+  const total=list.length;
+  if(!total)return '<div style="padding:24px;color:var(--soft);font-size:12px">Нет данных</div>';
+  const R=54,C=2*Math.PI*R;let off=0;let segs='';
+  RANK_ORDER.forEach(k=>{
+    const v=cnt[k];if(!v)return;
+    const frac=v/total;
+    const len=Math.max(0.8,frac*C-2);
+    segs+='<circle class="chart-hit" data-act="chart-status" data-status="'+k+'" cx="80" cy="80" r="'+R+'" fill="none" stroke="'+SM[k].c+'" stroke-width="24" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off*C)+'" transform="rotate(-90 80 80)" style="transition:.3s"><title>'+SM[k].l+': '+v+'</title></circle>';
+    off+=frac;
+  });
+  const leg=RANK_ORDER.filter(k=>cnt[k]>0).map(k=>'<button data-act="chart-status" data-status="'+k+'"><i style="background:'+SM[k].c+'"></i>'+SM[k].l+'<b>'+cnt[k]+'</b></button>').join('');
+  return '<div class="donut-wrap"><svg viewBox="0 0 160 160" style="width:158px;height:158px;flex:none">'+segs+'<text x="80" y="76" text-anchor="middle" font-size="30" font-weight="800" fill="#1c2b45" font-family="Rubik">'+total+'</text><text x="80" y="96" text-anchor="middle" font-size="9.5" fill="#8aa2c4" font-family="Rubik">педагогов</text></svg><div class="donut-leg">'+leg+'</div></div>';
+}
+function chartLevels(list){
+  const cnt=[0,0,0,0];
+  list.forEach(x=>x.slots.forEach(s=>{if(s.best)cnt[s.best.l]++;}));
+  const total=cnt.reduce((a,b)=>a+b,0);
+  if(!total)return '<div style="padding:24px;color:var(--soft);font-size:12px">Нет опубликованных результатов</div>';
+  const W=340,H=168,max=Math.max(...cnt),bw=56,gap=(W-4*bw)/5;
+  let body='';
+  cnt.forEach((v,i)=>{
+    const x=gap+i*(bw+gap);const h=Math.max(4,v/max*110);const y=132-h;
+    body+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="7" fill="'+LVC[i]+'" opacity=".92"><title>'+LV[i]+': '+v+'</title></rect>';
+    body+='<text x="'+(x+bw/2)+'" y="'+(y-7)+'" text-anchor="middle" font-size="13" font-weight="800" fill="'+LVC[i]+'">'+v+'</text>';
+    const lbl=i===0?'Ниже баз.':LV[i];
+    body+='<text x="'+(x+bw/2)+'" y="150" text-anchor="middle" font-size="9.5" fill="#5b7291">'+lbl+'</text>';
+    body+='<text x="'+(x+bw/2)+'" y="162" text-anchor="middle" font-size="8.5" fill="#8aa2c4">'+Math.round(v/total*100)+'%</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" font-family="Rubik,sans-serif">'+body+'</svg>';
+}
+function chartMonths(list){
+  const buckets=[];const start=new Date(TODAY.getFullYear(),TODAY.getMonth(),1);
+  for(let i=0;i<12;i++){const m=addMonths(start,i);buckets.push({m,n:0,crit:0,warn:0});}
+  let expired=0;
+  list.forEach(x=>x.slots.forEach(s=>{
+    if(!s.best)return;
+    if(s.dl<0){expired++;return;}
+    const idx=(s.ex.getFullYear()-start.getFullYear())*12+(s.ex.getMonth()-start.getMonth());
+    if(idx>=0&&idx<12){buckets[idx].n++;if(s.st==='critical')buckets[idx].crit++;else if(s.st==='warning')buckets[idx].warn++;}
+  }));
+  const MN=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  const W=560,H=170,gap=8,bw=(W-gap*13)/13;
+  const max=Math.max(1,expired,...buckets.map(b=>b.n));
+  let body='';
+  const bars=[{lbl:'проср.',n:expired,c:'#d63031',sub:''}].concat(buckets.map((b,i)=>({lbl:MN[b.m.getMonth()],n:b.n,c:b.crit?'#f2600c':(b.warn?'#f0a13a':'#2b6fd6'),sub:(b.m.getMonth()===0||i===0)?String(b.m.getFullYear()).slice(2):''})));
+  bars.forEach((b,i)=>{
+    const x=gap+i*(bw+gap);const h=Math.max(b.n?6:2,b.n/max*106);const y=128-h;
+    body+='<rect class="chart-hit" data-act="goto-plan" x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="5" fill="'+b.c+'" opacity="'+(b.n?'.92':'.25')+'"><title>'+b.lbl+': '+b.n+'</title></rect>';
+    if(b.n)body+='<text x="'+(x+bw/2)+'" y="'+(y-6)+'" text-anchor="middle" font-size="11" font-weight="800" fill="'+b.c+'">'+b.n+'</text>';
+    body+='<text x="'+(x+bw/2)+'" y="145" text-anchor="middle" font-size="9" fill="#5b7291">'+b.lbl+'</text>';
+    if(b.sub)body+='<text x="'+(x+bw/2)+'" y="158" text-anchor="middle" font-size="8.5" font-weight="700" fill="#8aa2c4">’'+b.sub+'</text>';
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" font-family="Rubik,sans-serif">'+body+'</svg>';
+}
+
+/* ================= РЕНДЕР: КАРКАС ================= */
+function renderNav(){
+  const d=latestDiff();const stats=allStats();
+  const urgent=stats.filter(x=>['expired','critical','missing'].includes(x.overall)).length;
+  const tabs=[
+    {id:'ov',l:'Обзор',ic:'grid'},
+    {id:'diff',l:'Изменения',ic:'diff',badge:d?d.cnt.all:0,bc:''},
+    {id:'teachers',l:'Педагоги',ic:'users'},
+    {id:'plan',l:'План диагностик',ic:'cal',badge:urgent,bc:''},
+    {id:'data',l:'Срезы и загрузка',ic:'upload'}
+  ];
+  $('#nav').innerHTML=tabs.map(t=>'<button class="nbtn'+(S.ui.tab===t.id?' on':'')+'" data-act="tab" data-tab="'+t.id+'">'+icon(t.ic,15)+t.l+(t.badge?'<span class="nbadge'+(t.bc?' '+t.bc:'')+'">'+t.badge+'</span>':'')+'</button>').join('');
+}
+function renderHeader(){
+  const sn=snap();
+  const nT=sn?Object.keys(sn.T).length:0,nR=sn?sn.R.length:0;
+  $('#snapBtn').innerHTML='<div class="cal">'+icon('cal',17)+'</div><div><div class="lbl">СРЕЗ ДАННЫХ</div><div class="val">'+(sn?fd(sn.date):'—')+'</div></div><span class="snap-chip">'+nT+' пед.</span>'+icon('chev',14);
+  $('#hdrStats').innerHTML='<b>'+nT+'</b> '+plural(nT,'педагог','педагога','педагогов')+' · <b>'+nR+'</b> '+plural(nR,'запись','записи','записей')+' · сегодня '+fd(TODAY);
+  $('#expBtn').innerHTML=icon('download',15)+' Экспорт';
+  $('#upBtn').innerHTML=icon('upload',15)+' Загрузить файл';
+  $('#expMenu').innerHTML=
+    '<button class="menu-item" data-act="export-plan">'+icon('cal',15)+'<div><b>План диагностик · CSV</b><small>для Excel, с датами и статусами</small></div></button>'+
+    '<button class="menu-item" data-act="export-snap">'+icon('grid',15)+'<div><b>Текущий срез · CSV</b><small>плоская таблица как в выгрузке</small></div></button>'+
+    '<button class="menu-item" data-act="export-backup">'+icon('save',15)+'<div><b>Резервная копия · JSON</b><small>срезы, планы, настройки</small></div></button>'+
+    '<div class="menu-sep"></div>'+
+    '<button class="menu-item" data-act="json-pick">'+icon('upload',15)+'<div><b>Импорт копии JSON</b><small>восстановить данные из файла</small></div></button>';
+  renderSnapMenu();
+}
+function renderSnapMenu(){
+  const items=S.snaps.map((s,i)=>{
+    const nT=Object.keys(s.T).length;
+    return '<button class="menu-item'+(i===S.cur?' on':'')+'" data-act="snap-pick" data-i="'+i+'">'+icon(i===S.cur?'check':'cal',15)+'<div style="flex:1"><b>'+fd(s.date)+'</b><small>'+esc(s.label)+' · '+nT+' пед. · '+s.R.length+' записей</small></div></button>';
+  }).join('');
+  $('#snapMenu').innerHTML=(items||'<div style="padding:12px;font-size:12px;color:var(--soft)">Срезов пока нет</div>')+'<div class="menu-sep"></div><button class="menu-item" data-act="upload-pick">'+icon('upload',15)+'<div><b>Загрузить новый срез…</b><small>.xlsx из ЕКИС / МЦКО</small></div></button><button class="menu-item" data-act="tab" data-tab="data">'+icon('grid',15)+'<div><b>Управление срезами</b></div></button>';
+}
+function renderSidebar(){
+  const sn=snap();
+  const roles=sn?[...new Set(Object.values(sn.T).map(t=>t.r))].sort((a,b)=>a.localeCompare(b,'ru')):[];
+  const dirs=sn?[...new Set(Object.values(sn.T).map(t=>t.d).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')):[];
+  const f=S.ui.f;
+  const statuses=[['','Все'],['ok','Действует'],['warning','≤ 3 мес'],['critical','≤ 1 мес'],['expired','Просрочена'],['missing','Не пройдена'],['pending','Не опубликована'],['na','Не назначена']];
+  const fCount=[f.q,f.role,f.dir,f.status,f.issues?'1':'',f.second?'1':''].filter(Boolean).length;
+  $('#side').innerHTML=
+  '<div class="card"><div class="side-title"><h3>ПАРАМЕТРЫ АНАЛИЗА'+(fCount?' · '+fCount:'')+'</h3><button class="icon-btn" data-act="filt-reset" title="Сбросить фильтры">'+icon('refresh',14)+'</button><button class="icon-btn" data-act="side-close" style="margin-left:6px;display:none" id="sideClose">'+icon('x',14)+'</button></div>'+
+  '<div class="f-label">ПОИСК · ФИО, ПРЕДМЕТ, СНИЛС</div><div class="search-box">'+icon('search',15)+'<input id="fq" data-chg="fq" placeholder="Афонина или математ…" value="'+esc(f.q)+'"></div>'+
+  '<div class="f-label">ДОЛЖНОСТЬ</div><select class="fsel" data-chg="frole"><option value="">Все должности</option>'+roles.map(r=>'<option'+(f.role===r?' selected':'')+' value="'+esc(r)+'">'+esc(cap(r))+'</option>').join('')+'</select>'+
+  '<div class="f-label">НАПРАВЛЕНИЕ</div><select class="fsel" data-chg="fdir"><option value="">Все направления</option>'+dirs.map(d=>'<option'+(f.dir===d?' selected':'')+' value="'+esc(d)+'">'+esc(cap(d))+'</option>').join('')+'</select>'+
+  '<div class="f-label">СТАТУС ДИАГНОСТИКИ</div><div class="chips">'+statuses.map(([k,l])=>{
+    const c=k?SM[k].c:'#2b6fd6';
+    return '<button class="chip'+(f.status===k?' on':'')+'" data-act="filt-status" data-status="'+k+'"'+(f.status===k?' style="background:'+c+'"':'')+'>'+(k?'<span class="dot" style="background:'+(f.status===k?'#fff':c)+'"></span>':'')+l+'</button>';
+  }).join('')+'</div>'+
+  '<div style="margin-top:10px"><div class="tgl-row"><span>Только с замечаниями</span><button class="tgl'+(f.issues?' on':'')+'" data-act="tgl-issues" aria-label="Только с замечаниями"></button></div>'+
+  '<div class="tgl-row"><span>Ведут 2-й ин. язык</span><button class="tgl'+(f.second?' on':'')+'" data-act="tgl-second" aria-label="Второй язык"></button></div></div>'+
+  '<div class="f-label">СОРТИРОВКА</div><div class="sort-row"><select class="fsel" data-chg="fsort">'+
+  [['risk','По степени риска'],['name','По ФИО'],['exp','По дате истечения'],['score','По лучшему баллу'],['plan','По дате плана']].map(([v,l])=>'<option value="'+v+'"'+(f.sort===v?' selected':'')+'>'+l+'</option>').join('')+
+  '</select><button class="icon-btn" data-act="sort-dir" title="Направление сортировки" style="transform:none">'+(f.sd===1?'↑':'↓')+'</button></div>'+
+  '<div class="f-label">СОХРАНЁННЫЕ ВИДЫ</div><div class="chips" id="views">'+
+  S.views.map((v,i)=>'<span class="view-chip"><button data-act="view-apply" data-i="'+i+'" style="font-weight:600;color:inherit">'+esc(v.name)+'</button><button data-act="view-del" data-i="'+i+'">'+icon('x',11)+'</button></span>').join('')+
+  '</div><div style="display:flex;gap:6px;margin-top:8px"><input class="finp" id="viewName" placeholder="Название вида…" style="flex:1;padding:7px 10px"><button class="btn btn-sm" data-act="view-save">'+icon('save',13)+'</button></div>'+
+  '</div>'+
+  '<div class="card rules"><h4>'+icon('book',14)+' ПРАВИЛА МОНИТОРИНГА</h4><ul>'+
+  '<li><span class="dot" style="background:var(--blue)"></span><span>Диагностика действует <b>3 года</b> с даты прохождения. Учитывается только <b>опубликованный</b> результат; тренинги не засчитываются.</span></li>'+
+  '<li><span class="dot" style="background:var(--amber)"></span><span>За <b>3 месяца</b> до истечения — предупреждение, за <b>1 месяц</b> — срочное напоминание.</span></li>'+
+  '<li><span class="dot" style="background:var(--teal)"></span><span>Пары предметов: <b>русский + литература</b>, <b>история + обществознание</b>.</span></li>'+
+  '<li><span class="dot" style="background:var(--purple)"></span><span>Второй иностранный (<b>французский / немецкий</b>) отмечается в карточке педагога — диагностика по нему обязательна.</span></li>'+
+  '<li><span class="dot" style="background:var(--slate)"></span><span>Воспитатели, тьюторы, логопеды, психологи — по <b>профессиональным компетенциям</b> своего профиля.</span></li>'+
+  '</ul></div>'+
+  '<div class="side-foot"><span class="pulse-dot"></span>ГБОУ Школа № 630 · ЕКИС 13758<span class="ver">v1.1</span></div>';
+  if(window.innerWidth<=1080){const sc=$('#sideClose');if(sc)sc.style.display='flex';}
+}
+
+/* ================= РЕНДЕР: ОБЗОР ================= */
+function kpiCard(color,icn,num,lbl,sub,act,extra,hand){
+  return '<button class="kpi" style="--kc:'+color+'" data-act="'+act+'" '+(extra||'')+'>'+
+    (hand?'<span class="hand">'+hand+'</span>':'')+
+    '<div class="k-ic">'+icon(icn,17)+'</div><div class="k-num" data-count="'+num+'">0</div><div class="k-lbl">'+lbl+'</div><div class="k-sub">'+sub+'</div></button>';
+}
+function renderOverview(){
+  const sn=snap();
+  if(!sn)return emptyState('Нет загруженных срезов','Загрузите еженедельную выгрузку МЦКО или восстановите демо-данные.');
+  const all=allStats();const list=filterStats(all);
+  const cnt={ok:0,warning:0,critical:0,expired:0,missing:0,pending:0,na:0};
+  list.forEach(x=>cnt[x.overall]++);
+  const slotsTotal=list.reduce((a,x)=>a+x.slots.length,0);
+  const slotsOk=list.reduce((a,x)=>a+x.slots.filter(s=>s.st==='ok').length,0);
+  const d=latestDiff();
+  const attn=list.filter(x=>['expired','missing','critical','warning'].includes(x.overall)).sort((a,b)=>SM[a.overall].rank-SM[b.overall].rank||((a.minDl==null?9999:a.minDl)-(b.minDl==null?9999:b.minDl))).slice(0,8);
+  let html='<div class="page-head"><h2>Обзор состояния диагностик</h2><span class="hand">кто не успевает?</span>'+
+  '<button class="btn btn-sm" id="sideToggle" data-act="side-open" style="margin-left:auto">'+icon('filter',14)+' Фильтры</button></div>'+
+  '<div class="page-sub">Срез <b>'+fd(sn.date)+'</b> · '+list.length+' '+plural(list.length,'педагог','педагога','педагогов')+' по фильтрам · '+slotsTotal+' обязательных '+plural(slotsTotal,'диагностика','диагностики','диагностик')+' · срок действия — 3 года</div><div class="head-rule"></div>';
+  html+='<div class="kpis">'+
+    kpiCard('#2b6fd6','users',list.length,'Педагогов в выборке','из '+all.length+' в срезе','kpi-all')+
+    kpiCard('#1fa97c','check',cnt.ok,'Диагностики действуют',slotsOk+' из '+slotsTotal+' обязательных','kpi-status','data-status="ok"')+
+    kpiCard('#f0a13a','clock',cnt.warning,'Истекает ≤ 3 мес','предупреждение-напоминание','kpi-status','data-status="warning"')+
+    kpiCard('#f2600c','bolt',cnt.critical,'Срочно · ≤ 1 мес','яркое напоминание','kpi-status','data-status="critical"',cnt.critical?'срок горит!':'')+
+    kpiCard('#d63031','alert',cnt.expired+cnt.missing,'Просрочено / не пройдено',cnt.expired+' просрочено · '+cnt.missing+' без диагностики','kpi-issues')+
+    kpiCard('#8b5cf6','eye',cnt.pending,'Ждут публикации','результат есть, не опубликован','kpi-status','data-status="pending"')+
+  '</div>';
+  html+='<div class="grid-ov">'+
+    '<div class="card"><div class="sec-h"><span class="sq" style="background:var(--grad-btn)">'+icon('chart',14)+'</span><h3>НАПРАВЛЕНИЯ · ПОКРЫТИЕ ОБЯЗАТЕЛЬНЫХ ДИАГНОСТИК</h3><span class="hint">клик по строке — выборка направления</span></div>'+
+    '<div class="legend">'+['ok','warning','critical','pending','expired','missing'].map(k=>'<span><i style="background:'+SM[k].c+'"></i>'+SM[k].l+'</span>').join('')+'</div>'+
+    chartDirs(list)+'</div>'+
+    '<div class="card"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#8b5cf6,#6d33d6)">'+icon('grid',14)+'</span><h3>СТАТУСЫ ПЕДАГОГОВ</h3></div>'+chartDonut(list)+'</div>'+
+  '</div>';
+  html+='<div class="grid-ov3">'+
+    '<div class="card"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#12a5a0,#0d7a6c)">'+icon('chart',14)+'</span><h3>УРОВНИ РЕЗУЛЬТАТОВ</h3></div>'+chartLevels(list)+'</div>'+
+    '<div class="card"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#f0a13a,#f2600c)">'+icon('cal',14)+'</span><h3>ИСТЕЧЕНИЯ · 12 МЕСЯЦЕВ</h3><span class="hint">клик — план</span></div>'+chartMonths(list)+'</div>'+
+    '<div class="card weekly"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#5aa2e8,#2b6fd6)">'+icon('bolt',14)+'</span><h3>ИТОГ НЕДЕЛИ</h3></div>'+
+    (d?('<div class="w-row"><span class="w-num" style="background:var(--green)">+'+d.cnt.new+'</span> новых диагностик</div>'+
+        '<div class="w-row"><span class="w-num" style="background:var(--purple)">'+d.cnt.pubs+'</span> публикаций и обновлений</div>'+
+        '<div class="w-row"><span class="w-num" style="background:var(--blue)">'+d.cnt.up+'</span> '+plural(d.cnt.up,'педагог улучшил','педагога улучшили','педагогов улучшили')+' статус</div>'+
+        '<div class="w-row"><span class="w-num" style="background:var(--slate)">'+d.cnt.hr+'</span> кадровых изменений</div>'+
+        '<button class="btn btn-sm" data-act="tab" data-tab="diff" style="margin-top:10px;width:100%;justify-content:center">'+icon('diff',13)+' Все изменения недели</button>')
+      :'<div style="padding:14px 0;font-size:12px;color:var(--soft)">Загрузите второй срез, чтобы увидеть динамику недели.</div>')+
+    '</div>'+
+  '</div>';
+  html+='<div class="card"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#e05252,#8f1d2c)">'+icon('alert',14)+'</span><h3>ТРЕБУЮТ ВНИМАНИЯ</h3><span class="hint">'+attn.length+' из выборки · клик — карточка педагога</span></div>'+
+  (attn.length?attn.map(x=>{
+    const worst=x.slots.slice().sort((a,b)=>SM[a.st].rank-SM[b.st].rank)[0];
+    const m=SM[x.overall];
+    return '<div class="attn-row" data-act="drawer-open" data-s="'+esc(x.t.s)+'">'+
+    '<div class="avatar" style="background:'+avColor(x.t.n)+'">'+esc(initials(x.t.n))+'</div>'+
+    '<div><div class="a-name">'+esc(x.t.n)+'</div><div class="a-role">'+esc(cap(x.t.r))+' · '+esc(cap(x.t.d))+'</div></div>'+
+    '<div class="a-right">'+(worst?'<span class="schip" style="--sc:'+SM[worst.st].c+'"><i></i>'+esc(SUBJ_SHORT[worst.k]||SUBJ[worst.k])+'</span>':'')+
+    (worst&&worst.dl!=null?'<span class="days-badge" style="color:'+m.c+'">'+(worst.dl<0?Math.abs(worst.dl)+' '+plural(worst.dl,'день','дня','дней')+' назад':worst.dl+' '+plural(worst.dl,'день','дня','дней'))+'</span>':'')+
+    (x.nextPlan?'<span class="plan-chip">'+icon('cal',11)+' '+fd(x.nextPlan)+'</span>':'')+
+    '<span class="pill'+(x.overall==='critical'?' crit-pulse':'')+'" style="background:'+m.c+'">'+m.l+'</span>'+icon('arrow',15)+'</div></div>';
+  }).join(''):'<div style="padding:20px;text-align:center;color:var(--green);font-weight:600;font-size:13px">'+icon('check',16)+' По текущим фильтрам все диагностики в порядке</div>')+
+  '</div>';
+  $('#main').innerHTML=html;
+  animateCounts();
+}
+function animateCounts(){
+  $$('.k-num[data-count]').forEach(el=>{
+    const target=+el.dataset.count;const t0=performance.now();const dur=600;
+    function step(t){const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  });
+}
+
+/* ================= РЕНДЕР: ПЕДАГОГИ ================= */
+function statusPill(st){const m=SM[st];return '<span class="pill'+(st==='critical'?' crit-pulse':'')+'" style="background:'+m.c+'">'+m.l+'</span>';}
+function renderTeachers(){
+  const sn=snap();
+  if(!sn)return emptyState('Нет загруженных срезов','Загрузите выгрузку, чтобы увидеть реестр педагогов.');
+  const list=filterStats(allStats());
+  const bulk=S.ui.bulk.filter(s=>sn.T[s]);
+  let html='<div class="page-head"><h2>Реестр педагогов</h2><span class="hand">у каждого — свой набор</span>'+
+  '<button class="btn btn-sm" id="sideToggle" data-act="side-open" style="margin-left:auto">'+icon('filter',14)+' Фильтры</button></div>'+
+  '<div class="page-sub">Обязательные диагностики назначаются по должности и направлению, пары предметов учитываются автоматически. Отметки 2-го языка и ручные назначения — в карточке педагога.</div><div class="head-rule"></div>';
+  html+='<div class="card tbl-card"><div class="tbl-head"><h3>ПЕДАГОГИ · '+list.length+'</h3><span class="cnt">клик по строке — карточка с историей и планом</span><button class="btn btn-sm" data-act="bulk-all" style="margin-left:auto">'+icon('check',13)+' Выбрать всех</button></div>';
+  html+='<div class="trow thead"><div class="c-chk"></div><div>ПЕДАГОГ</div><div class="c-dir">НАПРАВЛЕНИЕ</div><div>ОБЯЗАТЕЛЬНЫЕ ДИАГНОСТИКИ</div><div>БАЛЛ</div><div>ДЕЙСТВУЕТ ДО</div><div>ПЛАН</div><div>СТАТУС</div></div>';
+  if(!list.length)html+='<div class="empty"><div class="e-ic">'+icon('search',28)+'</div><h3>Никого не нашли</h3><p>Попробуйте смягчить фильтры или сбросить их.</p><button class="btn" data-act="filt-reset">'+icon('refresh',14)+' Сбросить фильтры</button></div>';
+  list.forEach((x,i)=>{
+    const on=bulk.includes(x.t.s);
+    const expC=x.minDl==null?'var(--soft)':(x.minDl<0?'var(--red)':x.minDl<=31?'var(--orange)':x.minDl<=92?'var(--amber)':'var(--ink)');
+    html+='<div class="trow" style="animation-delay:'+Math.min(i*22,400)+'ms" data-act="drawer-open" data-s="'+esc(x.t.s)+'">'+
+    '<div class="c-chk"><button class="check'+(on?' on':'')+'" data-act="bulk-toggle" data-s="'+esc(x.t.s)+'" aria-label="Выбрать">'+(on?icon('check',11):'')+'</button></div>'+
+    '<div class="tcell c-name"><div class="t-name">'+esc(x.t.n)+'</div><div class="t-role">'+esc(cap(x.t.r))+(x.t.st!=='Работа'?' · <span style="color:var(--amber)">не работает</span>':'')+'</div></div>'+
+    '<div class="tcell t-dir c-dir">'+esc(cap(x.t.d))+'</div>'+
+    '<div class="tcell c-chips"><div class="subj-chips">'+
+      (x.slots.length?x.slots.map(s=>'<span class="schip" style="--sc:'+SM[s.st].c+'" title="'+esc(SUBJ[s.k])+' — '+SM[s.st].l+(s.best?', '+s.best.r+' б.':'')+'"><i></i>'+esc(SUBJ_SHORT[s.k]||SUBJ[s.k])+(s.best?' · '+s.best.r:'')+'</span>').join(''):'<span class="schip extra" style="--sc:#7c93b8">не назначены</span>')+
+      x.extras.map(k=>'<span class="schip extra" style="--sc:#7c93b8" title="Дополнительно: '+esc(SUBJ[k])+'"><i></i>'+esc(SUBJ_SHORT[k])+'</span>').join('')+
+    '</div></div>'+
+    '<div class="tcell c-score"><span class="t-score" style="color:'+(x.bestScore==null?'var(--soft)':LVC[(x.slots.find(s=>s.best&&s.best.r===x.bestScore)||{best:{l:1}}).best.l])+'">'+(x.bestScore==null?'—':x.bestScore)+'</span></div>'+
+    '<div class="tcell c-exp"><span class="t-exp" style="color:'+expC+'">'+(x.minEx?fd(x.minEx):'—')+(x.minDl!=null?'<small>'+(x.minDl<0?'просрочено':x.minDl+' '+plural(x.minDl,'день','дня','дней'))+'</small>':'<small>нет результата</small>')+'</span></div>'+
+    '<div class="tcell c-plan">'+(x.nextPlan?'<span class="plan-chip">'+icon('cal',11)+fd(x.nextPlan)+'</span>':'<span style="color:var(--soft);font-size:11px">—</span>')+'</div>'+
+    '<div class="tcell c-status">'+statusPill(x.overall)+'</div>'+
+    '<div class="c-meta" style="display:none">'+(x.minEx?'<span>до '+fd(x.minEx)+'</span>':'')+(x.bestScore!=null?'<span>балл '+x.bestScore+'</span>':'')+(x.nextPlan?'<span style="color:var(--teal)">план '+fd(x.nextPlan)+'</span>':'')+'</div>'+
+    '</div>';
+  });
+  if(bulk.length){
+    html+='<div class="bulkbar"><b>'+bulk.length+' выбрано</b><input type="date" id="bulkDate" data-chg="bulk-date" value="'+esc(S.ui.bulkDate)+'" min="'+iso(TODAY)+'">'+
+    '<button class="btn btn-sm" data-act="bulk-plan">'+icon('cal',13)+' Запланировать проблемные</button>'+
+    '<button class="btn btn-sm" data-act="bulk-export">'+icon('download',13)+' CSV</button>'+
+    '<button class="btn btn-sm" data-act="bulk-clear" style="margin-left:auto">'+icon('x',13)+'</button></div>';
+  }
+  html+='</div>';
+  $('#main').innerHTML=html;
+}
+
+/* ================= РЕНДЕР: ПЛАН ================= */
+function planRow(x,s){
+  const key=x.t.s+'|'+s.k;const plan=S.settings.plans[key];
+  const m=SM[s.st];
+  const expTxt=s.best?('до '+fd(s.ex)):(s.st==='pending'?'ожидает публикации':'результата нет');
+  const daysTxt=s.dl==null?'':(s.dl<0?Math.abs(s.dl)+' '+plural(s.dl,'день','дня','дней')+' назад':s.dl+' '+plural(s.dl,'день','дня','дней'));
+  return '<div class="prow">'+
+  '<button class="p-fio c-pfio" data-act="drawer-open" data-s="'+esc(x.t.s)+'">'+esc(x.t.n)+'<small>'+esc(cap(x.t.r))+'</small></button>'+
+  '<div class="c-psubj"><span class="schip" style="--sc:'+m.c+'"><i></i>'+esc(SUBJ_SHORT[s.k]||SUBJ[s.k])+'</span></div>'+
+  '<div class="c-pexp p-exp" style="color:'+(s.dl!=null&&s.dl<0?'var(--red)':'var(--ink)')+'">'+expTxt+(daysTxt?'<small>'+daysTxt+'</small>':'')+'</div>'+
+  '<div class="c-pdays">'+statusPill(s.st)+'</div>'+
+  '<div class="c-pplan"><input type="date" class="'+(plan?'has':'')+'" data-chg="plan-date" data-s="'+esc(x.t.s)+'" data-k="'+s.k+'" value="'+(plan?plan.date:'')+'" min="2020-01-01" title="Дата планируемого прохождения"></div>'+
+  '<div class="c-pdel">'+(plan?'<button class="icon-btn" data-act="plan-clear" data-s="'+esc(x.t.s)+'" data-k="'+s.k+'" title="Убрать план" style="width:26px;height:26px">'+icon('x',12)+'</button>':'')+'</div>'+
+  '</div>';
+}
+function renderPlan(){
+  const sn=snap();
+  if(!sn)return emptyState('Нет загруженных срезов','План строится по загруженной выгрузке.');
+  const list=filterStats(allStats());
+  const buckets={expired:[],critical:[],warning:[],missing:[],pending:[],planned:[]};
+  list.forEach(x=>x.slots.forEach(s=>{
+    if(buckets[s.st])buckets[s.st].push({x,s});
+    if(S.settings.plans[x.t.s+'|'+s.k])buckets.planned.push({x,s});
+  }));
+  buckets.expired.sort((a,b)=>a.s.dl-b.s.dl);
+  buckets.critical.sort((a,b)=>a.s.dl-b.s.dl);
+  buckets.warning.sort((a,b)=>a.s.dl-b.s.dl);
+  buckets.planned.sort((a,b)=>S.settings.plans[a.x.t.s+'|'+a.s.k].date.localeCompare(S.settings.plans[b.x.t.s+'|'+b.s.k].date));
+  let html='<div class="page-head"><h2>Планирование диагностик</h2><span class="hand">записаться заранее!</span>'+
+  '<button class="btn btn-sm" id="sideToggle" data-act="side-open" style="margin-left:auto">'+icon('filter',14)+' Фильтры</button>'+
+  '<button class="btn btn-sm" data-act="export-plan">'+icon('download',13)+' Экспорт плана CSV</button></div>'+
+  '<div class="page-sub">Диагностика действует <b>3 года</b>. За <b>3 месяца</b> — предупреждение, за <b>1 месяц</b> — срочное напоминание. Отметьте дату планируемого прохождения прямо в строке.</div><div class="head-rule"></div>';
+  html+='<div class="card" style="margin-bottom:16px"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#f0a13a,#f2600c)">'+icon('cal',14)+'</span><h3>КАЛЕНДАРЬ ИСТЕЧЕНИЙ · БЛИЖАЙШИЕ 12 МЕСЯЦЕВ</h3></div>'+chartMonths(list)+'</div>';
+  const secs=[
+    ['expired','Просрочено — пройти немедленно','#d63031','срочно записать!'],
+    ['critical','Истекает в течение месяца','#f2600c','горит!'],
+    ['warning','Истекает в течение 3 месяцев','#f0a13a',''],
+    ['missing','Диагностика не пройдена','#8f1d2c',''],
+    ['pending','Результат есть — нужна публикация','#8b5cf6',''],
+    ['planned','Уже запланировано','#12a5a0','']
+  ];
+  let any=false;
+  secs.forEach(([k,title,color,hand],si)=>{
+    const rows=buckets[k];if(!rows.length)return;any=true;
+    html+='<div class="card plan-sec" style="--pc:'+color+';animation-delay:'+si*60+'ms"><div class="ps-head"><h3>'+title+'</h3><span class="cnt">'+rows.length+'</span>'+(hand?'<span class="hand">'+hand+'</span>':'')+
+    (k==='pending'?'<span style="margin-left:auto;font-size:11px;color:var(--soft)">публикация — в личном кабинете МЦКО</span>':'')+
+    (k!=='planned'&&k!=='pending'?'<button class="btn btn-sm" data-act="plan-suggest" data-bucket="'+k+'" style="margin-left:auto">'+icon('bolt',13)+' Предложить даты</button>':'')+
+    '</div>'+rows.map(({x,s})=>planRow(x,s)).join('')+'</div>';
+  });
+  if(!any)html+='<div class="card empty"><div class="e-ic" style="color:var(--green);background:#e6f6f3">'+icon('check',28)+'</div><h3>Всё в порядке!</h3><p>По текущим фильтрам нет истёкших, срочных или незапланированных диагностик.</p></div>';
+  $('#main').innerHTML=html;
+}
+
+/* ================= РЕНДЕР: ИЗМЕНЕНИЯ ================= */
+function renderDiff(){
+  if(S.snaps.length<2)return emptyState('Нужно минимум два среза','Загрузите новую еженедельную выгрузку — приложение само покажет, что изменилось.');
+  const ia=Math.min(S.ui.cmpA,S.snaps.length-1),ib=Math.min(S.ui.cmpB,S.snaps.length-1);
+  let html='<div class="page-head"><h2>Изменения между срезами</h2><span class="hand">что нового за неделю?</span></div>'+
+  '<div class="page-sub">Сравнение еженедельных выгрузок: новые диагностики, изменение баллов и уровней, публикации, кадровые изменения и исчезнувшие записи.</div><div class="head-rule"></div>';
+  html+='<div class="card diff-ctl"><span style="font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--soft)">БАЗОВЫЙ СРЕЗ</span>'+
+  '<select class="fsel" data-chg="cmp-a">'+S.snaps.map((s,i)=>'<option value="'+i+'"'+(i===ia?' selected':'')+'>'+fd(s.date)+' · '+esc(s.label)+'</option>').join('')+'</select>'+
+  '<span class="diff-arrow">'+icon('arrow',18)+'</span>'+
+  '<span style="font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--soft)">НОВЫЙ СРЕЗ</span>'+
+  '<select class="fsel" data-chg="cmp-b">'+S.snaps.map((s,i)=>'<option value="'+i+'"'+(i===ib?' selected':'')+'>'+fd(s.date)+' · '+esc(s.label)+'</option>').join('')+'</select></div>';
+  const d=diffSnaps(ia,ib);
+  if(!d){$('#main').innerHTML=html+'<div class="card empty"><div class="e-ic">'+icon('diff',26)+'</div><h3>Выберите разные срезы</h3><p>Для сравнения нужны два разных среза данных.</p></div>';return;}
+  const types=[['all','Все изменения','#2b6fd6',d.cnt.all],['new','Новые диагностики','#1fa97c',d.cnt.new],['pubs','Публикации','#8b5cf6',d.cnt.pubs],['chg','Изменения результата','#f0a13a',d.cnt.chg],['del','Удалённые записи','#d63031',d.cnt.del],['hr','Кадры и статусы','#7c93b8',d.cnt.hr]];
+  html+='<div class="diff-sum">'+types.map(([k,l,c,v],i)=>'<button class="dsum'+(S.ui.diffType===k?' on':'')+'" style="--dc:'+c+';animation-delay:'+i*40+'ms" data-act="diff-type" data-type="'+k+'"><b>'+(k==='new'?'+':'')+v+'</b><span>'+l+'</span></button>').join('')+'</div>';
+  const groups=d.groups.map(g=>{
+    const items=g.items.filter(e=>S.ui.diffType==='all'||e.bucket===S.ui.diffType);
+    return items.length?Object.assign({},g,{items}):null;
+  }).filter(Boolean);
+  if(!groups.length)html+='<div class="card empty"><div class="e-ic">'+icon('check',26)+'</div><h3>Изменений этого типа нет</h3><p>Переключите тип изменений выше.</p></div>';
+  groups.forEach((g,gi)=>{
+    html+='<div class="card dgroup" style="animation-delay:'+Math.min(gi*40,360)+'ms"><div class="dg-head">'+
+    '<div class="avatar" style="background:'+avColor(g.n)+';width:32px;height:32px;font-size:11px">'+esc(initials(g.n))+'</div>'+
+    '<button class="p-fio" data-act="drawer-open" data-s="'+esc(g.s)+'" data-sn="'+ib+'">'+esc(g.n)+'</button>'+
+    (g.trend>0?'<span class="dg-badge up">СТАТУС УЛУЧШЕН ↑</span>':g.trend<0?'<span class="dg-badge down">ТРЕБУЕТ ВНИМАНИЯ ↓</span>':'')+
+    (g.stB?statusPill(g.stB):'')+
+    '<span style="margin-left:auto;font-size:10.5px;color:var(--soft)">'+g.items.length+' '+plural(g.items.length,'изменение','изменения','изменений')+'</span></div>';
+    g.items.forEach(e=>{
+      let line='';
+      const subj=r=>esc(SUBJ[r.k]||r.raw||r.k);
+      if(e.type==='t-add')line='<span class="dtag" style="background:var(--green)">НОВЫЙ ПЕДАГОГ</span> принят(а) в выгрузку';
+      else if(e.type==='t-del')line='<span class="dtag" style="background:var(--red)">ВЫБЫЛ(А)</span> отсутствует в новой выгрузке';
+      else if(e.type==='state')line='<span class="dtag" style="background:var(--slate)">СОСТОЯНИЕ</span> <span class="oldnew"><span class="old">'+esc(e.from)+'</span><span class="arr">→</span><span class="new">'+esc(e.to)+'</span></span>';
+      else if(e.type==='role')line='<span class="dtag" style="background:var(--slate)">ДОЛЖНОСТЬ</span> <span class="oldnew"><span class="old">'+esc(e.from)+'</span><span class="arr">→</span><span class="new">'+esc(e.to)+'</span></span>';
+      else if(e.type==='r-add')line='<span class="dtag" style="background:var(--green)">НОВАЯ ДИАГНОСТИКА</span> <b>'+subj(e.rec)+'</b> · '+fd(e.rec.d)+' · <b style="color:'+LVC[e.rec.l]+'">'+e.rec.r+' б. · '+LV[e.rec.l]+'</b> '+(e.rec.u?'<span class="htag pub">опубликован '+fd(e.rec.ud)+'</span>':'<span class="htag unpub">не опубликован</span>');
+      else if(e.type==='r-del')line='<span class="dtag" style="background:var(--red)">ЗАПИСЬ ИСЧЕЗЛА</span> <b>'+subj(e.rec)+'</b> · '+fd(e.rec.d)+' · '+e.rec.r+' б. — проверки больше нет в выгрузке';
+      else if(e.type==='r-chg'){
+        line='<span class="dtag" style="background:'+(e.bucket==='pubs'?'var(--purple)':'var(--amber)')+'">'+(e.bucket==='pubs'?'ПУБЛИКАЦИЯ':'РЕЗУЛЬТАТ')+'</span> <b>'+subj(e.rec)+'</b> · '+fd(e.rec.d)+' · ';
+        line+=e.deltas.map(dd=>{
+          if(dd.f==='res')return '<span class="oldnew">балл <span class="old">'+dd.a+'</span><span class="arr">→</span><span class="new">'+dd.b+'</span></span>';
+          if(dd.f==='lv')return '<span class="oldnew"><span class="old" style="color:'+LVC[dd.a]+'">'+LV[dd.a]+'</span><span class="arr">→</span><span class="new" style="color:'+LVC[dd.b]+'">'+LV[dd.b]+'</span></span>';
+          if(dd.f==='pub')return '<span class="htag pub">опубликован '+fd(dd.ud)+'</span>';
+          return '<span class="htag unpub">публикация снята</span>';
+        }).join(' ');
+      }
+      html+='<div class="dline">'+line+'</div>';
+    });
+    html+='</div>';
+  });
+  $('#main').innerHTML=html;
+}
+
+/* ================= РЕНДЕР: СРЕЗЫ / ЗАГРУЗКА ================= */
+let uploadPreview=null;
+function renderUpload(){
+  const bytes=(()=>{try{return JSON.stringify(S).length;}catch(e){return 0;}})();
+  const kb=Math.round(bytes/1024);const pct=Math.min(100,bytes/(4.5*1024*1024)*100);
+  let html='<div class="page-head"><h2>Срезы данных и загрузка</h2><span class="hand">каждую неделю — свежий файл</span></div>'+
+  '<div class="page-sub">Загружайте выгрузку <b>«Показатель аттестации»</b> (.xlsx) из ЕКИС. Дата среза определяется из имени файла (ддммгггг). Все данные хранятся локально в браузере.</div><div class="head-rule"></div>';
+  html+='<div class="dropzone" id="dz" data-act="upload-pick"><div class="dz-ic">'+icon('upload',26)+'</div><h3>Перетащите файл .xlsx сюда или нажмите</h3><p>Форма: Код ЕКИС · СНИЛС · ФИО · Должность · Дата диагностики · Предмет · Итоговый результат · Достигнутый уровень · Публикация результатов · Код</p></div>';
+  if(uploadPreview){
+    const p=uploadPreview;
+    html+='<div class="card up-preview" style="margin-bottom:16px"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#12a5a0,#0d7a6c)">'+icon('check',14)+'</span><h3>ПРЕДПРОСМОТР ЗАГРУЗКИ</h3><span class="hint">'+esc(p.file)+'</span></div>'+
+    '<div class="up-grid"><div><div class="f-label">ДАТА СРЕЗА</div><input type="date" class="finp" data-chg="up-date" value="'+p.date+'"></div>'+
+    '<div><div class="f-label">НАЗВАНИЕ</div><input class="finp" data-chg="up-label" value="'+esc(p.label)+'"></div></div>'+
+    '<div style="font-size:12.5px;color:var(--mut)">Распознано: <b style="color:var(--blue2)">'+Object.keys(p.T).length+' педагогов</b> · <b style="color:var(--blue2)">'+p.R.length+' записей о диагностиках</b>'+
+    (p.exists?' · <b style="color:var(--orange)">срез с такой датой уже есть — будет заменён</b>':'')+'</div>'+
+    '<div style="display:flex;gap:9px;margin-top:14px"><button class="btn btn-primary" data-act="upload-commit">'+icon('save',14)+' Сохранить срез и сравнить</button><button class="btn" data-act="upload-cancel">Отмена</button></div></div>';
+  }
+  html+='<div class="card" style="margin-bottom:16px"><div class="sec-h"><span class="sq" style="background:var(--grad-btn)">'+icon('grid',14)+'</span><h3>СОХРАНЁННЫЕ СРЕЗЫ · '+S.snaps.length+'</h3></div><div class="snap-list">';
+  S.snaps.forEach((s,i)=>{
+    const nT=Object.keys(s.T).length;
+    html+='<div class="card snap-card'+(i===S.cur?' cur':'')+'" style="animation-delay:'+i*60+'ms">'+(i===S.cur?'<span class="cur-badge">ТЕКУЩИЙ</span>':'')+
+    '<div class="sc-date">'+fd(s.date)+'</div><div class="sc-file">'+esc(s.file||s.label)+'</div>'+
+    '<div class="sc-meta"><span><b>'+nT+'</b> пед.</span><span><b>'+s.R.length+'</b> записей</span><span><b>'+s.R.filter(r=>r.u).length+'</b> опубл.</span></div>'+
+    '<div class="sc-actions">'+
+    (i!==S.cur?'<button class="btn btn-sm" data-act="snap-current" data-i="'+i+'">'+icon('check',12)+' Сделать текущим</button>':'')+
+    (S.snaps.length>1?'<button class="btn btn-sm" data-act="snap-compare" data-i="'+i+'">'+icon('diff',12)+' Сравнить</button>':'')+
+    '<button class="btn btn-sm" data-act="snap-json" data-i="'+i+'">'+icon('download',12)+' JSON</button>'+
+    '<button class="btn btn-sm btn-danger" data-act="snap-del" data-i="'+i+'">'+icon('trash',12)+'</button>'+
+    '</div></div>';
+  });
+  if(!S.snaps.length)html+='<div style="grid-column:1/-1;text-align:center;padding:20px;color:var(--soft);font-size:13px">Срезов нет — загрузите файл или <button data-act="demo-restore" style="color:var(--blue);font-weight:600">восстановите демо-данные</button></div>';
+  html+='</div></div>';
+  html+='<div class="card"><div class="sec-h"><span class="sq" style="background:linear-gradient(135deg,#7c93b8,#5b7291)">'+icon('save',14)+'</span><h3>ХРАНИЛИЩЕ И ОБСЛУЖИВАНИЕ</h3></div>'+
+  '<div style="font-size:12px;color:var(--mut)">Локальное хранилище браузера: <b>'+kb+' КБ</b> из ~4500 КБ</div><div class="meter"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
+  '<div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap">'+
+  '<button class="btn" data-act="export-backup">'+icon('download',14)+' Скачать резервную копию</button>'+
+  '<button class="btn" data-act="json-pick">'+icon('upload',14)+' Импорт копии JSON</button>'+
+  '<button class="btn" data-act="demo-restore">'+icon('refresh',14)+' Восстановить демо-данные</button>'+
+  '<button class="btn btn-danger" data-act="wipe" style="margin-left:auto">'+icon('trash',14)+' Очистить всё</button>'+
+  '</div></div>';
+  $('#main').innerHTML=html;
+  const dz=$('#dz');
+  if(dz){
+    dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('drag');});
+    dz.addEventListener('dragleave',()=>dz.classList.remove('drag'));
+    dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleXlsx(f);});
+  }
+}
+function emptyState(title,text){
+  return '<div class="card empty" style="margin-top:8px"><div class="e-ic">'+icon('upload',28)+'</div><h3>'+title+'</h3><p>'+text+'</p>'+
+  '<div style="display:flex;gap:10px;justify-content:center"><button class="btn btn-primary" data-act="upload-pick">'+icon('upload',14)+' Загрузить файл</button><button class="btn" data-act="demo-restore">'+icon('refresh',14)+' Демо-данные</button></div></div>';
+}
+
+/* ================= КАРТОЧКА ПЕДАГОГА ================= */
+let drawerCtx=null;
+function openDrawer(snils,snIdx){
+  const x=statsFor(snils,snIdx==null?S.cur:snIdx);
+  if(!x){toast('Педагог не найден в этом срезе','warn');return;}
+  drawerCtx={s:snils,sn:x.snIdx};
+  const t=x.t;
+  const isEng=t.d==='английского языка'||(S.settings.second[snils]||[]).length>0;
+  const sec=S.settings.second[snils]||[];
+  const reqKeys=x.slots.map(s=>s.k);
+  const addOpts=Object.keys(SUBJ).filter(k=>!reqKeys.includes(k));
+  const hist=x.attempts.slice().sort((a,b)=>b.d.localeCompare(a.d));
+  let h='<div class="dr-head"><button class="icon-btn dr-close" data-act="drawer-close">'+icon('x',14)+'</button>'+
+  '<div style="display:flex;gap:13px;align-items:center"><div class="avatar" style="background:'+avColor(t.n)+';width:52px;height:52px;font-size:16px;border-radius:15px">'+esc(initials(t.n))+'</div>'+
+  '<div><div style="font-size:17px;font-weight:800">'+esc(t.n)+'</div><div style="font-size:11.5px;color:var(--mut)">'+esc(cap(t.r))+' · '+esc(cap(t.d))+' · в школе с '+fd(t.h)+'</div>'+
+  '<div style="display:flex;gap:7px;margin-top:6px;flex-wrap:wrap">'+statusPill(x.overall)+(t.st!=='Работа'?'<span class="pill soft" style="--pc:#f0a13a">'+esc(t.st)+'</span>':'')+'<span class="pill soft" style="--pc:#7c93b8">срез '+fd(x.sn.date)+'</span></div></div></div></div>'+
+  '<div class="dr-body">';
+  h+='<div class="dr-sec"><h4>'+icon('check',13)+' ОБЯЗАТЕЛЬНЫЕ ДИАГНОСТИКИ · '+x.slots.length+'</h4>';
+  if(!x.slots.length)h+='<div style="font-size:12px;color:var(--soft);padding:6px 0">Для этой должности предметная диагностика не назначена. При необходимости добавьте вручную ниже.</div>';
+  x.slots.forEach(s=>{
+    const sm=SM[s.st];const plan=S.settings.plans[snils+'|'+s.k];
+    h+='<div class="req-row" style="--rc:'+sm.c+'"><div class="req-top"><b>'+esc(SUBJ[s.k])+'</b>'+statusPill(s.st)+
+    '<button class="icon-btn" data-act="req-remove" data-s="'+esc(snils)+'" data-k="'+s.k+'" title="Снять требование">'+icon('x',11)+'</button></div>'+
+    '<div class="req-meta">'+
+    (s.best?('<span>Лучший: <b style="color:'+LVC[s.best.l]+'">'+s.best.r+' б. · '+LV[s.best.l]+'</b></span><span>Пройдена: <b>'+fd(s.best.d)+'</b></span><span>Действует до: <b style="color:'+(s.dl<=92?sm.c:'inherit')+'">'+fd(s.ex)+'</b></span><span>'+(s.dl<0?'<b style="color:var(--red)">просрочена '+Math.abs(s.dl)+' '+plural(s.dl,'день','дня','дней')+' назад</b>':'осталось <b>'+s.dl+'</b> '+plural(s.dl,'день','дня','дней'))+'</span>')
+      :s.st==='pending'?'<span style="color:var(--purple)">Попытка '+fd(s.unpub.d)+' · '+s.unpub.r+' б. — <b>не опубликована</b>, для показателя не засчитывается</span>'
+      :'<span style="color:var(--dark)">Опубликованных результатов нет — требуется прохождение</span>')+
+    '</div>'+
+    (s.best&&s.unpub?'<div style="font-size:10.5px;color:var(--soft);margin-top:5px">Есть более свежая попытка '+fd(s.unpub.d)+' ('+s.unpub.r+' б.), не опубликована</div>':'')+
+    '<div class="req-plan">'+icon('cal',13)+' план: <input type="date" class="'+(plan?'has':'')+'" data-chg="drawer-plan" data-s="'+esc(snils)+'" data-k="'+s.k+'" value="'+(plan?plan.date:'')+'">'+
+    (!plan&&(s.st!=='ok')?'<button class="btn btn-sm" data-act="plan-quick" data-s="'+esc(snils)+'" data-k="'+s.k+'" data-d="'+suggestDate(s)+'" title="Предлагаемая дата">'+icon('bolt',12)+' '+fd(suggestDate(s))+'</button>':'')+
+    '</div></div>';
+  });
+  h+='<div style="display:flex;gap:8px;margin-top:10px"><select class="fsel" id="addReqSel" style="flex:1">'+addOpts.map(k=>'<option value="'+k+'">'+esc(SUBJ[k])+'</option>').join('')+'</select><button class="btn btn-sm" data-act="req-add" data-s="'+esc(snils)+'">'+icon('plus',13)+' Назначить</button></div></div>';
+  if(isEng){
+    h+='<div class="dr-sec"><h4>'+icon('lang',13)+' ВТОРОЙ ИНОСТРАННЫЙ ЯЗЫК</h4><div style="font-size:11px;color:var(--soft);margin-bottom:8px">Отметьте, если педагог ведёт второй язык — диагностика по нему станет обязательной.</div><div class="second-box">'+
+    [['fra','Французский'],['deu','Немецкий']].map(([k,l])=>'<label class="'+(sec.includes(k)?'on':'')+'"><input type="checkbox" data-chg="drawer-second" data-s="'+esc(snils)+'" data-k="'+k+'"'+(sec.includes(k)?' checked':'')+'> '+l+'</label>').join('')+'</div></div>';
+  }
+  if(x.extras.length){
+    h+='<div class="dr-sec"><h4>'+icon('plus',13)+' ДОПОЛНИТЕЛЬНО ПРОЙДЕНЫ</h4><div class="subj-chips">'+x.extras.map(k=>'<span class="schip extra" style="--sc:#7c93b8"><i></i>'+esc(SUBJ[k])+'</span>').join('')+'</div></div>';
+  }
+  h+='<div class="dr-sec"><h4>'+icon('clock',13)+' ИСТОРИЯ ПОПЫТОК · '+hist.length+'</h4>';
+  if(!hist.length)h+='<div style="font-size:12px;color:var(--soft)">Записей о диагностиках в выгрузке нет.</div>';
+  hist.forEach(r=>{
+    h+='<div class="hist-row"><div class="h-date">'+fd(r.d)+'</div><div><div class="h-subj">'+esc(SUBJ[r.k]||r.raw||r.k)+'</div><div class="h-exam">'+esc(r.e)+(r.ap?' · групповая':'')+(r.p!=null?' · перв. '+r.p:'')+'</div>'+
+    '<div class="hist-tags">'+(isTrain(r.e)?'<span class="htag train">ТРЕНИНГ · НЕ ЗАСЧИТЫВАЕТСЯ</span>':r.u?'<span class="htag pub">ОПУБЛИКОВАН '+fd(r.ud)+'</span>':'<span class="htag unpub">НЕ ОПУБЛИКОВАН</span>')+'</div></div>'+
+    '<div class="h-res" style="color:'+LVC[r.l]+'">'+r.r+'<div style="font-size:8px;font-weight:600;color:var(--soft)">'+LV[r.l]+'</div></div></div>';
+  });
+  h+='</div>';
+  h+='<div class="dr-sec"><h4>'+icon('book',13)+' ЗАМЕТКА</h4><textarea class="note" data-chg="drawer-note" data-s="'+esc(snils)+'" placeholder="Например: договорились о записи на диагностику по литературе в марте…">'+esc(S.settings.notes[snils]||'')+'</textarea></div>';
+  h+='</div><div class="dr-foot"><button class="btn btn-primary" data-act="plan-all" data-s="'+esc(snils)+'" style="flex:1;justify-content:center">'+icon('cal',14)+' Запланировать всё проблемное</button><button class="btn" data-act="drawer-close">Закрыть</button></div>';
+  $('#drawerBody').innerHTML=h;
+  $('#drawer').hidden=false;syncScrim();
+  const cl=$('.dr-close');if(cl)cl.focus();
+}
+function refreshDrawer(){if(drawerCtx&&!$('#drawer').hidden)openDrawer(drawerCtx.s,drawerCtx.sn);}
+
+/* ================= ЭКСПОРТ ================= */
+function exportPlanCSV(){
+  const list=filterStats(allStats());
+  const rows=[['ФИО','Должность','Направление','Диагностика','Статус','Пройдена','Действует до','Осталось дней','План','Заметка']];
+  list.forEach(x=>x.slots.forEach(s=>{
+    const plan=S.settings.plans[x.t.s+'|'+s.k];
+    rows.push([x.t.n,x.t.r,x.t.d||'',SUBJ[s.k],SM[s.st].l,s.best?fd(s.best.d):'',s.ex?fd(s.ex):'',s.dl==null?'':s.dl,plan?fd(plan.date):'',S.settings.notes[x.t.s]||'']);
+  }));
+  download('plan_diagnostik_'+fd(TODAY)+'.csv',csv(rows),'text/csv;charset=utf-8');
+  toast('План выгружен в CSV ('+(rows.length-1)+' строк)','success');
+}
+function exportSnapCSV(){
+  const sn=snap();if(!sn){toast('Нет текущего среза','warn');return;}
+  const rows=[['Код ЕКИС','Наименование организации','СНИЛС','ФИО','Дата приема','Состояние','Должность','Дата диагностики','Тип экзамена','Предмет','Тип заявки','Первичный балл','Итоговый результат','Достигнутый уровень','Публикация результатов','Дата публикации','Направление деятельности','Код']];
+  const byT={};sn.R.forEach(r=>(byT[r.t]=byT[r.t]||[]).push(r));
+  Object.keys(sn.T).forEach(s=>{
+    const t=sn.T[s];const rs=byT[s]||[null];
+    rs.forEach(r=>rows.push(['13758','ГБОУ Школа № 630',s,t.n,t.h,t.st,t.r,r?r.d:'',r?r.e:'',r?(SUBJ[r.k]||r.raw||r.k):'',r?(r.ap?'Групповая':'Индивидуальная'):'',r&&r.p!=null?r.p:'',r?r.r:'',r?LV[r.l]:'',r?(r.u?'Опубликован':'Не опубликован'):'',r&&r.ud?r.ud:'',t.d,r?r.c:'']));
+  });
+  download('srez_'+sn.date+'.csv',csv(rows),'text/csv;charset=utf-8');
+  toast('Срез выгружен в CSV','success');
+}
+function exportBackup(){
+  download('diagnostika_630_backup_'+iso(TODAY)+'.json',JSON.stringify({v:1,exported:new Date().toISOString(),snaps:S.snaps,cur:S.cur,settings:S.settings,views:S.views}),'application/json');
+  toast('Резервная копия сохранена','success');
+}
+function exportSelected(){
+  const sn=snap();if(!sn)return;
+  const rows=[['ФИО','Должность','Направление','Обязательные диагностики','Статус','Лучший балл','Действует до','План']];
+  S.ui.bulk.forEach(s=>{const x=statsFor(s);if(!x)return;rows.push([x.t.n,x.t.r,x.t.d,x.slots.map(sl=>SUBJ[sl.k]+' ('+SM[sl.st].l+')').join(' | '),SM[x.overall].l,x.bestScore==null?'':x.bestScore,x.minEx?fd(x.minEx):'',x.nextPlan?fd(x.nextPlan):'']);});
+  download('vyborka_pedagogov.csv',csv(rows),'text/csv;charset=utf-8');
+  toast('Выборка выгружена ('+S.ui.bulk.length+' педагогов)','success');
+}
+
+/* ================= ЗАГРУЗКА XLSX ================= */
+function excelDate(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date)return iso(v);
+  if(typeof v==='number'){const d=new Date(Math.round((v-25569)*86400000));return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+  const s=String(v).trim();
+  let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+  m=s.match(/^(\d{2})\.(\d{2})\.(\d{4})/);if(m)return m[3]+'-'+m[2]+'-'+m[1];
+  return '';
+}
+function handleXlsx(file){
+  if(!/\.(xlsx|xls)$/i.test(file.name)){toast('Нужен файл .xlsx или .xls','danger');return;}
+  if(typeof XLSX==='undefined'){toast('Библиотека чтения Excel не загрузилась (нет сети). Используйте импорт JSON-копии.','danger',null,null,8000);return;}
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:true});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+      if(!rows.length)throw new Error('Лист пуст');
+      const keys=Object.keys(rows[0]);
+      const col=n=>keys.find(k=>k.trim()===n)||keys.find(k=>k.trim().toLowerCase().includes(n.toLowerCase()));
+      const cS=col('СНИЛС'),cN=col('ФИО');
+      if(!cS||!cN)throw new Error('Не найдены колонки СНИЛС / ФИО — это не форма показателя аттестации');
+      const cH=col('Дата приема'),cSt=col('Состояние'),cR=col('Должность'),cD=col('Направление'),cDd=col('Дата диагностики'),cE=col('Тип экзамена'),cP=col('Предмет'),cA=col('Тип заявки'),cPr=col('Первичный'),cRes=col('Итоговый'),cL=col('Достигнутый'),cPub=col('Публикация'),cPd=col('Дата публикации'),cC=col('Код');
+      const T={},R=[];const seen={};
+      rows.forEach(row=>{
+        const s=String(row[cS]||'').trim();if(!s||!/[\d]/.test(s))return;
+        if(!T[s])T[s]={n:String(row[cN]||'').trim(),h:excelDate(row[cH]),r:String(row[cR]||'').trim(),d:String(row[cD]||'').trim(),st:String(row[cSt]||'Работа').trim()||'Работа'};
+        const dd=excelDate(row[cDd]);const subj=String(row[cP]||'').trim();
+        if(!dd||!subj)return;
+        const code=cC?String(row[cC]||'').trim():'';
+        const c=(code||uid()).padStart(8,'0');
+        if(seen[c])return;seen[c]=1;
+        const li=LV.indexOf(String(row[cL]||'').trim());
+        R.push({c,t:s,d:dd,e:String(row[cE]||'Диагностика').trim(),k:mapSubj(subj)||('x:'+subj),raw:subj,ap:String(row[cA]||'').includes('Групп')?1:0,p:row[cPr]===''?null:+row[cPr]||null,r:+row[cRes]||0,l:li<0?1:li,u:String(row[cPub]||'').trim()==='Опубликован'?1:0,ud:excelDate(row[cPd])||null});
+      });
+      if(!Object.keys(T).length)throw new Error('Не распознан ни один педагог');
+      let date=iso(TODAY);
+      const fm=file.name.match(/(\d{2})(\d{2})(\d{4})/);
+      if(fm){const dd=fm[1],mm=fm[2],yy=fm[3];if(+dd>=1&&+dd<=31&&+mm>=1&&+mm<=12)date=yy+'-'+mm+'-'+dd;}
+      uploadPreview={file:file.name,date,label:'Срез от '+fd(date),T,R,exists:snapIdxByDate(date)>=0};
+      S.ui.tab='data';rerender();
+      toast('Файл распознан: '+Object.keys(T).length+' педагогов, '+R.length+' записей. Проверьте и сохраните срез.','success');
+    }catch(err){toast('Не удалось разобрать файл: '+esc(err.message),'danger',null,null,8000);}
+  };
+  rd.readAsArrayBuffer(file);
+}
+function commitUpload(){
+  const p=uploadPreview;if(!p)return;
+  const idx=snapIdxByDate(p.date);
+  const sn={id:uid(),date:p.date,label:p.label||('Срез от '+fd(p.date)),file:p.file,added:Date.now(),T:p.T,R:p.R};
+  let removed=null;
+  if(idx>=0){removed={snap:S.snaps[idx],idx};S.snaps[idx]=sn;}
+  else{S.snaps.push(sn);S.snaps.sort((a,b)=>a.date.localeCompare(b.date));}
+  S.cur=S.snaps.findIndex(s=>s.id===sn.id);
+  S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;S.ui.bulk=[];
+  uploadPreview=null;save();
+  const d=S.snaps.length>1?diffSnaps(S.ui.cmpA,S.ui.cmpB):null;
+  S.ui.tab=d?'diff':'ov';rerender();
+  toast('Срез '+fd(sn.date)+' сохранён'+(d?' · '+d.cnt.all+' '+plural(d.cnt.all,'изменение','изменения','изменений')+' к предыдущему':''),'success',removed?'Отменить':null,removed?()=>{
+    const i=S.snaps.findIndex(s=>s.id===sn.id);if(i>=0)S.snaps.splice(i,1);
+    S.snaps.splice(removed.idx,0,removed.snap);S.cur=Math.min(removed.idx,S.snaps.length-1);save();rerender();
+  }:null);
+}
+function importJson(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const p=JSON.parse(rd.result);
+      if(!p||!Array.isArray(p.snaps))throw new Error('неверный формат копии');
+      S.snaps=p.snaps;S.cur=Math.min(p.cur||0,Math.max(0,p.snaps.length-1));
+      S.settings=Object.assign({second:{},add:{},rem:{},plans:{},notes:{}},p.settings||{});
+      S.views=p.views||[];S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;S.ui.bulk=[];
+      save();rerender();toast('Копия восстановлена: '+S.snaps.length+' '+plural(S.snaps.length,'срез','среза','срезов'),'success');
+    }catch(e){toast('Не удалось импортировать: '+esc(e.message),'danger');}
+  };
+  rd.readAsText(file);
+}
+
+/* ================= ОБЩИЙ РЕНДЕР ================= */
+function rerender(){
+  renderNav();renderHeader();renderSidebar();
+  const t=S.ui.tab;
+  if(t==='ov')renderOverview();
+  else if(t==='teachers')renderTeachers();
+  else if(t==='plan')renderPlan();
+  else if(t==='diff')renderDiff();
+  else renderUpload();
+  refreshDrawer();
+}
+
+/* ================= СОБЫТИЯ ================= */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');
+  if(!el){
+    if(!e.target.closest('#snapWrap'))$('#snapMenu').hidden=true;
+    if(!e.target.closest('.expWrap'))$('#expMenu').hidden=true;
+    return;
+  }
+  const act=el.dataset.act;
+  if(act!=='snap-open')$('#snapMenu').hidden=true;
+  if(act!=='export-open')$('#expMenu').hidden=true;
+  switch(act){
+    case 'tab':e.preventDefault();S.ui.tab=el.dataset.tab;S.ui.bulk=[];rerender();window.scrollTo({top:0,behavior:'smooth'});break;
+    case 'snap-open':$('#snapMenu').hidden=!$('#snapMenu').hidden;$('#expMenu').hidden=true;break;
+    case 'snap-pick':S.cur=+el.dataset.i;S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;S.ui.bulk=[];save();rerender();break;
+    case 'snap-current':S.cur=+el.dataset.i;S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;save();rerender();toast('Текущий срез: '+fd(snap().date),'success');break;
+    case 'snap-compare':{const i=+el.dataset.i;S.ui.cmpB=i;S.ui.cmpA=i>0?i-1:Math.min(1,S.snaps.length-1);S.ui.tab='diff';rerender();break;}
+    case 'snap-del':{
+      const i=+el.dataset.i;const removed=S.snaps[i];const oldCur=S.cur;
+      S.snaps.splice(i,1);S.cur=Math.min(S.cur,S.snaps.length-1);if(S.cur<0)S.cur=0;
+      S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;save();rerender();
+      undoable('Срез '+fd(removed.date)+' удалён',()=>{S.snaps.splice(Math.min(i,S.snaps.length),0,removed);S.cur=Math.min(oldCur,S.snaps.length-1);S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;save();rerender();});
+      break;}
+    case 'snap-json':{const s=S.snaps[+el.dataset.i];download('srez_'+s.date+'.json',JSON.stringify(s),'application/json');toast('Срез выгружен в JSON','success');break;}
+    case 'export-open':$('#expMenu').hidden=!$('#expMenu').hidden;$('#snapMenu').hidden=true;break;
+    case 'export-plan':exportPlanCSV();break;
+    case 'export-snap':exportSnapCSV();break;
+    case 'export-backup':exportBackup();break;
+    case 'json-pick':$('#fileJson').click();break;
+    case 'upload-pick':$('#fileXlsx').click();break;
+    case 'upload-commit':commitUpload();break;
+    case 'upload-cancel':uploadPreview=null;rerender();break;
+    case 'demo-restore':{
+      const seeds=buildSeedSnaps();let added=0;
+      seeds.forEach(ss=>{if(!S.snaps.some(x=>x.date===ss.date)){S.snaps.push(ss);added++;}});
+      S.snaps.sort((a,b)=>a.date.localeCompare(b.date));
+      if(!S.snaps.length)S.snaps=seeds;
+      S.cur=S.snaps.length-1;S.ui.cmpA=Math.max(0,S.cur-1);S.ui.cmpB=S.cur;save();rerender();
+      toast(added?'Демо-срезы восстановлены ('+added+')':'Демо-срезы уже на месте','success');break;}
+    case 'wipe':modalConfirm('Очистить все данные?','Будут удалены все срезы, планы, отметки и заметки. Действие нельзя отменить.','Очистить всё',()=>{
+      S=freshState();S.snaps=[];S.cur=0;S.settings={second:{},add:{},rem:{},plans:{},notes:{}};S.views=[];save();rerender();toast('Все данные очищены','warn');
+    });break;
+    case 'modal-close':$('#modal').hidden=true;$('#modal').innerHTML='';break;
+    case 'drawer-open':openDrawer(el.dataset.s,el.dataset.sn!=null?+el.dataset.sn:null);break;
+    case 'drawer-close':$('#drawer').hidden=true;$('#drawerBody').innerHTML='';drawerCtx=null;syncScrim();break;
+    case 'side-open':$('#side').classList.add('open');syncScrim();break;
+    case 'side-close':$('#side').classList.remove('open');syncScrim();break;
+    case 'filt-reset':S.ui.f={q:'',role:'',dir:'',status:'',issues:false,second:false,sort:'risk',sd:1};rerender();break;
+    case 'filt-status':S.ui.f.status=el.dataset.status;rerender();break;
+    case 'tgl-issues':S.ui.f.issues=!S.ui.f.issues;rerender();break;
+    case 'tgl-second':S.ui.f.second=!S.ui.f.second;rerender();break;
+    case 'sort-dir':S.ui.f.sd*=-1;rerender();break;
+    case 'kpi-all':S.ui.f.status='';S.ui.f.issues=false;S.ui.tab='teachers';rerender();break;
+    case 'kpi-status':S.ui.f.status=el.dataset.status;S.ui.tab='teachers';rerender();break;
+    case 'kpi-issues':S.ui.f.status='';S.ui.f.issues=true;S.ui.tab='plan';rerender();break;
+    case 'chart-dir':S.ui.f.dir=el.dataset.dir||'';S.ui.tab='teachers';rerender();break;
+    case 'chart-status':S.ui.f.status=el.dataset.status;S.ui.tab='teachers';rerender();break;
+    case 'goto-plan':S.ui.tab='plan';rerender();break;
+    case 'view-save':{
+      const inp=$('#viewName');const name=(inp&&inp.value.trim())||'Вид '+(S.views.length+1);
+      S.views.push({name,f:Object.assign({},S.ui.f)});save();renderSidebar();toast('Вид «'+esc(name)+'» сохранён','success');break;}
+    case 'view-apply':S.ui.f=Object.assign({},S.views[+el.dataset.i].f);rerender();toast('Вид применён','info');break;
+    case 'view-del':{const i=+el.dataset.i;const v=S.views[i];S.views.splice(i,1);save();renderSidebar();
+      undoable('Вид «'+esc(v.name)+'» удалён',()=>{S.views.splice(i,0,v);save();renderSidebar();});break;}
+    case 'bulk-toggle':{const s=el.dataset.s;const i=S.ui.bulk.indexOf(s);if(i>=0)S.ui.bulk.splice(i,1);else S.ui.bulk.push(s);renderTeachers();break;}
+    case 'bulk-all':{const list=filterStats(allStats());S.ui.bulk=S.ui.bulk.length===list.length?[]:list.map(x=>x.t.s);renderTeachers();break;}
+    case 'bulk-clear':S.ui.bulk=[];renderTeachers();break;
+    case 'bulk-plan':{
+      const date=S.ui.bulkDate||iso(new Date(TODAY.getTime()+30*86400000));
+      const prev={};let n=0;
+      S.ui.bulk.forEach(s=>{const x=statsFor(s);if(!x)return;x.slots.forEach(sl=>{
+        if(sl.st==='ok')return;const key=s+'|'+sl.k;prev[key]=S.settings.plans[key]||null;
+        S.settings.plans[key]={date,upd:Date.now()};n++;
+      });});
+      save();rerender();
+      if(n)undoable('Запланировано '+n+' '+plural(n,'диагностика','диагностики','диагностик')+' на '+fd(date),()=>{
+        Object.keys(prev).forEach(k=>{if(prev[k])S.settings.plans[k]=prev[k];else delete S.settings.plans[k];});save();rerender();
+      });
+      else toast('У выбранных педагогов нет проблемных диагностик','info');
+      break;}
+    case 'bulk-export':exportSelected();break;
+    case 'plan-clear':{const s=el.dataset.s,k=el.dataset.k;const prev=S.settings.plans[s+'|'+k];
+      setPlan(s,k,null);undoable('План убран',()=>{if(prev){S.settings.plans[s+'|'+k]=prev;save();rerender();}});break;}
+    case 'plan-quick':setPlan(el.dataset.s,el.dataset.k,el.dataset.d);toast('Запланировано на '+fd(el.dataset.d),'success');break;
+    case 'plan-suggest':{
+      const bucket=el.dataset.bucket;const prev={};let n=0;
+      filterStats(allStats()).forEach(x=>x.slots.forEach(sl=>{
+        if(sl.st!==bucket)return;const key=x.t.s+'|'+sl.k;if(S.settings.plans[key])return;
+        prev[key]=1;S.settings.plans[key]={date:suggestDate(sl),upd:Date.now()};n++;
+      }));
+      save();rerender();
+      if(n)undoable('Предложены даты для '+n+' '+plural(n,'диагностики','диагностик','диагностик'),()=>{Object.keys(prev).forEach(k=>delete S.settings.plans[k]);save();rerender();});
+      else toast('Все позиции уже запланированы','info');
+      break;}
+    case 'plan-all':{
+      const s=el.dataset.s;const x=statsFor(s,drawerCtx?drawerCtx.sn:null);if(!x)break;
+      const prev={};let n=0;
+      x.slots.forEach(sl=>{if(sl.st==='ok')return;const key=s+'|'+sl.k;prev[key]=S.settings.plans[key]||null;S.settings.plans[key]={date:suggestDate(sl),upd:Date.now()};n++;});
+      save();rerender();
+      if(n)undoable('Запланировано '+n+' '+plural(n,'диагностика','диагностики','диагностик'),()=>{Object.keys(prev).forEach(k=>{if(prev[k])S.settings.plans[k]=prev[k];else delete S.settings.plans[k];});save();rerender();});
+      else toast('Все диагностики педагога действуют','success');
+      break;}
+    case 'req-remove':{
+      const s=el.dataset.s,k=el.dataset.k;
+      const wasAdd=(S.settings.add[s]||[]).includes(k);
+      if(wasAdd)S.settings.add[s]=S.settings.add[s].filter(x=>x!==k);
+      else{S.settings.rem[s]=S.settings.rem[s]||[];if(!S.settings.rem[s].includes(k))S.settings.rem[s].push(k);}
+      save();rerender();
+      undoable('Требование «'+esc(SUBJ[k])+'» снято',()=>{
+        if(wasAdd){S.settings.add[s]=S.settings.add[s]||[];S.settings.add[s].push(k);}
+        else S.settings.rem[s]=(S.settings.rem[s]||[]).filter(x=>x!==k);
+        save();rerender();
+      });
+      break;}
+    case 'req-add':{
+      const s=el.dataset.s;const sel=$('#addReqSel');if(!sel)break;const k=sel.value;
+      S.settings.add[s]=S.settings.add[s]||[];if(!S.settings.add[s].includes(k))S.settings.add[s].push(k);
+      S.settings.rem[s]=(S.settings.rem[s]||[]).filter(x=>x!==k);
+      save();rerender();toast('Назначена диагностика: '+esc(SUBJ[k]),'success');break;}
+    case 'diff-type':S.ui.diffType=el.dataset.type;renderDiff();break;
+    case 'toast-act':{const fn=toastActs[el.dataset.tid];if(fn)fn();const t=$('#'+el.dataset.tid);if(t)t.remove();delete toastActs[el.dataset.tid];break;}
+  }
+});
+const noteSave=debounce((s,v)=>{S.settings.notes[s]=v;save();},400);
+document.addEventListener('input',e=>{
+  const el=e.target;const chg=el.dataset.chg;
+  if(chg==='fq'){S.ui.f.q=el.value;
+    clearTimeout(window.__qt);window.__qt=setTimeout(()=>{const pos=el.selectionStart;rerender();const nq=$('#fq');if(nq){nq.focus();try{nq.setSelectionRange(pos,pos);}catch(_){}}},260);}
+  else if(chg==='drawer-note')noteSave(el.dataset.s,el.value);
+});
+document.addEventListener('change',e=>{
+  const el=e.target;const chg=el.dataset.chg;
+  switch(chg){
+    case 'frole':S.ui.f.role=el.value;rerender();break;
+    case 'fdir':S.ui.f.dir=el.value;rerender();break;
+    case 'fsort':S.ui.f.sort=el.value;rerender();break;
+    case 'cmp-a':S.ui.cmpA=+el.value;renderDiff();break;
+    case 'cmp-b':S.ui.cmpB=+el.value;renderDiff();break;
+    case 'bulk-date':S.ui.bulkDate=el.value;break;
+    case 'plan-date':case 'drawer-plan':{
+      const s=el.dataset.s,k=el.dataset.k,v=el.value;
+      setPlan(s,k,v||null,true);rerender();
+      if(v)toast('План: '+esc(SUBJ[k])+' → '+fd(v),'success');
+      break;}
+    case 'drawer-second':{
+      const s=el.dataset.s,k=el.dataset.k;
+      let arr=S.settings.second[s]||[];
+      if(el.checked){if(!arr.includes(k))arr.push(k);}else arr=arr.filter(x=>x!==k);
+      if(arr.length)S.settings.second[s]=arr;else delete S.settings.second[s];
+      S.settings.rem[s]=(S.settings.rem[s]||[]).filter(x=>x!==k);
+      save();rerender();
+      toast(el.checked?'Второй язык отмечен: '+esc(SUBJ[k])+' — диагностика обязательна':'Отметка второго языка снята',el.checked?'info':'warn');
+      break;}
+    case 'up-date':if(uploadPreview){uploadPreview.date=el.value;uploadPreview.label='Срез от '+fd(el.value);uploadPreview.exists=snapIdxByDate(el.value)>=0;renderUpload();}break;
+    case 'up-label':if(uploadPreview)uploadPreview.label=el.value;break;
+  }
+});
+$('#scrim').addEventListener('click',()=>{closeOverlays();});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeOverlays();
+  if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();const q=$('#fq');if(q)q.focus();}
+});
+$('#fileXlsx').addEventListener('change',e=>{const f=e.target.files[0];if(f)handleXlsx(f);e.target.value='';});
+$('#fileJson').addEventListener('change',e=>{const f=e.target.files[0];if(f)importJson(f);e.target.value='';});
+window.addEventListener('storage',e=>{if(e.key===LS_KEY){load();rerender();}});
+window.addEventListener('resize',debounce(()=>{syncScrim();},150));
+
+/* ================= СТАРТ ================= */
+load();
+rerender();
+</script>
+</body>
+</html>
