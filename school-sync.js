@@ -1,17 +1,30 @@
 /* ============================================================
-   school-sync.js · версия 21
+   school-sync.js · версия 22
    Замок раздела /school/ + явная публикация правок.
    Пишем в облако ТОЛЬКО по кнопке; приём — без эха и без циклов.
    Слияние построчное и пополевое (справочники: роль/должность, имя, цвет).
    Кнопка публикации: серая без правок, цветная со счётчиком при правках.
    Разделы без адаптера: одна перезагрузка на ревизию, без циклов при входе.
-   Подключение в <head>: <script src="school-sync.js?v=21"></script>
+   Исправлено в v22:
+   · синтаксис цепочки DOC (из-за него v21 не запускался вообще);
+   · надгробия удалений с областью «бандл.путь|id»: последняя строка
+     списка и записи справочников-словарей больше не воскрешаются,
+     одноимённые id в соседних бандлах (аттестация) не задеваются;
+   · пополевое слияние работает и в справочниках-словарях (запись по id);
+   · список правок показывает русские названия разделов, не ключи бандлов;
+   · возврат версии берёт номер ревизии из облака, а не из локальной памяти;
+   · адаптер, зарегистрированный после входа, пересобирает док (attendance);
+   · локальный режим не считает «неопубликованные правки»;
+   · чистый браузер может получить общее («Получить» и автоприём);
+   · первая публикация проставляет отметки времени новым строкам.
+   Ключи localStorage прежние (ss16-*): снимки v16–21 подхватываются.
+   Подключение в <head>: <script src="school-sync.js?v=22"></script>
    ============================================================ */
 (function(){
 "use strict";
-if(window.__SS21__)return; window.__SS21__=true;
+if(window.__SS22__)return; window.__SS22__=true;
 
-var VERSION=21;
+var VERSION=22;
 var CFG={
   apiKey:"AIzaSyDw5h0p_wjurO6e4he6ykJyFaZvtNDp-E4",
   authDomain:"school-calendar-61b64.firebaseapp.com",
@@ -28,8 +41,9 @@ var DOC=/attest|reestr|630/.test(PAGE)?'attestation'
   :/audit|marks/.test(PAGE)?'audit'
   :/plan/.test(PAGE)?'plan'
   :/diagnost/.test(PAGE)?'diagnostics'
-  :/attend|propusk/.test(PAGE)?'attendance':'events'
-  :/teachers|pedagog|mcio/.test(PAGE)?'teachers';
+  :/attend|propusk/.test(PAGE)?'attendance'
+  :/teachers|pedagog|mcio/.test(PAGE)?'teachers'
+  :'events';
 var BUNDLES={
   events:['school-events-v4'],
   diagnostics:['diagcal-dashboard-v4'],
@@ -54,7 +68,12 @@ var PATHNAME={plans:'Месяц',directory:'Люди',venues:'Места',breaks
 var adapters={};
 window.SchoolSync={
   version:VERSION,
-  register:function(a){if(a&&a.key)adapters[a.key]=a;},
+  register:function(a){
+    if(!a||!a.key)return;
+    adapters[a.key]=a;
+    /* адаптер мог появиться после входа (attendance) — пересобираем док */
+    if(me&&!localMode&&document.body)buildDock();
+  },
   adapter:function(k){return adapters[k||DOC]||null;},
   dirty:function(){return dirtyN;},
   sync:function(){publish();},
@@ -67,8 +86,9 @@ var connected=false,canWrite=true,localMode=false,busy=false,open=false;
 var meta={rev:0,ts:0,seen:0},base=null,tomb={},lastSeen=0,pending=null,pendPull=null;
 var timer=null,idleT=null,toastT=null,dirtyT=null;
 var cfg={auto:true,every:30};
-var dirtyN=0,prevDirty=0,suppressUnload=false,baseTitle='';
+var dirtyN=0,prevDirty=0,suppressUnload=false,baseTitle='',blockedBase=false;
 var LOG=[];
+/* Ключи хранилища не меняем: совместимость снимков и ревизий с v16–21. */
 var MK='ss16-meta-'+DOC,BK='ss16-base-'+DOC,TK='ss16-tomb-'+DOC,CK='ss16-cfg',RK='ss20-reload-'+DOC;
 
 function $(i){return document.getElementById(i);}
@@ -132,15 +152,32 @@ function attachVolatile(map,localRaw){
   return o;
 }
 function mergeTomb(a,b){var o=clone(a||{});Object.keys(b||{}).forEach(function(k){o[k]=Math.max(o[k]||0,b[k]);});return o;}
-function deletedMap(b,l,acc){
-  acc=acc||{};
-  if(recArr(b)&&recArr(l)){
-    var ids={};l.forEach(function(x){ids[String(x.id)]=1;});
-    b.forEach(function(x){var id=String(x.id);if(!ids[id])acc[id]=now();});
-    return acc;
-  }
-  if(isObj(b)&&isObj(l)){Object.keys(b).forEach(function(k){if(l[k]!==undefined)deletedMap(b[k],l[k],acc);});}
+/* Надгробия: ключ «бандл.путь|id» — удаления не воскрешаются и не задевают
+   одноимённые id в других списках и бандлах. Старые плоские id (v21) читаются
+   как запасной вариант только для строк массивов. */
+function tombKey(scope,id){return scope+'|'+id;}
+function tombAt(tm,scope,id,legacy){
+  var t=(tm||{})[tombKey(scope,id)];
+  if(t===undefined&&legacy)t=(tm||{})[id];
+  return t;
+}
+function deletedMap(B,L){
+  var acc={};
+  Object.keys(B||{}).forEach(function(k){if((L||{})[k]!==undefined)walkDel(B[k],L[k],acc,k);});
   return acc;
+}
+function walkDel(b,l,acc,scope){
+  if(recArr(b)&&Array.isArray(l)){
+    var ids={};l.forEach(function(x){if(isObj(x)&&x.id!=null)ids[String(x.id)]=1;});
+    b.forEach(function(x){var id=String(x.id);if(!ids[id])acc[tombKey(scope,id)]=now();});
+    return;
+  }
+  if(isObj(b)&&isObj(l)){
+    Object.keys(b).forEach(function(k){
+      if(l[k]===undefined){acc[tombKey(scope,k)]=now();return;}
+      walkDel(b[k],l[k],acc,scope+'.'+k);
+    });
+  }
 }
 function pick(x,y,sx,sy,tl,tr){
   if(sx&&sy)return sx>=sy?x:y;
@@ -171,7 +208,7 @@ function mergeRow(a,c,bb,tm,tl,tr){
   if(s)o.updated=s;
   return o;
 }
-function mergeRec(l,r,b,tm,tl,tr){
+function mergeRec(l,r,b,tm,tl,tr,scope){
   if(eq(l,r))return clone(l);
   if(recArr(l)||recArr(r)){
     var L={},R={},B={},out=[],seen={};
@@ -186,7 +223,10 @@ function mergeRec(l,r,b,tm,tl,tr){
       var a=L[id],c=R[id],bb=B[id];
       var row=a&&c?mergeRow(a,c,bb,tm,tl,tr):(a||c);
       if(!row)return;
-      if((tm||{})[id]>=stamp(row))return;
+      var rs=stamp(row);
+      if(a&&!c&&!bb&&!rs)rs=now(); /* новая локальная строка не боится старых надгробий */
+      var t=tombAt(tm,scope,id,true);
+      if(t!==undefined&&t>=rs)return;
       out.push(clone(row));
     });
     return out;
@@ -196,12 +236,25 @@ function mergeRec(l,r,b,tm,tl,tr){
     Object.keys(l).forEach(function(k){ks[k]=1;});
     Object.keys(r).forEach(function(k){ks[k]=1;});
     Object.keys(ks).forEach(function(k){
-      if(l[k]===undefined){o[k]=clone(r[k]);return;}
-      if(r[k]===undefined){o[k]=clone(l[k]);return;}
-      o[k]=mergeRec(l[k],r[k],isObj(b)?b[k]:undefined,tm,tl,tr);
+      if(l[k]===undefined){
+        var tR=tombAt(tm,scope,k,false);
+        if(tR!==undefined&&tR>=stamp(r[k]))return; /* удалено локально — не воскрешаем */
+        o[k]=clone(r[k]);return;
+      }
+      if(r[k]===undefined){
+        var tL=tombAt(tm,scope,k,false);
+        var sL=stamp(l[k]);
+        if(!sL&&(!isObj(b)||b[k]===undefined))sL=now(); /* новая локальная запись */
+        if(tL!==undefined&&tL>=sL)return; /* удалено в облаке */
+        o[k]=clone(l[k]);return;
+      }
+      o[k]=mergeRec(l[k],r[k],isObj(b)?b[k]:undefined,tm,tl,tr,scope+'.'+k);
     });
     return o;
   }
+  /* скалярный лист: база решает, чья правка настоящая (пополево и в словарях) */
+  if(b!==undefined&&eq(l,b))return clone(r);
+  if(b!==undefined&&eq(r,b))return clone(l);
   return clone(pick(l,r,0,0,tl,tr));
 }
 function mergeMaps(L,R,B,tm,tl,tr){
@@ -212,12 +265,13 @@ function mergeMaps(L,R,B,tm,tl,tr){
     var a=(L||{})[k],c=(R||{})[k],bb=(B||{})[k];
     if(a===undefined){o[k]=clone(c);return;}
     if(c===undefined){o[k]=clone(a);return;}
-    if(isObj(a)&&isObj(c)){o[k]=mergeRec(a,c,bb,tm,tl,tr);return;}
+    if(isObj(a)&&isObj(c)){o[k]=mergeRec(a,c,bb,tm,tl,tr,k);return;}
     o[k]=clone(tl>=tr?a:c);
   });
   return o;
 }
 function stampChanged(b,l){
+  b=b||{};
   if(recArr(l)){
     var bm={};
     if(recArr(b))b.forEach(function(x){bm[String(x.id)]=x;});
@@ -228,7 +282,16 @@ function stampChanged(b,l){
     });
     return;
   }
-  if(isObj(l)&&isObj(b)){Object.keys(l).forEach(function(k){if(b[k]!==undefined)stampChanged(b[k],l[k]);});}
+  if(isObj(l)&&isObj(b)){
+    Object.keys(l).forEach(function(k){
+      if(b[k]===undefined){
+        if(isObj(l[k])&&!stamp(l[k]))l[k].updated=now();
+        stampChanged(Array.isArray(l[k])?[]:{},l[k]);
+        return;
+      }
+      stampChanged(b[k],l[k]);
+    });
+  }
 }
 function cloudMap(doc){
   var o={};
@@ -311,11 +374,14 @@ function diffList(L,B){
     }
     out.push({k:'edit',p:path,t:''});
   }
-  walk(L,B,'');
+  var ks={};
+  Object.keys(L||{}).forEach(function(k){ks[k]=1;});
+  Object.keys(B||{}).forEach(function(k){ks[k]=1;});
+  Object.keys(ks).forEach(function(k){walk((L||{})[k],(B||{})[k],'');});
   return out;
 }
 function computeDirty(){
-  if(!syncable()){setDirty(0);return;}
+  if(!syncable()||localMode){setDirty(0);paintDiff([]);return;}
   var L=norm(stripMap(readLocalMap()));
   var B=base?norm(base):null;
   setDirty(diffCount(L,B));
@@ -342,9 +408,11 @@ function setDirty(n){
   }
   if(ps){ps.disabled=!active;ps.classList.toggle('p',active);}
   if(badge){badge.textContent=n>0?String(n):'';badge.style.display=n>0?'inline-block':'none';}
-  if(line)line.innerHTML=n>0
-    ?('Неопубликованных правок: <b>'+n+'</b>. Нажмите «Опубликовать», чтобы коллеги их увидят.')
-    :'Все правки опубликованы — облако и этот браузер совпадают.';
+  if(line)line.innerHTML=localMode
+    ?'Локальный режим: правки хранятся только в этом браузере.'
+    :(n>0
+      ?('Неопубликованных правок: <b>'+n+'</b>. Нажмите «Опубликовать», чтобы коллеги их увидели.')
+      :'Все правки опубликованы — облако и этот браузер совпадают.');
   var signed=!!me||localMode;
   if(baseTitle)document.title=(n>0&&signed?'● ':'')+baseTitle;
   if(n>0&&prevDirty===0&&!localMode&&me)toast('Есть неопубликованные правки — нажмите «Опубликовать в общий доступ»');
@@ -352,7 +420,7 @@ function setDirty(n){
 }
 function rebaseline(){
   base=clone(stripMap(readLocalMap()));
-  save(BK,base);
+  save(BK,base);blockedBase=false;
   computeDirty();
 }
 var rawSet=Storage.prototype.setItem;
@@ -585,7 +653,7 @@ function buildPanel(){
     '<div class="ssRowCtl"><span>Автоприём чужих правок</span><label class="ssSw"><input type="checkbox" id="ssAuto"><i></i></label></div>'+
     '<div class="ssRowCtl"><span>Интервал автоприёма</span><select id="ssEvery">'+
     '<option value="15">15 сек</option><option value="30">30 сек</option><option value="60">60 сек</option><option value="120">2 мин</option></select></div>'+
-    '<div class="ssNote ok">Запись в облако — только по кнопке «Опубликовать». Мероприятия сливаются построчно, справочники людей и мест — пополевo: роль, имя и цвет, изменённые на разных ПК, сохраняются оба. Удаления не воскрешаются.</div></div>'+
+    '<div class="ssNote ok">Запись в облако — только по кнопке «Опубликовать». Мероприятия сливаются построчно, справочники людей и мест — пополево: роль, имя и цвет, изменённые на разных ПК, сохраняются оба. Удаления не воскрешаются.</div></div>'+
     (syncable()?'<div class="ssSec"><div class="ssT">Версии в облаке</div><div id="ssVers"><span class="ssKV">загрузка…</span></div></div>':'')+
     '<div class="ssSec"><div class="ssT">Журнал</div><div class="ssLog" id="ssLog"></div></div>';
   $('ssHide').onclick=function(){openPanel(false);};
@@ -712,10 +780,11 @@ function doPublish(force){
     var localRaw=readLocalMap();
     if(!Object.keys(localRaw).length){busy=false;setStat('ok');return toast('Нет данных для публикации');}
     var L=stripMap(localRaw),at=now();
-    stampChanged(base,L);
+    stampChanged(base||{},L);
     ref.once('value').then(function(s){
       var doc=s.val()||{},R=cloudMap(doc);
-      var tm=mergeTomb(mergeTomb(tomb,doc.tomb||{}),deletedMap(base,L));
+      var del=blockedBase?{}:deletedMap(base,L); /* после отказа адаптера удаления не вычисляем */
+      var tm=mergeTomb(mergeTomb(tomb,doc.tomb||{}),del);
       var M=force?L:mergeMaps(L,R,base||{},tm,at,doc.updatedAt||0);
       var nr=(doc.rev||0)+1,keys={};
       Object.keys(M).forEach(function(k){keys[enc(k)]=JSON.stringify(M[k]);});
@@ -729,7 +798,7 @@ function doPublish(force){
         meta={rev:nr,ts:at,seen:nr};saveMeta();
         tomb=tm;save(TK,tomb);lastSeen=nr;
         var res=applyMap(M,localRaw,nr);
-        if(res!=='blocked')rebaseline();else{base=clone(M);save(BK,base);computeDirty();}
+        if(res!=='blocked')rebaseline();else{base=clone(M);save(BK,base);blockedBase=true;computeDirty();}
         busy=false;setStat(canWrite?'ok':'ro');paint();
         log((force?'принудительно опубликовано':'опубликовано')+', ред. '+nr);
         toast((force?'Опубликовано принудительно':'Опубликовано в общий доступ')+' · ред. '+nr);
@@ -775,7 +844,7 @@ function pull(manual){
 }
 function applyDoc(doc,manual){
   var localRaw=readLocalMap();
-  if(!Object.keys(localRaw).length)return;
+  if(!Object.keys(localRaw).length&&!syncable())return; /* чистый браузер принимает общее */
   var R=cloudMap(doc),tm=mergeTomb(tomb,doc.tomb||{});
   var M=mergeMaps(stripMap(localRaw),R,base||{},tm,meta.ts||0,doc.updatedAt||0);
   base=clone(M);save(BK,base);tomb=tm;save(TK,tomb);
@@ -790,22 +859,28 @@ function restore(x,r){
   if(!canWrite)return toast('Нет прав на изменение');
   if(busy||!ref)return;
   busy=true;setStat('save');
-  var localRaw=readLocalMap(),R=cloudMap(x),tm=mergeTomb(tomb,x.tomb||{});
-  var M=mergeMaps(stripMap(localRaw),R,base||{},tm,0,x.at||0);
-  var at=now(),nr=(meta.rev||0)+1,keys={};
-  Object.keys(M).forEach(function(k){keys[enc(k)]=JSON.stringify(M[k]);});
-  ref.set({keys:keys,tomb:tm,rev:nr,updatedAt:at,by:me.email}).then(function(){
-    if(hist)hist.child(String(nr)).set({keys:keys,tomb:tm,by:me.email,at:at}).catch(function(){});
-    meta={rev:nr,ts:at,seen:nr};saveMeta();tomb=tm;save(TK,tomb);lastSeen=nr;
-    var res=applyMap(M,localRaw,nr);
-    if(res!=='blocked')rebaseline();else{base=clone(M);save(BK,base);computeDirty();}
-    busy=false;setStat('ok');paint();
-    log('возврат версии '+r+', ред. '+nr);toast('Возвращена ред. '+r+' · новая ред. '+nr);
-    loadVers();cloudInfo();
+  /* номер новой ревизии берём из облака: чужая публикация не должна быть затёрта */
+  ref.once('value').then(function(s){
+    var doc=s.val()||{};
+    var localRaw=readLocalMap(),R=cloudMap(x);
+    var tm=mergeTomb(mergeTomb(tomb,x.tomb||{}),doc.tomb||{});
+    var M=mergeMaps(stripMap(localRaw),R,base||{},tm,0,x.at||0);
+    var at=now(),nr=(doc.rev||0)+1,keys={};
+    Object.keys(M).forEach(function(k){keys[enc(k)]=JSON.stringify(M[k]);});
+    return ref.set({keys:keys,tomb:tm,rev:nr,updatedAt:at,by:me.email}).then(function(){
+      if(hist)hist.child(String(nr)).set({keys:keys,tomb:tm,by:me.email,at:at}).catch(function(){});
+      meta={rev:nr,ts:at,seen:nr};saveMeta();tomb=tm;save(TK,tomb);lastSeen=nr;
+      var res=applyMap(M,localRaw,nr);
+      if(res!=='blocked')rebaseline();else{base=clone(M);save(BK,base);blockedBase=true;computeDirty();}
+      busy=false;setStat('ok');paint();
+      log('возврат версии '+r+', ред. '+nr);toast('Возвращена ред. '+r+' · новая ред. '+nr);
+      loadVers();cloudInfo();
+    });
   }).catch(function(e){busy=false;setStat('bad');toast('Не удалось вернуть версию');});
 }
 function check(manual){
   if(!db||!me)return;
+  /* Проба записи: Rules должны разрешать rooms/{ROOM}/probe/{uid} редакторам. */
   var p=db.ref('rooms/'+ROOM+'/probe/'+me.uid);
   p.set(now()).then(function(){return p.remove().catch(function(){});})
   .then(function(){
